@@ -2,84 +2,17 @@
 
 ## Open questions
 
-Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Their recorded outcomes appear in [Decisions recorded](#decisions-recorded). Original question numbers are preserved so existing references remain stable.
+None currently identified. Q1–Q3 and Q5–Q13 are resolved for the POC; Q4 is superseded by Proposal 002. Their outcomes are recorded below, with original question numbers preserved for traceability.
 
-### Q9. What visual coverage is enough to validate the combination space?
+**Status:** POC decisions recorded
 
-**Why it matters:** The full cross-product exceeds 113 million recipes, too many to inspect manually, while a few random avatars can miss a broken part or interface.
+**Date:** 2026-12-14
 
-**Worked example:** A random sample may never select one rare ear design with a particular hair silhouette, leaving a visible intersection undiscovered even though both assets render in isolation.
-
-**Options:**
-
-- **A — Validate assets and interfaces exhaustively, then sample complete avatars:** Automatically validate every asset and manifest reference, inspect every permitted touching-part pairing, and review a reproducible seeded sample of complete recipes. This bounds manual review but leaves some higher-order interactions to sampling.
-- **B — Render and inspect every recipe:** Attempt full cross-product rendering and visual review. This gives broad evidence but is impractical for human review at this scale.
-- **C — Inspect only a small random sample:** Review a fixed small number of complete avatars. This is quick but can miss specific component and interface defects.
-
-**Recommendation: A — Exhaustive asset/interface checks plus a reproducible sample of 100 complete recipes.** Include every component and palette, all allowed touching-part pairings, and 100 seeded whole-avatar combinations. This covers each part and local attachment relationship while bounding manual review; it is a practical POC check, not statistical proof that all higher-order combinations look good.
-
-### Q10. How long must older generator versions remain reproducible?
-
-**Why it matters:** A `(generator version, hash)` key only works if the referenced mapping, manifest, and asset content remain available.
-
-**Worked example:** If a hairstyle is replaced and its manifest entry reused, a saved hash may resolve to a different model after deployment unless the old catalog is retained or the compatibility promise is limited.
-
-**Options:**
-
-- **A — Current version only:** Guarantee determinism within the deployed version, with no promise that old versions remain available. This keeps storage smallest but does not preserve old links across upgrades.
-- **B — Preserve each published version:** Keep versioned mappings, manifests, and assets available as static files. This supports long-lived links without a backend but grows storage and maintenance work.
-- **C — Preserve a defined support window:** Keep current and previous versions for a stated period. This balances continuity and storage but requires a lifecycle policy.
-
-**Recommendation: A — Current version only for the POC.** It proves deterministic generation without imposing a long-term hosting policy. Record the generator version with any saved recipe and revisit retention before publishing durable avatar URLs.
-
-### Q11. How should the selected color palette apply across the avatar?
-
-**Why it matters:** Palette application affects visual coherence, the number of color combinations, and whether the manifest needs per-part color rules.
-
-**Worked example:** If torso and limbs select colors independently, one hash might produce a visually noisy combination. If a single palette is applied across all selected parts, the result is more consistent but offers fewer color permutations.
-
-**Options:**
-
-- **A — One palette per avatar:** Select one palette and let each asset map its material slots to that palette. This is easier to keep coherent but limits independent color variation.
-- **B — Independent palette selection by component group:** Select colors for the body and face groups separately. This multiplies color combinations but needs additional rules to avoid clashing results.
-
-**Recommendation: A — One palette per avatar for the POC.** It keeps color assignment deterministic and gives the asset catalog a consistent art direction. Add controlled per-group color variation later if the initial palettes feel too restrictive.
-
-### Q12. Which frontend 3D renderer should the POC use?
-
-**Why it matters:** The renderer affects asset loading, mesh reuse, camera controls, screenshot capture, and browser compatibility.
-
-**Worked example:** A library may load the chosen GLB assets easily but require extra integration for deterministic screenshots or efficient reuse of repeated geometry. Choosing based on familiarity alone could move work into the assembly layer.
-
-**Options:**
-
-- **A — Adopt Three.js immediately:** Use its scene and glTF ecosystem for the viewer; the official [`GLTFLoader` documentation](https://threejs.org/docs/pages/GLTFLoader.html) covers glTF 2.0 loading. This gives the project one established rendering path but should still be checked against the asset and screenshot requirements.
-- **B — Adopt Babylon.js immediately:** Use its engine, scene, and glTF support; the official [glTF loader documentation](https://doc.babylonjs.com/features/featuresDeepDive/importers/glTF) covers glTF 2.0 import. This may provide more built-in application structure, but could be more framework than the viewer needs.
-- **C — Compare both in a small browser spike before choosing:** Load representative modular parts, orbit/zoom, update selections, capture PNG, and measure warm assembly and load behavior in the target browsers. This delays the final selection but grounds it in the project's actual requirements.
-
-**Recommendation: C — Compare both in the assembly spike.** The project has no existing frontend stack, and renderer choice influences several success criteria. Keep the spike bounded to the same small asset set and capture its results before building the full catalog.
-
-### Q13. How should the reusable 3D assets be authored and sourced?
-
-**Why it matters:** The source workflow determines how easily parts can share proportions and attachment points, and what licensing constraints apply to the delivered catalog.
-
-**Worked example:** A collection of existing models may have incompatible scale and attachment geometry, while a fully procedural asset system may save manual modeling but make it harder to achieve a consistent, distinctive avatar style.
-
-**Options:**
-
-- **A — Create original source meshes for the component catalog:** Author each part to shared proportions and sockets, keep editable source files, and export optimized runtime assets. This provides control and clear provenance but requires more asset-production effort.
-- **B — Generate the meshes procedurally in code:** Define shapes and variants in a generator and export them at build time. This makes variation easy to extend but shifts effort into geometry and tooling code.
-- **C — Adapt an existing permissively licensed asset set:** Reuse models where possible and document required attribution or license terms. This can accelerate the first demo but may limit combinations or impose distribution conditions.
-
-**Recommendation: A — Create an original source catalog for the POC.** The project depends on consistent component interfaces and deliberate visual coherence. Original source assets make those constraints controllable; the trade-off is more production work before the catalog is complete.
-
-**Status:** First draft for review  
-**Date:** 2026-12-14  
-**Decision requested:** Agree on the proof-of-concept scope and resolve the remaining open questions before implementation.
+**Next step:** Proceed with the proof-of-concept using the decisions recorded below and the dimensional interface in Proposal 002.
 
 ## Summary
 
-Build a browser-only generator that accepts a hash and deterministically assembles a full-body 3D avatar from reusable modular assets. The same hash and generator version should recreate the same avatar. A user should be able to inspect the avatar in a 3D viewer and save a 2D screenshot, without a backend.
+Build a browser-only generator that accepts a hash and deterministically assembles a full-body 3D avatar from reusable modular assets. The same hash and published generator version should recreate the same avatar; prepublication development builds may change. A user should be able to inspect the avatar in a 3D viewer and save a 2D screenshot, without a backend.
 
 The proof of concept will create and ship the complete initial asset library, component manifest, and frontend assembly/rendering code needed to represent at least one million component combinations. It will not store a million prebuilt avatars: it will combine a modest library of compatible parts at runtime.
 
@@ -97,7 +30,7 @@ The avatar is full-bodied. Its legs, torso, and arms are selected independently.
 - Assemble and render avatars efficiently in a browser with no backend requirement.
 - Let users orbit and zoom a 3D camera around the avatar.
 - Let users save a 2D screenshot of the current avatar view.
-- Keep component definitions and hash mapping versioned so outputs can be reproduced.
+- Keep each published component catalog and hash mapping versioned so outputs can be reproduced; prepublication development changes may break earlier results.
 
 ## Non-goals for the proof of concept
 
@@ -137,7 +70,7 @@ Each part should include a stable identifier, geometry/material reference, attac
 
 ### Deterministic assembly
 
-Treat the supplied 64-character hexadecimal SHA-256 digest as the identity seed (Q2 is resolved). Normalize hex letter case before processing; reject values that do not match the digest contract. A UUID is an identifier format, not a hash encoding. If a caller starts with a UUID, it can hash the canonical UUID text with SHA-256 and pass that digest; a UUID-native input mode can be considered later if callers need it. A versioned, deterministic mapping derives a selection for each component group and a palette (palette behavior is open in Q11). Each group uses a distinct domain label (for example, `legs`, `torso`, and `eyes`) to avoid dependence on the order in which groups are selected. Domain separation alone does not preserve choices when a group’s options or ordering change. The mapping and asset manifest are versioned together; a saved pair of `(generator version, hash)` is the reproducibility key. Specify input normalization and encoding, seed derivation, selection ordering, and palette mapping as part of that version. Whether old manifests and assets remain available is open in Q10; stable IDs alone are insufficient. Determinism here means the same recipe and asset content, not pixel-identical rendering across browsers or GPUs.
+Treat the supplied 64-character hexadecimal SHA-256 digest as the identity seed (Q2 is resolved). Normalize hex letter case before processing; reject values that do not match the digest contract. A UUID is an identifier format, not a hash encoding. If a caller starts with a UUID, it can hash the canonical UUID text with SHA-256 and pass that digest; a UUID-native input mode can be considered later if callers need it. A versioned, deterministic mapping derives a selection for each component group and one palette per avatar (Q11). Each group uses a distinct domain label (for example, `legs`, `torso`, and `eyes`) to avoid dependence on the order in which groups are selected. Domain separation alone does not preserve choices when a group’s options or ordering change. During prepublication development, breaking changes to mappings, assets, and manifests are allowed and no cross-build compatibility is promised. The first published release freezes its mapping, manifest, and referenced assets as version `v1`; each later published change that alters an existing hash's recipe or avatar content must use a new version. Keep the published version's required static artifacts together so that a `(generator version, hash)` pair identifies reproducible content. This does not promise pixel-identical rendering across browsers or GPUs.
 
 The browser should construct the avatar by loading or instantiating the selected reusable geometries, applying transforms and materials, and composing one scene. No per-avatar generation service or server-side computation is needed. Loading uncached reusable assets may still require static-file network requests. Geometry and materials should be shared where possible, and the static asset set should be loaded locally or served as ordinary static files.
 
@@ -153,13 +86,13 @@ The browser should construct the avatar by loading or instantiating the selected
 
 ## Proposed architecture
 
-1. **Asset source:** Author reusable meshes and palette/material data. Keep source assets and the exported runtime assets in the repository.
+1. **Asset source:** Create original reusable source meshes and palette/material data. Keep editable source assets and exported runtime assets in the repository.
 2. **Build-time asset pipeline:** Validate component IDs, attachment points, bounds, materials, and manifest references; export optimized browser-ready assets and a manifest. This runs during development/build, not per request.
 3. **Pure generator:** A small frontend module maps `(hash, generator version, manifest)` to a typed avatar recipe: selected component IDs and palette.
-4. **Scene assembler:** A renderer adapter loads/instantiates the chosen parts and assembles the scene. Keep selection logic separate from the 3D library so it can be tested and reused independently.
+4. **Scene assembler:** Use Three.js to load/instantiate the chosen parts and assemble the scene. Keep selection logic separate from Three.js so it can be tested and reused independently.
 5. **Viewer and screenshot:** A browser UI hosts the renderer and camera controls; PNG capture uses the rendered canvas.
 
-**Provisional format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Keep the frontend as a static application with no runtime backend dependency. Use Proposal 002 for the common dimensional interface and allowed size ranges. Choose the rendering library after the assembly spike described in Q12; confirm modular assembly, load time, and screenshot capture in the supported desktop and mobile browsers (Q7). Downloadable model export is out of scope for the first POC per Q6, but can be revisited later. The asset source workflow is open in Q13.
+**Provisional asset format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Use Three.js with its `GLTFLoader` for the viewer, and verify assembly, load behavior, and screenshot capture in the supported desktop and mobile browsers (Q7). Keep the frontend as a static application with no runtime backend dependency. Use Proposal 002 for the common dimensional interface and allowed size ranges. Downloadable model export is out of scope for the first POC per Q6, but can be revisited later.
 
 ## Performance measurement
 
@@ -178,7 +111,7 @@ Use that baseline to decide whether users need an optimization pass. If improvem
 
 ## Milestones
 
-1. **Lock the visual and technical direction:** Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Resolve Q9–Q13.
+1. **Lock the visual and technical direction:** Q1–Q3 and Q5–Q13 are resolved for the POC; use Proposal 002 for Q4's dimensional and compatibility contract.
 2. **Prove assembly:** create a small representative set of body and face parts, verify attachment rules, deterministic selection, desktop/mobile touch camera controls, and PNG capture in a browser spike.
 3. **Build the complete POC asset set:** create the agreed components and palettes, then validate every asset and manifest reference automatically. Review the reproducible visual coverage agreed under Q9. Exhaustive visual inspection of over 113 million tuples is not a practical exit criterion; sampling leaves residual combination risk.
 4. **Implement the frontend generator:** connect hash-to-recipe selection, asset loading, scene assembly, camera controls, and screenshot download.
@@ -203,7 +136,7 @@ The proof of concept is ready when:
 - **Modular seams or proportions look wrong.** Define shared attachment sockets and proportion rules early; validate random combinations before producing the full catalog.
 - **A million tuples do not look like a million meaningful designs.** Review representative samples and track duplicate-looking outcomes; treat the million figure as combinatorial coverage, not a uniqueness guarantee.
 - **Asset weight or draw calls hurt startup and frame rate.** Reuse geometry/materials, compress meshes, lazy-load optional groups if useful, and measure before locking the format.
-- **Hash mapping changes break old identities.** Version the mapping and manifest; never silently change selection behavior for an existing version.
+- **Hash mapping changes break old identities.** Prepublication builds may change freely; after v1 is published, use a new version for any change that alters an existing hash's recipe or avatar content, and retain the static artifacts referenced by each published version.
 - **Art production becomes the bottleneck.** Build a style guide and a small representative set first, then expand only after the assembly system proves out.
 - **Screenshot capture differs by browser or GPU.** Test canvas capture in the supported browser set and document any browser-specific limitations.
 
@@ -217,10 +150,15 @@ The proof of concept is ready when:
 - **Q6 — 3D model export:** Do not include downloadable GLB export in the first POC. Revisit export after the browser viewer and PNG screenshot flow are working.
 - **Q7 — Browser support:** Support desktop and mobile browsers in the POC, including current desktop Chrome/Firefox/Safari and current mobile Safari and Chrome. Mobile camera interaction must support touch.
 - **Q8 — Performance approach:** Begin with a repeatable benchmark of hash-to-recipe logic and scene assembly, alongside loading, rendering, and screenshot measurements. Decide whether optimization is needed from that baseline; set numeric budgets after collecting evidence if useful.
+- **Q9 — Combination review:** Validate every asset and manifest reference, inspect every permitted touching-part pairing, then review 100 seeded complete avatar recipes.
+- **Q10 — Version lifecycle:** Do not create formal generator/catalog versions during prepublication POC development; breaking changes are allowed and earlier development outputs need not be reproducible. Freeze the first published mapping, manifest, and assets as `v1`. After publication, any change that alters an existing hash's recipe or avatar content gets a new version; retain the static artifacts required by each published version.
+- **Q11 — Palette application:** Select one palette per avatar and map every part's material slots through it.
+- **Q12 — Renderer:** Use Three.js for the first POC and verify assembly, mobile behavior, and screenshots in the chosen browser baseline.
+- **Q13 — Asset source:** Create original component source meshes; keep editable sources and optimized runtime exports in the repository.
 - The generator accepts a hash and generates a full-body avatar.
 - Legs, torso, and arms are independent selectable component groups.
 - The face has selectable hairstyle, robot-eye, nose, mouth, and ear groups.
 - The frontend should construct the avatar quickly; no backend is required.
 - The experience should include an interactive 3D camera view and 2D screenshot output.
 - The POC should create the asset and metadata set required for at least one million combinations.
-- Remaining decisions for review are Q9–Q13 above. Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Static assembly is the POC scope; a shared animation rig is not required.
+- No P1 open decisions remain. Q1–Q3 and Q5–Q13 are resolved for the POC; Q4 is superseded by Proposal 002. Static assembly is the POC scope; a shared animation rig is not required.

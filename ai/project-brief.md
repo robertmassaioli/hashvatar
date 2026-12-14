@@ -21,9 +21,12 @@ constructs and displays the avatar; a backend is not required.
 
 ## Constraints
 
-- The same hash and generator version should select the same components and
-  colors.
-- The POC must work on desktop and mobile; exact device/browser baselines will be set during the assembly benchmark. Renderer and asset format remain open. Pocket Pal is the selected visual direction for the first catalog.
+- The same hash and published generator version should select the same
+  components and colors; prepublication development builds may change.
+- The POC must work on desktop and mobile; exact device/browser baselines will
+  be set during the assembly benchmark. Three.js is the selected renderer; asset
+  format remains open. Pocket Pal is the selected visual direction for the
+  first catalog.
 
 ## Current status
 
