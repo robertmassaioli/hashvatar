@@ -27,5 +27,7 @@ constructs and displays the avatar; a backend is not required.
 
 ## Current status
 
-The initial proposal is [001-modular-3d-avatars.md](./proposals/001-modular-3d-avatars.md).
+The initial scope proposal is [001-modular-3d-avatars.md](./proposals/001-modular-3d-avatars.md).
+The follow-up proposal for Pocket Pal component interfaces and dimensions is
+[002-component-interfaces.md](./proposals/002-component-interfaces.md).
 No generator has been implemented.
