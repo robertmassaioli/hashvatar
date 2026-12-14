@@ -297,6 +297,24 @@ document.querySelector('#hash-form').addEventListener('submit', (event) => {
   submitHash();
 });
 
+const randomHashButton = document.querySelector('#random-hash');
+randomHashButton.addEventListener('click', async () => {
+  randomHashButton.disabled = true;
+  hashStatus.textContent = 'Generating a random SHA-256 digest…';
+  hashStatus.classList.remove('is-error');
+  try {
+    const entropy = crypto.getRandomValues(new Uint8Array(32));
+    const digest = await crypto.subtle.digest('SHA-256', entropy);
+    hashInput.value = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    submitHash();
+  } catch (error) {
+    hashStatus.textContent = `Could not generate a hash: ${error.message}`;
+    hashStatus.classList.add('is-error');
+  } finally {
+    randomHashButton.disabled = false;
+  }
+});
+
 document.querySelector('#save-image').addEventListener('click', () => {
   render();
   renderer.domElement.toBlob((blob) => {

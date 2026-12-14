@@ -64,7 +64,10 @@
               <label for="hash-input">SHA-256 HASH</label>
               <div class="hash-entry">
                 <input id="hash-input" name="hash" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" aria-describedby="hash-status">
-                <button class="button button-primary" type="submit">Build avatar</button>
+                <div class="hash-actions">
+                  <button class="button button-secondary" id="random-hash" type="button">Random hash</button>
+                  <button class="button button-primary" type="submit">Build avatar</button>
+                </div>
               </div>
               <p id="hash-status" class="hash-status" aria-live="polite">Enter a 64-character hexadecimal digest.</p>
             </form>
