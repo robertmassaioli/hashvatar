@@ -1,15 +1,21 @@
 # Hashvatar
 
-Hashvatar is a client-side experiment in deterministic, modular 3D avatars.
-This first built result assembles one Pocket Pal model in the browser from nine
-component slots: legs, torso, arms, head shell, crest, eyes and visor, nose,
-mouth, and ears.
+Hashvatar is a client-side project for deterministic, modular 3D avatars. It
+keeps the reusable hash-selection library separate from its browser demo:
+
+- [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free JavaScript
+  library that maps a SHA-256 digest to component and palette IDs.
+- The repository root is a Vite demo app that builds the selected Pocket Pal
+  from 64 component choices and eight color palettes. The catalog has
+  113,246,208 possible component-and-palette recipes.
 
 The geometry is authored in JavaScript with Three.js primitives and shared
-materials. Named sockets follow the dimensions in [Proposal 002](./ai/proposals/002-component-interfaces.md).
-At startup, the prototype checks all 11 parent/child socket pairs against the
-1 mm position tolerance, then renders the assembled model. Use the inspector to
-hide parts, drag to orbit, pinch or scroll to zoom, and save a 2D PNG.
+materials. Named sockets follow [Proposal 002](./ai/proposals/002-component-interfaces.md).
+Enter a 64-character hexadecimal SHA-256 digest to choose an avatar. The demo
+also offers camera presets, part visibility, free orbit/zoom, and PNG capture.
+Pose examples are recorded separately in [Proposal 003](./ai/proposals/003-pose-catalog.md);
+the current models are still fixed-pose and need a rig adapter before they can
+move.
 
 ## Run locally
 
@@ -27,3 +33,7 @@ npm run build
 ```
 
 Project proposals and design notes live in [`ai/`](./ai/README.md).
+
+The library API and its input/output contract are documented in
+[`packages/hashvatar/API.md`](./packages/hashvatar/API.md). The demo build uses
+relative asset URLs so it can be hosted under a project path on GitHub Pages.

@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createLegs, createTorso, createArms } from './models/body-components.js';
+import { createHeadBase } from './models/face-components.js';
 import {
-  createHeadBase,
-  createHairstyle,
-  createRobotEyes,
-  createNose,
-  createMouth,
-  createEars,
-} from './models/face-components.js';
+  POCKET_PAL_CATALOG,
+  POCKET_PAL_PALETTE_IDS,
+  createPaletteMaterials,
+} from './models/component-catalog.js';
+import { selectHashvatar } from '../packages/hashvatar/index.js';
+import { cameraPresets } from './poses/index.js';
 import './styles.css';
 
 const canvas = document.querySelector('#avatar-canvas');
@@ -32,8 +31,6 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#e8eee8');
 
 const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 30);
-const homeCameraPosition = new THREE.Vector3(1.42, 1.06, 2.53);
-camera.position.copy(homeCameraPosition);
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -48,7 +45,6 @@ renderer.toneMappingExposure = 1.13;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
 
 const controls = new OrbitControls(camera, canvas);
-controls.target.set(0, 0.51, 0);
 controls.enableDamping = false;
 controls.enablePan = false;
 controls.minDistance = 1.25;
@@ -88,39 +84,37 @@ contactShadow.scale.set(1.8, 0.67, 1);
 contactShadow.position.set(0, -0.005, 0.015);
 scene.add(contactShadow);
 
-const avatar = new THREE.Group();
-avatar.name = 'Pocket Pal · one of each component';
-scene.add(avatar);
-
-const componentDefinitions = [
-  { id: 'legs', title: 'Leg set', group: createLegs(materials), color: '#ed781f' },
-  { id: 'torso', title: 'Torso', group: createTorso(materials), color: '#319e96' },
-  { id: 'arms', title: 'Arm set', group: createArms(materials), color: '#ed781f' },
-  { id: 'head-base', title: 'Head shell', group: createHeadBase(materials), color: '#ef771d' },
-  { id: 'hairstyle', title: 'Crown crest', group: createHairstyle(materials), color: '#319e96' },
-  { id: 'robot-eyes', title: 'Eyes + visor', group: createRobotEyes(materials), color: '#283639' },
-  { id: 'nose', title: 'Sensor nose', group: createNose(materials), color: '#319e96' },
-  { id: 'mouth', title: 'Speaker mouth', group: createMouth(materials), color: '#283639' },
-  { id: 'ears', title: 'Ear set', group: createEars(materials), color: '#319e96' },
+const displaySlots = [
+  { id: 'legs', catalogSlot: 'legs', title: 'Leg set', color: '#ed781f' },
+  { id: 'torso', catalogSlot: 'torso', title: 'Torso', color: '#319e96' },
+  { id: 'arms', catalogSlot: 'arms', title: 'Arm set', color: '#ed781f' },
+  { id: 'head-base', title: 'Head shell', color: '#ef771d', fixed: true },
+  { id: 'hairstyle', catalogSlot: 'hairstyle', title: 'Crown crest', color: '#319e96' },
+  { id: 'robot-eyes', catalogSlot: 'robot-eyes', selectionKey: 'robotEyes', title: 'Eyes + visor', color: '#283639' },
+  { id: 'nose', catalogSlot: 'nose', title: 'Sensor nose', color: '#319e96' },
+  { id: 'mouth', catalogSlot: 'mouth', title: 'Speaker mouth', color: '#283639' },
+  { id: 'ears', catalogSlot: 'ears', title: 'Ear set', color: '#319e96' },
 ];
 
-const bySlot = new Map();
-for (const part of componentDefinitions) {
-  const anchor = part.group.userData.rootAnchor;
-  if (!Array.isArray(anchor) || anchor.length !== 3) {
-    throw new Error(`Component ${part.id} has no valid rootAnchor.`);
-  }
-  part.group.position.fromArray(anchor);
-  part.group.traverse((object) => {
-    if (object.isMesh) {
-      object.castShadow = true;
-      object.receiveShadow = true;
-      object.frustumCulled = true;
-    }
-  });
-  avatar.add(part.group);
-  bySlot.set(part.id, part.group);
-}
+const selectionCatalog = {
+  slots: {
+    legs: POCKET_PAL_CATALOG.legs.map(({ id }) => id),
+    torso: POCKET_PAL_CATALOG.torso.map(({ id }) => id),
+    arms: POCKET_PAL_CATALOG.arms.map(({ id }) => id),
+    hairstyle: POCKET_PAL_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: POCKET_PAL_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: POCKET_PAL_CATALOG.nose.map(({ id }) => id),
+    mouth: POCKET_PAL_CATALOG.mouth.map(({ id }) => id),
+    ears: POCKET_PAL_CATALOG.ears.map(({ id }) => id),
+  },
+  palettes: [...POCKET_PAL_PALETTE_IDS],
+};
+
+const visibility = new Map(displaySlots.map(({ id }) => [id, true]));
+const partRows = new Map();
+let avatar = null;
+let currentPaletteMaterials = null;
+let currentHash = '';
 
 const socketPairs = [
   ['torso', 'hip.left', 'legs', 'leg.left'],
@@ -136,55 +130,171 @@ const socketPairs = [
   ['head-base', 'head.ear.right', 'ears', 'head.ear.right'],
 ];
 
-function socketWorldPosition(slotId, socketId) {
-  const part = bySlot.get(slotId);
+function socketWorldPosition(parts, slotId, socketId) {
+  const part = parts.get(slotId);
   const socket = part?.userData.sockets?.[socketId];
   if (!socket) throw new Error(`Missing ${slotId}.${socketId} socket.`);
   return new THREE.Vector3(...part.userData.rootAnchor).add(new THREE.Vector3(...socket.position));
 }
 
-function validateInterfaces() {
+function validateInterfaces(parts) {
   for (const [parentSlot, parentId, childSlot, childId] of socketPairs) {
-    const parent = bySlot.get(parentSlot).userData.sockets[parentId];
-    const child = bySlot.get(childSlot).userData.sockets[childId];
+    const parent = parts.get(parentSlot).userData.sockets[parentId];
+    const child = parts.get(childSlot).userData.sockets[childId];
     if (parent.role !== 'parent' || child.role !== 'child') {
       throw new Error(`Invalid socket roles: ${parentSlot}.${parentId} → ${childSlot}.${childId}`);
     }
     if (parent.profile !== child.profile) {
       throw new Error(`Socket profiles differ: ${parent.profile} vs ${child.profile}`);
     }
-    if (socketWorldPosition(parentSlot, parentId).distanceTo(socketWorldPosition(childSlot, childId)) > 0.001) {
+    if (socketWorldPosition(parts, parentSlot, parentId).distanceTo(socketWorldPosition(parts, childSlot, childId)) > 0.001) {
       throw new Error(`Socket positions exceed the 1 mm tolerance: ${parentSlot}.${parentId} → ${childSlot}.${childId}`);
     }
   }
 }
 
-validateInterfaces();
+function disposeAvatar(group) {
+  if (!group) return;
+  group.traverse((object) => {
+    if (object.isMesh) object.geometry.dispose();
+  });
+  scene.remove(group);
+}
+
+function buildAvatar(hash) {
+  const recipe = selectHashvatar(hash, selectionCatalog);
+  const paletteMaterials = createPaletteMaterials(materials, recipe.palette);
+  const nextAvatar = new THREE.Group();
+  nextAvatar.name = `Pocket Pal · ${hash.slice(0, 8)}`;
+  const parts = new Map();
+
+  try {
+    for (const slot of displaySlots) {
+      let group;
+      let choiceId = 'shared';
+      let choiceName = 'Shared base';
+
+      if (slot.fixed) {
+        group = createHeadBase(paletteMaterials);
+      } else {
+        const selectionKey = slot.selectionKey ?? slot.catalogSlot;
+        choiceId = recipe.components[selectionKey];
+        const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+        if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
+        group = option.create(paletteMaterials);
+        choiceName = option.name;
+      }
+
+      const anchor = group.userData.rootAnchor;
+      if (!Array.isArray(anchor) || anchor.length !== 3) throw new Error(`Component ${slot.id} has no valid rootAnchor.`);
+      group.position.fromArray(anchor);
+      group.visible = visibility.get(slot.id) ?? true;
+      group.userData.componentId = choiceId;
+      group.traverse((object) => {
+        if (object.isMesh) {
+          object.castShadow = true;
+          object.receiveShadow = true;
+          object.frustumCulled = true;
+        }
+      });
+      nextAvatar.add(group);
+      parts.set(slot.id, group);
+      const row = partRows.get(slot.id);
+      if (row) row.querySelector('.part-choice').textContent = slot.fixed ? 'Shared' : `${choiceName} · ${choiceId}`;
+    }
+
+    validateInterfaces(parts);
+    scene.add(nextAvatar);
+  } catch (error) {
+    disposeAvatar(nextAvatar);
+    for (const material of Object.values(paletteMaterials)) material.dispose();
+    throw error;
+  }
+
+  disposeAvatar(avatar);
+  if (currentPaletteMaterials) {
+    for (const material of Object.values(currentPaletteMaterials)) material.dispose();
+  }
+  avatar = nextAvatar;
+  currentPaletteMaterials = paletteMaterials;
+  currentHash = hash.toLowerCase();
+  document.querySelector('#avatar-id').textContent = `${currentHash.slice(0, 12)}…`;
+  document.querySelector('#palette-name').textContent = recipe.palette;
+  document.querySelector('#socket-status').textContent = `${socketPairs.length} / ${socketPairs.length} INTERFACES ALIGNED`;
+  document.querySelector('#hash-status').textContent = 'Avatar selected locally from this SHA-256 digest.';
+  document.querySelector('#hash-status').classList.remove('is-error');
+  render();
+  return recipe;
+}
 
 const partList = document.querySelector('#part-list');
-for (const part of componentDefinitions) {
+for (const part of displaySlots) {
   const row = document.createElement('label');
   row.className = 'part-row';
   row.htmlFor = `show-${part.id}`;
   row.innerHTML = `
-    <span class="part-name"><i style="--part-color:${part.color}"></i><span>${part.title}</span></span>
+    <span class="part-name"><i style="--part-color:${part.color}"></i><span class="part-text"><span>${part.title}</span><small class="part-choice">—</small></span></span>
     <span class="toggle-control"><input id="show-${part.id}" type="checkbox" checked><span class="toggle-track"><span></span></span></span>
   `;
   const checkbox = row.querySelector('input');
   checkbox.setAttribute('aria-label', `Show ${part.title}`);
   checkbox.addEventListener('change', () => {
-    part.group.visible = checkbox.checked;
+    visibility.set(part.id, checkbox.checked);
+    const group = avatar?.children.find((child) => child.userData.slotId === part.id);
+    if (group) group.visible = checkbox.checked;
     render();
   });
+  partRows.set(part.id, row);
   partList.append(row);
 }
 
-const homeTarget = new THREE.Vector3(0, 0.51, 0);
-document.querySelector('#reset-view').addEventListener('click', () => {
-  camera.position.copy(homeCameraPosition);
-  controls.target.copy(homeTarget);
+const cameraPresetById = Object.fromEntries(Object.values(cameraPresets).map((preset) => [preset.id, preset]));
+function setCameraPreset(id) {
+  const preset = cameraPresetById[id];
+  if (!preset) return;
+  camera.position.fromArray(preset.position);
+  camera.fov = preset.fovDegrees;
+  camera.updateProjectionMatrix();
+  controls.target.fromArray(preset.target);
   controls.update();
   render();
+}
+
+const cameraSelect = document.querySelector('#camera-view');
+for (const preset of Object.values(cameraPresets)) {
+  const option = document.createElement('option');
+  option.value = preset.id;
+  option.textContent = preset.label;
+  cameraSelect.append(option);
+}
+cameraSelect.addEventListener('change', () => setCameraPreset(cameraSelect.value));
+
+document.querySelector('#reset-view').addEventListener('click', () => {
+  cameraSelect.value = 'three-quarter';
+  setCameraPreset(cameraSelect.value);
+});
+
+const hashInput = document.querySelector('#hash-input');
+const hashStatus = document.querySelector('#hash-status');
+function submitHash() {
+  try {
+    const recipe = buildAvatar(hashInput.value.trim());
+    const url = new URL(window.location.href);
+    url.searchParams.set('hash', currentHash);
+    window.history.replaceState({}, '', url);
+    return recipe;
+  } catch (error) {
+    hashStatus.textContent = error.message;
+    hashStatus.classList.add('is-error');
+    return null;
+  }
+}
+
+const queryHash = new URLSearchParams(window.location.search).get('hash');
+hashInput.value = queryHash ?? '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+document.querySelector('#hash-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  submitHash();
 });
 
 document.querySelector('#save-image').addEventListener('click', () => {
@@ -194,7 +304,7 @@ document.querySelector('#save-image').addEventListener('click', () => {
     const url = URL.createObjectURL(blob);
     const download = document.createElement('a');
     download.href = url;
-    download.download = 'hashvatar-pocket-pal.png';
+    download.download = `hashvatar-${currentHash.slice(0, 8)}.png`;
     download.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, 'image/png');
@@ -211,6 +321,9 @@ const resizeObserver = new ResizeObserver(() => {
 });
 resizeObserver.observe(stage);
 controls.addEventListener('change', render);
+cameraSelect.value = 'three-quarter';
+setCameraPreset(cameraSelect.value);
+submitHash();
 
 function render() {
   renderer.render(scene, camera);
@@ -218,8 +331,3 @@ function render() {
 
 render();
 loading.classList.add('is-hidden');
-
-const uiSocketStatus = document.createElement('span');
-uiSocketStatus.className = 'socket-status';
-uiSocketStatus.innerHTML = '<span></span> 11 / 11 INTERFACES ALIGNED';
-document.querySelector('.avatar-id').replaceWith(uiSocketStatus);
