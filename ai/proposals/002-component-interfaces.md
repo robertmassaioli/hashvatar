@@ -54,7 +54,7 @@
 - **A — Fixed slot envelopes:** Every option fits its group's documented bounds. This makes every choice freely combinable and easy to count, but constrains unusual silhouettes.
 - **B — Explicit compatibility exceptions:** Allow assets to exceed the common bounds and list incompatible pairings in the manifest. This permits more variety but reduces the number of freely combinable recipes and complicates selection.
 
-**Recommendation: A — Fixed slot envelopes for the POC.** The earlier proposal recommends universal attachment conventions so the million-combination count is auditable. Revisit exceptions only if the Pocket Pal study proves a compelling silhouette cannot fit.
+**Recommendation: A — Fixed slot envelopes for the POC.** The project's million-combination target is easiest to audit when every option in a slot can attach to the shared interfaces. Revisit exceptions only if the Pocket Pal study proves a compelling silhouette cannot fit; an approved exception must version the interface and its compatibility rules.
 
 ### Q5. Should facial features attach through common named datums or custom per-design transforms?
 
@@ -88,7 +88,7 @@
 **Date:** 2026-12-14  
 **Related proposal:** [Proposal 001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md)
 
-This proposal turns the Pocket Pal direction into a dimensional target for the first static avatar catalog. The user has selected Pocket Pal as the visual reference for the next design pass. Proposal 001's broader style question remains formally open until its owner records that choice.
+This proposal turns the Pocket Pal direction into a dimensional target for the first static avatar catalog. The user has selected Pocket Pal as the visual reference and Proposal 001 Q1 now records that choice. Other styles can be explored later without changing the POC direction.
 
 This document proposes interface conventions and initial dimensions for the 1 m POC. The values are design targets to approve before production modeling, not claims that the current concept images are dimensionally accurate. The gallery contains raster concept studies; it is not a source of socket geometry.
 
@@ -147,6 +147,20 @@ Each component asset has one named root frame. Root transforms are attached to t
 | Mouth | Face center plane | Width ≤ `0.120 m`, height ≤ `0.050 m`, protrusion ≤ `0.025 m` | One centered speaker/expression module |
 | Ears | Head center plane | Attachment centers at `X = ±0.150 m`; total width ≤ `0.400 m` | One matched left/right set |
 
+The envelope table sets maximum reach. These per-slot intervals are the allowed overall dimensions of a selectable asset, including joint covers/receivers for body slots. Width for a paired set is measured across both sides. Width and depth are measured along X and Z; height is measured along Y. Face-module depth is the outward projection from its named mount plane. Every variant must stay inside both its slot envelope and its size interval while using the exact shared socket centers above.
+
+| Slot | Allowed width | Allowed height | Allowed depth / projection |
+| --- | ---: | ---: | ---: |
+| Legs (paired set) | `0.180–0.300 m` | `0.405–0.435 m` | `0.200–0.350 m` |
+| Torso | `0.300–0.410 m` | `0.330–0.380 m` | `0.240–0.320 m` |
+| Arms (paired set) | `0.400–0.600 m` | `0.200–0.325 m` | `0.160–0.340 m` |
+| Head base | `0.220–0.300 m` | `0.220–0.250 m` | `0.180–0.250 m` |
+| Hairstyle | `0.060–0.300 m` | `0.015–0.060 m` | `0.040–0.270 m` |
+| Robot eyes and faceplate | `0.160–0.220 m` | `0.060–0.100 m` | `0.005–0.030 m` projection |
+| Nose | `0.015–0.060 m` | `0.015–0.055 m` | `0.005–0.035 m` projection |
+| Mouth | `0.040–0.120 m` | `0.012–0.050 m` | `0.003–0.025 m` projection |
+| Ears (paired set) | `0.200–0.400 m` | `0.025–0.120 m` | `0.015–0.180 m` |
+
 Geometry from neighboring slots may intersect only at their named sockets and documented shell overlaps. Any other intentional overlap must be documented in the asset metadata and shown in the component review renders. Slot envelopes can overlap; the actual surfaces cannot intersect outside an approved join. No asset may be silently scaled to fit its envelope.
 
 ### Body-joint profiles
@@ -192,7 +206,7 @@ Each exported component must provide:
 - Named empty transform nodes for each socket, using the exact IDs above and the correct local transforms.
 - A slot envelope and measured local-space bounds in meters.
 - For every socket: profile ID, parent/child role, local translation, and normalized quaternion.
-- A note for each intentional overlap or envelope exception; exceptions require an explicit compatibility rule under Proposal 001 Q4.
+- A note for each intentional overlap or envelope exception; any approved exception must update this proposal's interface version and the asset compatibility rules.
 
 Example metadata shape (illustrative):
 

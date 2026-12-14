@@ -2,62 +2,7 @@
 
 ## Open questions
 
-### Q1. What visual style should the first avatar set use?
-
-**Why it matters:** Style affects mesh complexity, how parts fit together, the palette, and the work needed to produce the first catalog.
-
-**Worked example:** If the torso is smooth toy-like geometry but the selected hair and ears are pixel blocks, the assembled avatar may feel inconsistent even though each asset renders correctly.
-
-**Options:**
-
-- **A — Stylized low-poly robot humanoid:** Use simple faceted meshes, consistent proportions, robot facial features, and a limited palette. This is relatively compact and tolerant of modular seams, but may look less distinctive.
-- **B — Smooth toy-like robot:** Use rounded forms and larger expressive face parts. This supports a friendly character style, but requires more care at joints and may use more geometry.
-- **C — Pixel/voxel-inspired:** Build avatars from block-like pieces. This makes modular boundaries clear, but constrains silhouette and detail.
-- **D — Realistic android:** Use near-human proportions, physically grounded materials, fine joint construction, and restrained surface detail. This can feel more believable but needs more asset detail and careful lighting.
-
-See [the visual direction study](../notes/avatar-style-directions.html) for eleven illustrative treatments, including a realistic android.
-
-**Recommendation: A — Stylized low-poly robot humanoid.** It balances a readable full-body avatar, reusable parts, and a compact browser asset set while fitting the requested robot-eye designs. The cost is less surface detail than smooth or voxel-specific art directions.
-
-### Q2. What input format should the generator accept as its hash?
-
-**Why it matters:** Normalization and encoding determine whether callers get the same selections from the same identity, and what the input field should accept.
-
-**Worked example:** One caller supplies the 32 bytes of a digest while another passes its 64-character hexadecimal spelling. If those are interpreted differently, the same digest produces different avatars.
-
-**Options:**
-
-- **A — Fixed-width hexadecimal digest only:** Require a 64-character SHA-256 hex digest and normalize letter case. This is unambiguous but callers must hash names themselves.
-- **B — Arbitrary text only:** Accept UTF-8 text and derive a fixed-width seed in the browser. This is convenient but makes the text-to-seed algorithm part of the compatibility contract.
-- **C — Both, with explicit input modes:** Accept a digest in a defined encoding and offer a separate text-to-hash helper. This is flexible but requires clear mode selection and additional test cases.
-
-**Recommendation: A — Fixed-width hexadecimal digest only for the first POC.** A 64-character SHA-256 digest is a simple explicit contract that matches the stated goal of passing in a hash and avoids inventing a name-hashing contract. The limitation is that the POC will not accept names directly.
-
-### Q3. Should paired parts be selected as matched sets or independently per side?
-
-**Why it matters:** This changes the meaning of a component choice, the asset catalog, the combination count, and whether asymmetry is intentional.
-
-**Worked example:** With independently selected left and right arms, the hash could produce one bulky arm and one thin arm; independent eyes could select mismatched designs. If the catalog contains matched pairs, one selection chooses both sides of each paired feature.
-
-**Options:**
-
-- **A — Matched pairs:** Each arm, leg, eye, or ear choice describes both sides. This reduces asset and validation work and keeps the first set visually coherent, but rules out asymmetric features.
-- **B — Independent sides:** Select left and right parts separately. This creates more variation but requires more assets and makes fit and visual balance harder to review.
-
-**Recommendation: A — Matched pairs for the POC.** It keeps the proposed component counts understandable and lets the asset set focus on distinct silhouettes. The trade-off is no hash-driven left/right asymmetry at launch.
-
-### Q4. How should compatibility between component choices be handled?
-
-**Why it matters:** The million-combination target counts only recipes that the generator can actually reach and assemble without incompatible sockets or proportions.
-
-**Worked example:** If some oversized torso designs accept only a subset of arm styles, multiplying all category counts overstates the number of valid avatars unless those restrictions are reflected in the manifest and generator.
-
-**Options:**
-
-- **A — Universal attachment conventions:** Design every selectable part to fit shared attachment profiles, then count all combinations the mapping can reach. This simplifies selection and makes the count easy to audit, but constrains asset design.
-- **B — Explicit compatibility rules:** Store allowed combinations in the manifest and select only valid recipes. This permits more varied designs but adds mapping logic and makes the valid-count calculation more complex.
-
-**Recommendation: A — Universal attachment conventions for the POC.** It keeps the selection model and million-combination claim straightforward. The cost is that unusual proportions must be designed around common sockets.
+Q1–Q3 are resolved for the POC and Q4 is superseded by Proposal 002; their recorded outcomes appear in [Decisions recorded](#decisions-recorded). The original question numbers are preserved so existing references remain stable.
 
 ### Q5. Are the proposed component counts the right production target?
 
@@ -182,7 +127,7 @@ See [the visual direction study](../notes/avatar-style-directions.html) for elev
 
 **Status:** First draft for review  
 **Date:** 2026-12-14  
-**Decision requested:** Agree on the proof-of-concept scope and resolve the open questions before implementation.
+**Decision requested:** Agree on the proof-of-concept scope and resolve the remaining open questions before implementation.
 
 ## Summary
 
@@ -220,7 +165,7 @@ The avatar is full-bodied. Its legs, torso, and arms are selected independently.
 
 ### Component library
 
-Use a stylized, modular robot humanoid with shared proportions and attachment locations. Visual style is open in Q1. The following initial counts are a proposal, not an approved art specification (Q5):
+Use the Pocket Pal direction from [visual direction 14](../notes/avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. The following initial counts are a proposal, not an approved art specification (Q5):
 
 | Component group | Proposed choices |
 | --- | ---: |
@@ -238,13 +183,13 @@ This produces **113,246,208** selection tuples before considering camera angle o
 
 `8 × 8 × 8 × 12 × 8 × 6 × 8 × 6 × 8 = 113,246,208`
 
-Excluding palettes, the proposed geometry groups alone yield 14,155,776 selection tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The library contains 64 selectable geometry parts, a shared head/base, and palette/material definitions. Compatibility and valid recipe counting are addressed in Q4; visual coverage is addressed in Q9.
+Excluding palettes, the proposed geometry groups alone yield 14,155,776 selection tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The library contains 64 selectable geometry parts, a shared head/base, and palette/material definitions. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
 
-Each part should include a stable identifier, geometry/material reference, attachment transform or named socket, bounds, and any compatibility constraints. The initial scope should prefer parts that fit common attachment and proportion conventions and can be freely combined, to avoid multiplying asset counts for special-case matches (Q3 and Q4). A shared animation rig is not required for static assembly. The counts above assume one selection per listed group; whether paired parts are matched sets or independent sides is open in Q3. Count only valid, reachable recipes toward the million-combination goal.
+Each part should include a stable identifier, geometry/material reference, attachment transform or named socket, bounds, and any compatibility constraints. The initial scope should prefer parts that follow Proposal 002's common attachment and proportion conventions and can be freely combined, to avoid multiplying asset counts for special-case matches. A shared animation rig is not required for static assembly. For the paired groups named in Q3, one selection describes both sides for the first POC; this can be revisited before the full catalog. Count only valid, reachable recipes toward the million-combination goal.
 
 ### Deterministic assembly
 
-Treat the supplied hash as the identity seed (input format is open in Q2). A versioned, deterministic mapping derives a selection for each component group and a palette (palette behavior is open in Q11). Each group uses a distinct domain label (for example, `legs`, `torso`, and `eyes`) to avoid dependence on the order in which groups are selected. Domain separation alone does not preserve choices when a group’s options or ordering change. The mapping and asset manifest are versioned together; a saved pair of `(generator version, hash)` is the reproducibility key. Specify input normalization and encoding, seed derivation, selection ordering, and palette mapping as part of that version. Whether old manifests and assets remain available is open in Q10; stable IDs alone are insufficient. Determinism here means the same recipe and asset content, not pixel-identical rendering across browsers or GPUs.
+Treat the supplied 64-character hexadecimal SHA-256 digest as the identity seed (Q2 is resolved). Normalize hex letter case before processing; reject values that do not match the digest contract. A UUID is an identifier format, not a hash encoding. If a caller starts with a UUID, it can hash the canonical UUID text with SHA-256 and pass that digest; a UUID-native input mode can be considered later if callers need it. A versioned, deterministic mapping derives a selection for each component group and a palette (palette behavior is open in Q11). Each group uses a distinct domain label (for example, `legs`, `torso`, and `eyes`) to avoid dependence on the order in which groups are selected. Domain separation alone does not preserve choices when a group’s options or ordering change. The mapping and asset manifest are versioned together; a saved pair of `(generator version, hash)` is the reproducibility key. Specify input normalization and encoding, seed derivation, selection ordering, and palette mapping as part of that version. Whether old manifests and assets remain available is open in Q10; stable IDs alone are insufficient. Determinism here means the same recipe and asset content, not pixel-identical rendering across browsers or GPUs.
 
 The browser should construct the avatar by loading or instantiating the selected reusable geometries, applying transforms and materials, and composing one scene. No per-avatar generation service or server-side computation is needed. Loading uncached reusable assets may still require static-file network requests. Geometry and materials should be shared where possible, and the static asset set should be loaded locally or served as ordinary static files.
 
@@ -265,7 +210,7 @@ The browser should construct the avatar by loading or instantiating the selected
 4. **Scene assembler:** A renderer adapter loads/instantiates the chosen parts and assembles the scene. Keep selection logic separate from the 3D library so it can be tested and reused independently.
 5. **Viewer and screenshot:** A browser UI hosts the renderer and camera controls; PNG capture uses the rendered canvas.
 
-**Provisional format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Keep the frontend as a static application with no runtime backend dependency. Choose the rendering library after the assembly spike described in Q12; confirm modular assembly, load time, and screenshot capture in the supported browsers (Q7). Downloadable model export is a separate decision in Q6. The asset source workflow is open in Q13.
+**Provisional format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Keep the frontend as a static application with no runtime backend dependency. Use Proposal 002 for the common dimensional interface and allowed size ranges. Choose the rendering library after the assembly spike described in Q12; confirm modular assembly, load time, and screenshot capture in the supported browsers (Q7). Downloadable model export is a separate decision in Q6. The asset source workflow is open in Q13.
 
 ## Performance and quality targets
 
@@ -282,7 +227,7 @@ The target device/browser and measurement method must be confirmed before treati
 
 ## Milestones
 
-1. **Lock the visual and technical direction:** resolve Q1–Q8 and Q11–Q13; use Q9 to define visual review and Q10 to record the POC reproducibility boundary.
+1. **Lock the visual and technical direction:** Q1 and Q2 are resolved, Q3 is a provisional POC choice, and Q4 is superseded by Proposal 002. Resolve remaining questions Q5–Q8 and Q11–Q13; use Q9 to define visual review and Q10 to record the POC reproducibility boundary.
 2. **Prove assembly:** create a small representative set of body and face parts, verify attachment rules, deterministic selection, camera controls, and PNG capture in a browser spike.
 3. **Build the complete POC asset set:** create the agreed components and palettes, then validate every asset and manifest reference automatically. Review the reproducible visual coverage agreed under Q9. Exhaustive visual inspection of over 113 million tuples is not a practical exit criterion; sampling leaves residual combination risk.
 4. **Implement the frontend generator:** connect hash-to-recipe selection, asset loading, scene assembly, camera controls, and screenshot download.
@@ -292,7 +237,7 @@ The target device/browser and measurement method must be confirmed before treati
 
 The proof of concept is ready when:
 
-- The documented choice counts yield at least 1,000,000 valid recipes reachable through the mapping, accounting for the compatibility policy in Q4. A product of group counts suffices only when all groups are freely combinable and selections are reachable.
+- The documented choice counts yield at least 1,000,000 valid recipes reachable through the mapping, accounting for Proposal 002's shared interfaces and allowed size ranges. A product of group counts suffices only when all groups are freely combinable and selections are reachable.
 - The source and optimized runtime artifact for every component and palette are present, and the manifest resolves every selectable ID.
 - Fixed input-to-recipe reference cases reproduce the expected component IDs and palette across reloads, fresh sessions, and supported browsers for the same generator version. Include the agreed input normalization rules and invalid-input behavior in these cases.
 - A recorded, reproducible visual sample follows Q9 and assembles into complete full-body avatars without unintended visible attachment defects.
@@ -313,10 +258,14 @@ The proof of concept is ready when:
 
 ## Decisions recorded
 
+- **Q1 — Pocket Pal style:** The POC follows style 14 in the [visual direction study](../notes/avatar-style-directions.html). This is the chosen first art direction; other styles can be explored separately.
+- **Q2 — Hash input:** The canonical input is a 64-character hexadecimal SHA-256 digest, case-normalized. A UUID is not substituted for the digest. A caller with a UUID can hash its canonical text; a UUID-native input mode may be revisited if needed. UUIDs are 128-bit identifiers with version/variant structure as specified by [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html).
+- **Q3 — Paired selections:** Start with matched left/right sets for arms, legs, robot-eye designs, and ear designs. Revisit this choice before the full catalog if intentional asymmetry would add value; do not extend this rule automatically to other or future groups.
+- **Q4 — Compatibility and dimensions:** Superseded by [Proposal 002](./002-component-interfaces.md), which defines shared attachment interfaces, common component dimensions, allowed size ranges, and the proposed exception policy.
 - The generator accepts a hash and generates a full-body avatar.
 - Legs, torso, and arms are independent selectable component groups.
 - The face has selectable hairstyle, robot-eye, nose, mouth, and ear groups.
 - The frontend should construct the avatar quickly; no backend is required.
 - The experience should include an interactive 3D camera view and 2D screenshot output.
 - The POC should create the asset and metadata set required for at least one million combinations.
-- Decisions requiring review are listed as Q1–Q13 above. Static assembly is the POC scope; a shared animation rig is not required.
+- Remaining decisions for review are Q5–Q13 above. Q1–Q2 are resolved, Q3 is a provisional POC choice, and Q4 is superseded by Proposal 002. Static assembly is the POC scope; a shared animation rig is not required.
