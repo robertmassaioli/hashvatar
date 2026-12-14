@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f0e9">
+  <title>Hashvatar — sixteen visual directions</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18221f;
+      --muted: #59635e;
+      --paper: #f2f0e9;
+      --card: #fffefa;
+      --line: #d9ddd5;
+      --moss: #4d6654;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { max-width: 1560px; margin: 0 auto; padding: 38px clamp(18px, 4vw, 60px) 56px; }
+    .eyebrow { margin: 0 0 12px; color: var(--moss); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 780px; margin: 0; font-size: clamp(38px, 6vw, 76px); line-height: .98; letter-spacing: -.065em; font-weight: 650; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 26px; margin: 22px 0 30px; }
+    .intro p { max-width: 620px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+    .count { flex: 0 0 auto; color: var(--moss); font-size: 12px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    article { min-width: 0; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: 13px; }
+    .art { display: block; width: 100%; aspect-ratio: 1 / 1; background: #e7e5dd; }
+    .details { padding: 14px 15px 16px; }
+    .number { display: inline-block; margin: 0 0 7px; color: #737d74; font-size: 10px; font-weight: 750; letter-spacing: .13em; }
+    h2 { margin: 0; font-size: 17px; line-height: 1.15; letter-spacing: -.025em; }
+    .material { margin: 6px 0 0; color: var(--moss); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .desc { min-height: 38px; margin: 9px 0 13px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .swatches { display: flex; align-items: center; gap: 6px; }
+    .swatches i { width: 14px; height: 14px; display: block; border-radius: 50%; border: 1px solid #18221f22; }
+    .swatches span { margin-left: 3px; color: #68716b; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    @media (max-width: 1200px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { main { padding-top: 26px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .intro { align-items: start; flex-direction: column; gap: 12px; } }
+    @media (max-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .details { padding: 12px; } h2 { font-size: 15px; } .desc { min-height: 56px; font-size: 11px; } }
+    @media (max-width: 390px) { .grid { grid-template-columns: 1fr; } .desc { min-height: auto; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Hashvatar · Q1 art-direction study</p>
+    <h1>Sixteen ways to build a robot.</h1>
+    <div class="intro">
+      <p>One full-body modular avatar, interpreted through sixteen material and silhouette systems. Each direction keeps the legs, torso, arms, hair, and face readable as distinct swappable parts.</p>
+      <span class="count">01—16 / visual routes</span>
+    </div>
+
+    <section class="grid" aria-label="Sixteen full-body robot avatar visual directions">
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s1t s1d">
+          <title id="s1t">Soft Toy Bots</title><desc id="s1d">A rounded pastel robot with capsule limbs, molded tuft hair, and glossy button eyes.</desc>
+          <defs><linearGradient id="softbg" x2="0" y2="1"><stop stop-color="#d9eee6"/><stop offset="1" stop-color="#f8dfd2"/></linearGradient><linearGradient id="softhead" x2="0" y2="1"><stop stop-color="#fff8e9"/><stop offset="1" stop-color="#e8c7b4"/></linearGradient><filter id="softshadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#6c8278" flood-opacity=".25"/></filter></defs>
+          <rect width="240" height="240" fill="url(#softbg)"/><circle cx="34" cy="37" r="20" fill="#ffffff" opacity=".24"/><circle cx="203" cy="67" r="34" fill="#fff" opacity=".17"/><ellipse cx="121" cy="217" rx="61" ry="9" fill="#597166" opacity=".18"/>
+          <g filter="url(#softshadow)" stroke="#c6a998" stroke-width="2">
+            <path d="M93 166h23v37q0 9-10 9t-10-9zM125 166h23v37q0 9-10 9t-10-9z" fill="#f3d1be"/><path d="M87 204h30q6 0 6 6v5H84v-5q0-6 3-6zM123 204h30q6 0 6 6v5h-39v-5q0-6 3-6z" fill="#c9ddd0"/>
+            <path d="M76 113q-12 2-15 15l-10 31q-3 10 7 13t13-6l15-27M164 113q12 2 15 15l10 31q3 10-7 13t-13-6l-15-27" fill="none" stroke="#f0cdbb" stroke-width="19" stroke-linecap="round"/><circle cx="56" cy="168" r="8" fill="#f8e8d9"/><circle cx="184" cy="168" r="8" fill="#f8e8d9"/>
+            <rect x="75" y="105" width="90" height="69" rx="26" fill="#bad7c9"/><path d="M91 128q0-7 7-7h44q7 0 7 7v24q0 7-7 7H98q-7 0-7-7z" fill="#d9eee1" stroke="none"/><circle cx="106" cy="141" r="5" fill="#f1aa83" stroke="none"/><circle cx="133" cy="141" r="5" fill="#f1aa83" stroke="none"/>
+            <circle cx="76" cy="75" r="10" fill="#f1cfb9"/><circle cx="164" cy="75" r="10" fill="#f1cfb9"/><rect x="79" y="40" width="82" height="72" rx="27" fill="url(#softhead)"/><circle cx="105" cy="74" r="10" fill="#34494a" stroke="none"/><circle cx="135" cy="74" r="10" fill="#34494a" stroke="none"/><circle cx="102" cy="70" r="3" fill="#fff" stroke="none"/><circle cx="132" cy="70" r="3" fill="#fff" stroke="none"/><path d="M111 91q9 8 18 0" fill="none" stroke="#bd826e" stroke-width="3" stroke-linecap="round"/><circle cx="97" cy="87" r="4" fill="#efa98c" stroke="none"/><circle cx="145" cy="87" r="4" fill="#efa98c" stroke="none"/>
+            <circle cx="99" cy="37" r="13" fill="#e7ad93"/><circle cx="120" cy="30" r="15" fill="#f2c9ae"/><circle cx="141" cy="37" r="13" fill="#e7ad93"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">01 / SOFT FORM</span><h2>Soft Toy Bots</h2><p class="material">Matte silicone · broad highlights</p><p class="desc">Capsule limbs, molded tuft hair, and oversized glossy eyes make a friendly collectible.</p><div class="swatches" aria-label="Palette: peach, mint, lavender, cream"><i style="background:#e7ad93"></i><i style="background:#bad7c9"></i><i style="background:#b6a9ca"></i><i style="background:#f8efdd"></i><span>peach · mint · cream</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s2t s2d">
+          <title id="s2t">Chrome Pop</title><desc id="s2d">A slim polished robot with spherical joints, chrome plates, and a luminous visor.</desc>
+          <defs><radialGradient id="chromebg"><stop stop-color="#354d63"/><stop offset="1" stop-color="#111923"/></radialGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset=".22" stop-color="#8295a7"/><stop offset=".48" stop-color="#f4f8ff"/><stop offset=".69" stop-color="#5c7187"/><stop offset="1" stop-color="#dfe8f2"/></linearGradient><linearGradient id="visor" x2="1" y2="1"><stop stop-color="#2df3e7"/><stop offset="1" stop-color="#f048c7"/></linearGradient></defs>
+          <rect width="240" height="240" fill="url(#chromebg)"/><circle cx="120" cy="110" r="83" fill="#4de3ea" opacity=".07"/><path d="M0 195h240" stroke="#62cfdb" opacity=".15"/><ellipse cx="120" cy="218" rx="49" ry="7" fill="#3ce7ec" opacity=".24"/>
+          <g stroke="#283542" stroke-width="2">
+            <path d="M99 160h17v43h-17zM125 160h17v43h-17z" fill="url(#metal)"/><path d="M93 199h27v10h-34v-3zM122 199h27l7 7v3h-34z" fill="url(#metal)"/>
+            <path d="M80 104l-11 12-12 36q-2 8 5 10t10-6l15-31M160 104l11 12 12 36q2 8-5 10t-10-6l-15-31" fill="none" stroke="url(#metal)" stroke-width="13" stroke-linecap="round"/><circle cx="60" cy="162" r="7" fill="#25e5e8"/><circle cx="180" cy="162" r="7" fill="#f04acb"/>
+            <path d="M84 101h72l8 58H76z" fill="url(#metal)"/><path d="M92 117h56l-4 27H96z" fill="#1b2634"/><path d="M99 130h42" stroke="url(#visor)" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="153" r="4" fill="#3de9e2"/>
+            <circle cx="80" cy="74" r="7" fill="url(#metal)"/><circle cx="160" cy="74" r="7" fill="url(#metal)"/><path d="M89 43l31-11 31 11 7 48-14 17H96L82 91z" fill="url(#metal)"/><path d="M93 62h54v20H93z" fill="#162230"/><path d="M101 72h10M129 72h10" stroke="#25e5e8" stroke-width="4" stroke-linecap="round"/><path d="M117 88h8" stroke="#f04acb" stroke-width="3" stroke-linecap="round"/>
+            <path d="M106 39l14-18 14 18" fill="none" stroke="url(#metal)" stroke-width="7" stroke-linecap="round"/><path d="M108 49l9-3" stroke="#fff" stroke-width="2"/><path d="M139 108l12 4" stroke="#fff" opacity=".75"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">02 / REFLECTIVE</span><h2>Chrome Pop</h2><p class="material">Polished metal · tinted glass</p><p class="desc">A slim articulated frame, mirror plates, and a glowing horizontal visor.</p><div class="swatches" aria-label="Palette: silver, electric blue, magenta"><i style="background:#dce4ed"></i><i style="background:#29e7e4"></i><i style="background:#ec48c6"></i><i style="background:#192635"></i><span>silver · cyan · magenta</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s3t s3d">
+          <title id="s3t">Workshop Friends</title><desc id="s3d">A stout workshop robot made of painted steel panels, brass joints, pistons, and cable hair.</desc>
+          <defs><linearGradient id="workbg" x2="0" y2="1"><stop stop-color="#f1d693"/><stop offset="1" stop-color="#d78e52"/></linearGradient><pattern id="workgrid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0v14" fill="none" stroke="#704e32" stroke-opacity=".12"/></pattern></defs>
+          <rect width="240" height="240" fill="url(#workbg)"/><rect width="240" height="240" fill="url(#workgrid)"/><ellipse cx="120" cy="217" rx="57" ry="8" fill="#64462d" opacity=".22"/>
+          <g stroke="#423b30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M97 164h19v39H97zM124 164h19v39h-19z" fill="#454d4a"/><path d="M91 199h28v11H84v-5zM121 199h29l8 6v5h-37z" fill="#bf9a57"/>
+            <path d="M81 110l-13 11-7 27 8 3 13-22M159 110l13 11 7 27-8 3-13-22" fill="none" stroke="#586e70" stroke-width="14"/><circle cx="64" cy="153" r="8" fill="#c79c4c"/><circle cx="176" cy="153" r="8" fill="#c79c4c"/><path d="M67 138l-4 13M173 138l4 13" stroke="#f2d88e" stroke-width="4"/>
+            <path d="M79 105h82v61H79z" fill="#526b69"/><path d="M88 115h64v43H88z" fill="#d3a949"/><path d="M96 123h48v26H96z" fill="#374e4e"/><circle cx="104" cy="136" r="5" fill="#ffe38e"/><circle cx="136" cy="136" r="5" fill="#ffe38e"/><path d="M112 147h17" stroke="#e77c43"/><circle cx="87" cy="111" r="4" fill="#d7bf7b"/><circle cx="153" cy="111" r="4" fill="#d7bf7b"/>
+            <rect x="84" y="40" width="72" height="67" rx="10" fill="#d2b36c"/><path d="M92 46h56v17H92z" fill="#586e70"/><path d="M99 74h42v18h-42z" fill="#303e40"/><circle cx="109" cy="83" r="4" fill="#e8ca77"/><circle cx="131" cy="83" r="4" fill="#e8ca77"/><path d="M112 96h16" stroke="#a84e34" stroke-width="4"/><circle cx="79" cy="73" r="7" fill="#c6984c"/><circle cx="161" cy="73" r="7" fill="#c6984c"/>
+            <path d="M99 40q-14-18-7-24M113 38q-6-21 5-26M131 38q7-22 17-18M145 40q18-13 22-5" fill="none" stroke="#303e40" stroke-width="5"/><circle cx="91" cy="15" r="4" fill="#d6a94f"/><circle cx="119" cy="11" r="4" fill="#d6a94f"/><circle cx="149" cy="21" r="4" fill="#d6a94f"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">03 / BUILT TO REPAIR</span><h2>Workshop Friends</h2><p class="material">Painted steel · rubber · brass</p><p class="desc">Chunky utility plates, piston joints, rivets, and cable-like hair.</p><div class="swatches" aria-label="Palette: mustard, petrol blue, rust, brass"><i style="background:#d3a949"></i><i style="background:#526b69"></i><i style="background:#b75f3b"></i><i style="background:#bf9a57"></i><span>mustard · petrol · rust</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s4t s4d">
+          <title id="s4t">Paper Circuit</title><desc id="s4d">A folded-paper robot with layered polygon limbs, cardstock hair, and graphic circuit marks.</desc>
+          <defs><linearGradient id="paperbg" x2="0" y2="1"><stop stop-color="#f9f1df"/><stop offset="1" stop-color="#dce4de"/></linearGradient><filter id="papershadow"><feDropShadow dx="3" dy="4" stdDeviation="2" flood-color="#485b60" flood-opacity=".18"/></filter></defs>
+          <rect width="240" height="240" fill="url(#paperbg)"/><path d="M0 44l74-44 41 27-72 47zM240 151l-61 33-37-22 60-42z" fill="#f4c3ad" opacity=".6"/><path d="M0 197l49-29 34 21-50 30z" fill="#8eaeb1" opacity=".5"/><ellipse cx="120" cy="217" rx="56" ry="7" fill="#4c5a58" opacity=".18"/>
+          <g filter="url(#papershadow)" stroke="#344248" stroke-width="2" stroke-linejoin="round">
+            <path d="M91 161h23l4 42-13 8-13-9z" fill="#7d9fa2"/><path d="M126 161h23l-1 40-13 9-12-8z" fill="#e88d71"/><path d="M89 201l28-1 4 8-10 8H82zM124 200l27 2 9 8-4 6h-34z" fill="#344248"/>
+            <path d="M84 108l-12 8-20 32 10 8 25-25M156 108l12 8 20 32-10 8-25-25" fill="none" stroke="#efaa88" stroke-width="13" stroke-linecap="square"/><path d="M52 150l12 6M188 150l-12 6" stroke="#344248" stroke-width="3"/>
+            <path d="M78 105l42-9 42 9-5 64-36 9-39-12z" fill="#527d83"/><path d="M85 113l33-8 32 8-2 34-31 8-32-9z" fill="#f5e8cb"/><path d="M92 122l13-3v11l-13 3zM134 119l12 3-1 11-12-3z" fill="#31545b"/><path d="M111 143l11 3" stroke="#dd6d55" stroke-width="4"/><path d="M88 155l25 8M127 162l17-5" fill="none" stroke="#e88d71" stroke-width="2"/>
+            <path d="M86 42l34-14 34 14 8 42-17 25H93L78 83z" fill="#f7e9d1"/><path d="M90 50l28-11 28 11 4 16H88z" fill="#d76f59"/><path d="M95 73l18-4v15l-18 4zM128 69l17 4v15l-17-4z" fill="#334d53"/><path d="M116 91l10 2-5 8z" fill="#527d83"/><path d="M113 101l13-2" stroke="#d76f59" stroke-width="3"/><path d="M78 72l-11 6 10 10M162 72l11 6-10 10" fill="#d9b65f"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">04 / FOLDED LAYERS</span><h2>Paper Circuit</h2><p class="material">Cardstock · flat color planes</p><p class="desc">Folded limbs and layered paper hair turn each modular seam into a design feature.</p><div class="swatches" aria-label="Palette: off-white, coral, cobalt, charcoal"><i style="background:#f5e8cb"></i><i style="background:#d76f59"></i><i style="background:#527d83"></i><i style="background:#344248"></i><span>paper · coral · cobalt</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s5t s5d">
+          <title id="s5t">Porcelain Folk</title><desc id="s5d">An elegant glazed-ceramic figure with slender limbs, sculpted crest hair, and painted facial marks.</desc>
+          <defs><linearGradient id="porcbg" x2="0" y2="1"><stop stop-color="#e7e2d5"/><stop offset="1" stop-color="#c3d4c5"/></linearGradient><linearGradient id="glaze" x2=".8" y2="1"><stop stop-color="#fffdf3"/><stop offset=".45" stop-color="#e8e4d7"/><stop offset="1" stop-color="#b7c9be"/></linearGradient><filter id="glazeshadow"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#37473e" flood-opacity=".2"/></filter></defs>
+          <rect width="240" height="240" fill="url(#porcbg)"/><path d="M38 0h164v240H38z" fill="#f6f1e4" opacity=".33"/><path d="M54 34q66-52 132 0" fill="none" stroke="#f8f4e8" stroke-width="4" opacity=".7"/><ellipse cx="120" cy="217" rx="48" ry="7" fill="#44544b" opacity=".2"/>
+          <g filter="url(#glazeshadow)" stroke="#657c70" stroke-width="2">
+            <path d="M102 163h14v41h-14zM125 163h14v41h-14z" fill="url(#glaze)"/><path d="M98 199h20v9h-26zM123 199h21l6 8h-27z" fill="#526e61"/>
+            <path d="M86 111q-8 2-9 12l-9 28q-2 8 4 9t8-5l12-27M154 111q8 2 9 12l9 28q2 8-4 9t-8-5l-12-27" fill="none" stroke="url(#glaze)" stroke-width="9" stroke-linecap="round"/><circle cx="72" cy="161" r="5" fill="#ba9857"/><circle cx="168" cy="161" r="5" fill="#ba9857"/>
+            <path d="M91 106q29-13 58 0l7 57q-36 20-72 0z" fill="url(#glaze)"/><path d="M100 127q20-10 40 0" fill="none" stroke="#668775" stroke-width="2"/><circle cx="120" cy="143" r="9" fill="#e0d8c5"/><path d="M116 143h8M120 139v8" stroke="#b28d4c" stroke-width="2"/><path d="M101 156q19 11 38 0" fill="none" stroke="#9f6157" stroke-width="2"/>
+            <path d="M95 44q25-15 50 0l7 29q-2 29-32 32-31-4-32-32z" fill="url(#glaze)"/><path d="M99 54q21-35 44 0l-6 10h-33z" fill="#526e61"/><path d="M103 72q7-4 13 0M126 72q7-4 13 0" fill="none" stroke="#354b41" stroke-width="3" stroke-linecap="round"/><circle cx="109" cy="77" r="2.7" fill="#354b41"/><circle cx="133" cy="77" r="2.7" fill="#354b41"/><path d="M117 82l4 4-4 3" fill="none" stroke="#b28d4c" stroke-width="2"/><path d="M113 94q7 4 14 0" fill="none" stroke="#9f6157" stroke-width="2"/><circle cx="88" cy="77" r="5" fill="#ba9857"/><circle cx="152" cy="77" r="5" fill="#ba9857"/>
+            <path d="M114 37q6-15 13-17 5 12 14 18" fill="none" stroke="#354b41" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">05 / GLAZED FIGURINE</span><h2>Porcelain Folk</h2><p class="material">Glazed ceramic · painted inlay</p><p class="desc">Elegant proportions, delicate joints, and small hand-painted face details.</p><div class="swatches" aria-label="Palette: ivory, indigo, jade, gold"><i style="background:#f4f0e3"></i><i style="background:#354b68"></i><i style="background:#668775"></i><i style="background:#ba9857"></i><span>ivory · indigo · jade</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s6t s6d">
+          <title id="s6t">Arcade Heroes</title><desc id="s6d">An energetic game-character robot with oversized boots, an angular visor, and neon arcade highlights.</desc>
+          <defs><linearGradient id="arcadebg" x2="0" y2="1"><stop stop-color="#211d45"/><stop offset="1" stop-color="#10192c"/></linearGradient><pattern id="arcadegrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#31d7e7" stroke-opacity=".16"/></pattern><filter id="neon"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <rect width="240" height="240" fill="url(#arcadebg)"/><rect width="240" height="240" fill="url(#arcadegrid)"/><path d="M24 188l22-16M190 59l20-15M37 83l16 8" stroke="#fa48bd" stroke-width="2" opacity=".8"/><ellipse cx="120" cy="217" rx="55" ry="7" fill="#29dfe5" opacity=".3"/>
+          <g stroke="#171931" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M90 163l30 3-3 34-26 5-8-8z" fill="#f341aa"/><path d="M126 165l27-7 5 37-22 11-10-6z" fill="#3edce5"/><path d="M87 197l30-5 6 13-11 8H78zM133 197l24-6 12 14-7 8h-31z" fill="#ffc84d"/>
+            <path d="M77 106l-16 9-10 27 10 8 22-23M162 108l16 7 14 21-8 10-23-18" fill="none" stroke="#45dce5" stroke-width="16"/><circle cx="60" cy="151" r="8" fill="#fa48bd"/><circle cx="187" cy="148" r="8" fill="#fa48bd"/>
+            <path d="M79 105l39-8 42 10-4 62-36 8-42-12z" fill="#363264"/><path d="M92 119l51-8-4 30-43 8z" fill="#15172d"/><path d="M100 128l13-2-1 9-13 2zM129 123l13-2-1 9-13 2z" fill="#35e8ed" filter="url(#neon)"/><path d="M109 151l20-4" stroke="#f843ae" stroke-width="4"/><path d="M85 108l-14 12 7 21M156 110l13 10-5 15" fill="none" stroke="#ffce55" stroke-width="3"/>
+            <path d="M89 43l31-13 32 12 8 40-14 23-50-1-18-22z" fill="#443b75"/><path d="M91 63l57-8-3 24-51 5z" fill="#111729"/><path d="M99 68l15-2-1 9-15 2zM127 64l14-2-1 9-14 2z" fill="#35e8ed" filter="url(#neon)"/><path d="M115 87l11-2" stroke="#ff4cb1" stroke-width="3"/><path d="M85 47l-11-8 4 23M151 41l17-10-5 24" fill="#f843ae"/><path d="M99 37l6-13 10 8 9-16 10 15 10-8 8 15" fill="#ffcf4d"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">06 / NEON ACTION</span><h2>Arcade Heroes</h2><p class="material">Emissive plastic · hard rim light</p><p class="desc">Athletic toy proportions, oversized boots, visor eyes, and stepped crest hair.</p><div class="swatches" aria-label="Palette: midnight purple, cyan, hot pink, yellow"><i style="background:#252044"></i><i style="background:#35e8ed"></i><i style="background:#f843ae"></i><i style="background:#ffcf4d"></i><span>midnight · cyan · pink</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s7t s7d">
+          <title id="s7t">Timber Tinkerers</title><desc id="s7d">A carved wood and felt robot with peg joints, button eyes, copper fasteners, and warm grain lines.</desc>
+          <defs><linearGradient id="woodbg" x2="0" y2="1"><stop stop-color="#ead9af"/><stop offset="1" stop-color="#a8b08b"/></linearGradient><linearGradient id="wood" x2="1" y2="1"><stop stop-color="#d8a86c"/><stop offset="1" stop-color="#98613f"/></linearGradient><pattern id="grain" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 5q9-7 18 0t18 0M-8 14q9-7 18 0t18 0t18 0" fill="none" stroke="#704b35" stroke-opacity=".22" stroke-width="1.5"/></pattern></defs>
+          <rect width="240" height="240" fill="url(#woodbg)"/><path d="M20 0v240M220 0v240" stroke="#fff3d4" stroke-opacity=".42" stroke-width="2"/><ellipse cx="120" cy="217" rx="56" ry="7" fill="#4a4735" opacity=".2"/>
+          <g stroke="#553d2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M99 163h17v39H99zM126 163h17v39h-17z" fill="url(#wood)"/><path d="M96 199h24v10H88l2-5zM124 199h25l7 6v4h-31z" fill="#70513b"/><path d="M101 164v34M132 164v32" stroke="#edcc91" opacity=".6"/>
+            <path d="M79 111L66 121l-8 29 9 4 16-23M161 111l13 10 8 29-9 4-16-23" fill="none" stroke="url(#wood)" stroke-width="14"/><circle cx="65" cy="153" r="7" fill="#b56b43"/><circle cx="175" cy="153" r="7" fill="#b56b43"/><circle cx="83" cy="113" r="7" fill="#b56b43"/><circle cx="157" cy="113" r="7" fill="#b56b43"/>
+            <path d="M80 106h80v59H80z" fill="url(#wood)"/><path d="M80 106h80v59H80z" fill="url(#grain)" stroke="none"/><path d="M93 120h54v29H93z" fill="#d8bd88"/><circle cx="109" cy="133" r="5" fill="#413b33"/><circle cx="132" cy="133" r="5" fill="#413b33"/><path d="M113 145q7 6 14 0" fill="none" stroke="#9b6042" stroke-width="2"/><circle cx="87" cy="113" r="3" fill="#e8c878"/><circle cx="153" cy="113" r="3" fill="#e8c878"/>
+            <rect x="86" y="43" width="68" height="64" rx="12" fill="#d5aa73"/><rect x="86" y="43" width="68" height="64" rx="12" fill="url(#grain)" stroke="none"/><path d="M90 53q18-19 33-6 17-15 28 3l-4 15H91z" fill="#52624b"/><circle cx="108" cy="76" r="8" fill="#352f29"/><circle cx="134" cy="76" r="8" fill="#352f29"/><circle cx="108" cy="76" r="3" fill="#e6c878"/><circle cx="134" cy="76" r="3" fill="#e6c878"/><path d="M116 86h9l-4 7z" fill="#b56b43"/><path d="M112 98q8 5 16 0" fill="none" stroke="#784935" stroke-width="2"/><circle cx="79" cy="73" r="7" fill="#b56b43"/><circle cx="161" cy="73" r="7" fill="#b56b43"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">07 / CARVED & MENDED</span><h2>Timber Tinkerers</h2><p class="material">Carved wood · felt · copper</p><p class="desc">Peg joints, button eyes, carved silhouettes, and warm grain that follows each part.</p><div class="swatches" aria-label="Palette: honey, walnut, moss, copper"><i style="background:#d8a86c"></i><i style="background:#704b35"></i><i style="background:#52624b"></i><i style="background:#b56b43"></i><span>honey · walnut · moss</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s8t s8d">
+          <title id="s8t">Bubble Mechanics</title><desc id="s8d">A translucent resin robot with floating facial pieces and simple visible inner mechanisms.</desc>
+          <defs><linearGradient id="bubbg" x2="0" y2="1"><stop stop-color="#c9eff0"/><stop offset="1" stop-color="#f4d7dc"/></linearGradient><linearGradient id="bubble" x2=".8" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#72d5d4" stop-opacity=".28"/><stop offset="1" stop-color="#ef9bab" stop-opacity=".48"/></linearGradient><filter id="bubshadow"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#42747a" flood-opacity=".25"/></filter></defs>
+          <rect width="240" height="240" fill="url(#bubbg)"/><circle cx="37" cy="46" r="15" fill="#fff" opacity=".4"/><circle cx="200" cy="75" r="21" fill="#fff" opacity=".35"/><circle cx="39" cy="168" r="8" fill="#fff" opacity=".45"/><ellipse cx="120" cy="218" rx="53" ry="8" fill="#62858b" opacity=".17"/>
+          <g filter="url(#bubshadow)" stroke="#5599a0" stroke-width="2">
+            <path d="M101 162h17v37q0 7-8 7t-9-7zM126 162h17v37q0 7-8 7t-9-7z" fill="url(#bubble)"/><circle cx="110" cy="184" r="5" fill="#f2d34f"/><circle cx="135" cy="184" r="5" fill="#f2d34f"/><path d="M95 203h23v7H91zM124 203h24v7h-26z" fill="#8ed8d5"/>
+            <path d="M82 108q-8 1-10 10l-13 31q-3 8 4 11t10-6l15-30M158 108q8 1 10 10l13 31q3 8-4 11t-10-6l-15-30" fill="none" stroke="url(#bubble)" stroke-width="16"/><path d="M76 122l8 18M164 122l-8 18" stroke="#e99aa4" stroke-width="4"/><circle cx="64" cy="160" r="7" fill="#f2d34f"/><circle cx="176" cy="160" r="7" fill="#f2d34f"/>
+            <path d="M81 106q39-14 78 0l-3 58q-36 16-72 0z" fill="url(#bubble)"/><path d="M101 119v32M120 115v41M139 119v32" stroke="#5a9da4" stroke-width="3"/><circle cx="120" cy="140" r="9" fill="#f1d250"/><path d="M108 149l12-9 12 9" fill="none" stroke="#e88799" stroke-width="3"/>
+            <circle cx="120" cy="71" r="39" fill="url(#bubble)"/><circle cx="79" cy="71" r="7" fill="url(#bubble)"/><circle cx="161" cy="71" r="7" fill="url(#bubble)"/><path d="M98 72h14M128 72h14" stroke="#336975" stroke-width="5" stroke-linecap="round"/><circle cx="105" cy="69" r="2" fill="#fff" stroke="none"/><circle cx="135" cy="69" r="2" fill="#fff" stroke="none"/><circle cx="120" cy="83" r="4" fill="#f3d44e"/><path d="M112 92q8 5 16 0" fill="none" stroke="#e68191" stroke-width="2"/><path d="M98 45q9-15 22-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">08 / TRANSLUCENT</span><h2>Bubble Mechanics</h2><p class="material">Tinted resin · visible mechanisms</p><p class="desc">Inflated shells reveal simple inner structures and floating facial inserts.</p><div class="swatches" aria-label="Palette: aqua, lemon, rose"><i style="background:#76cfce"></i><i style="background:#f2d34f"></i><i style="background:#e99aa4"></i><i style="background:#f6f4eb"></i><span>aqua · lemon · rose</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s9t s9d">
+          <title id="s9t">Monolith Minis</title><desc id="s9d">A compact, heavy robot carved from faceted stone with turquoise mineral inlays.</desc>
+          <defs><linearGradient id="stonebg" x2="0" y2="1"><stop stop-color="#d9d2bf"/><stop offset="1" stop-color="#b7b5a4"/></linearGradient><linearGradient id="stone" x2="1" y2="1"><stop stop-color="#777a70"/><stop offset=".5" stop-color="#50574f"/><stop offset="1" stop-color="#353c38"/></linearGradient><pattern id="rockgrain" width="32" height="27" patternUnits="userSpaceOnUse"><path d="M2 18l9-13 8 11-5 9zM22 3l8 8-5 10-9-6z" fill="#a9a18d" opacity=".16"/></pattern></defs>
+          <rect width="240" height="240" fill="url(#stonebg)"/><path d="M0 186l42-20 30 15 42-24 38 20 35-21 53 19v65H0z" fill="#777c6d" opacity=".2"/><ellipse cx="120" cy="219" rx="60" ry="8" fill="#41493f" opacity=".22"/>
+          <g stroke="#343c36" stroke-width="3" stroke-linejoin="round">
+            <path d="M91 161h28v40l-12 8-16-8zM125 161h28l-1 40-15 8-12-8z" fill="url(#stone)"/><path d="M89 198l30 1 7 11-11 7H78l4-10zM125 199l29-2 12 11-7 8h-34z" fill="#484e46"/><path d="M91 161h28v40l-12 8-16-8zM125 161h28l-1 40-15 8-12-8z" fill="url(#rockgrain)" stroke="none"/>
+            <path d="M79 109l-13 9-4 31 13 5 13-19M161 109l13 9 4 31-13 5-13-19" fill="none" stroke="#63695e" stroke-width="17" stroke-linecap="square"/><path d="M68 136l10 8M172 136l-10 8" stroke="#4ad0c0" stroke-width="4"/><circle cx="66" cy="155" r="7" fill="#4ad0c0"/><circle cx="174" cy="155" r="7" fill="#4ad0c0"/>
+            <path d="M77 105l43-10 43 11-6 59-37 10-41-11z" fill="url(#stone)"/><path d="M77 105l43-10 43 11-6 59-37 10-41-11z" fill="url(#rockgrain)" stroke="none"/><path d="M89 120l28-8 25 8-3 25-24 8-24-8z" fill="#363e39"/><path d="M99 128l12-4v8l-12 4zM130 124l12 4-1 8-12-4z" fill="#47d2c0"/><path d="M115 149l10-2-5 8z" fill="#b49a61"/><path d="M106 157l25-3" stroke="#4ad0c0" stroke-width="3"/>
+            <path d="M85 41l35-11 34 13 7 40-18 23-45-2-18-24z" fill="url(#stone)"/><path d="M85 41l35-11 34 13 7 40-18 23-45-2-18-24z" fill="url(#rockgrain)" stroke="none"/><path d="M94 60l24-7 23 8-2 18-23 8-22-7z" fill="#2d3531"/><path d="M101 66l12-4v7l-12 4zM128 64l11 3-1 7-11-3z" fill="#50d8c5"/><path d="M116 87l10-1-5 7z" fill="#bd9d56"/><path d="M94 48l14-13 10 7 12-10 11 16" fill="none" stroke="#aa9a76" stroke-width="5"/><path d="M80 69l-7 10 9 9M160 69l7 10-9 9" fill="#6c7166"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">09 / CARVED STONE</span><h2>Monolith Minis</h2><p class="material">Basalt · mineral inlay</p><p class="desc">A broad, weighty silhouette with carved ridges and luminous stone eyes.</p><div class="swatches" aria-label="Palette: charcoal, sandstone, turquoise"><i style="background:#50574f"></i><i style="background:#a9a18d"></i><i style="background:#49d0c0"></i><i style="background:#353c38"></i><span>basalt · sand · turquoise</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s10t s10d">
+          <title id="s10t">Inkline Androids</title><desc id="s10d">A long-limbed graphic robot with expressive asymmetric shapes, black outlines, and vermilion accents.</desc>
+          <rect width="240" height="240" fill="#f2eee3"/><path d="M0 35h240M0 204h240" stroke="#242a29" stroke-width="1" opacity=".16"/><path d="M23 51h25M192 178h27M27 189h16" stroke="#d54b36" stroke-width="3"/><ellipse cx="120" cy="218" rx="50" ry="5" fill="#262d2b" opacity=".12"/>
+          <g stroke="#202725" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M102 163l11 2-3 40-11 5-5-5zM128 164l10-3 9 40-10 8-9-5z" fill="#e6deca"/><path d="M95 203l18 1 6 9-7 5H82l5-9zM135 202l12-3 14 11-7 7h-20z" fill="#252d2a"/><path d="M105 168v29M132 166l8 31" stroke="#d54b36" stroke-width="2"/>
+            <path d="M82 110l-12 4-13 33 8 4 19-26M158 110l14 7 9 27-8 4-17-21" fill="none" stroke="#eee7d7" stroke-width="10"/><circle cx="60" cy="153" r="6" fill="#d54b36"/><circle cx="178" cy="151" r="6" fill="#d54b36"/>
+            <path d="M80 106l40-6 39 9-7 54-33 11-39-13z" fill="#f0e9d9"/><path d="M89 119l27-5 29 5-3 27-28 8-27-8z" fill="#232b29"/><path d="M96 125l16-3-1 8-16 3zM130 122l15 3-1 8-15-3z" fill="#f3eee2"/><path d="M115 146l13-3" stroke="#d54b36" stroke-width="4"/><path d="M86 157l22 7M135 162l17-4" stroke="#d54b36" stroke-width="2"/>
+            <path d="M92 42q24-16 53 1l7 37-18 24-37-2-15-23z" fill="#f1eadc"/><path d="M86 51l18-18 13 9 12-16 14 20-1 12-55 5z" fill="#202725"/><path d="M99 69l17-3-1 9-17 3z" fill="#d54b36"/><path d="M130 65l13 3-2 8-13-3z" fill="#f5f0e4"/><path d="M116 82l7 2-5 6z" fill="#d54b36"/><path d="M110 95q11 5 21-2" fill="none" stroke="#202725" stroke-width="3"/><path d="M79 67l-8 14 10 9M158 71l12 8-8 10" fill="#f1eadc"/><path d="M96 56l19-6" stroke="#d54b36" stroke-width="3"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">10 / GRAPHIC INK</span><h2>Inkline Androids</h2><p class="material">Flat paint · graphic outlines</p><p class="desc">Long limbs, bold silhouettes, and detachable facial marks read clearly at thumbnail size.</p><div class="swatches" aria-label="Palette: cream, black, vermilion"><i style="background:#f1eadc"></i><i style="background:#202725"></i><i style="background:#d54b36"></i><i style="background:#849b83"></i><span>cream · ink · vermilion</span></div></div>
+      </article>
+
+      <article>
+        <svg class="art" viewBox="0 0 240 240" role="img" aria-labelledby="s11t s11d">
+          <title id="s11t">Realistic Android</title><desc id="s11d">A near-human-proportioned android with brushed titanium plates, fine joints, smoked-glass eyes, and subtle wear.</desc>
+          <defs>
+            <linearGradient id="realbg" x2="0" y2="1"><stop stop-color="#dce2df"/><stop offset="1" stop-color="#aeb8b6"/></linearGradient>
+            <linearGradient id="titanium" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#455251"/><stop offset=".2" stop-color="#dce1dd"/><stop offset=".43" stop-color="#899692"/><stop offset=".66" stop-color="#f0f1eb"/><stop offset="1" stop-color="#697572"/></linearGradient>
+            <linearGradient id="ceramic" x2="0" y2="1"><stop stop-color="#f5f3e9"/><stop offset=".55" stop-color="#d7d8d0"/><stop offset="1" stop-color="#aeb7b2"/></linearGradient>
+            <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#27383b"/><stop offset=".5" stop-color="#50676a"/><stop offset="1" stop-color="#172527"/></linearGradient>
+            <filter id="realshadow" x="-30%" y="-20%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#354442" flood-opacity=".22"/></filter>
+          </defs>
+          <rect width="240" height="240" fill="url(#realbg)"/><path d="M0 176q60-18 120-4t120-3v71H0z" fill="#71807c" opacity=".14"/><path d="M120 0v240" stroke="#fff" opacity=".22"/><ellipse cx="120" cy="218" rx="43" ry="6" fill="#34403d" opacity=".22"/>
+          <g filter="url(#realshadow)" stroke="#4d5956" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M101 157l17 1-2 47-12 5-7-5z" fill="url(#titanium)"/><path d="M126 158l16-2 7 45-12 8-10-5z" fill="url(#titanium)"/><path d="M98 201l18 1 5 10-8 5H84l4-9zM132 201l16-2 11 11-7 7h-21z" fill="#424c49"/>
+            <path d="M107 162v31M134 163l5 29" stroke="#f4f0e4" opacity=".65"/><circle cx="108" cy="164" r="2" fill="#cfaa69"/><circle cx="136" cy="164" r="2" fill="#cfaa69"/>
+            <path d="M84 100l-7 7-7 37q-1 6 4 8t7-5l10-34M156 100l7 7 7 37q1 6-4 8t-7-5l-10-34" fill="none" stroke="url(#titanium)" stroke-width="9"/><path d="M76 139l8 2M164 139l-8 2" stroke="#303b3a" stroke-width="3"/><circle cx="75" cy="153" r="5" fill="#a67d48"/><circle cx="165" cy="153" r="5" fill="#a67d48"/>
+            <path d="M91 96q29-8 58 0l7 61q-36 15-72 0z" fill="url(#ceramic)"/><path d="M93 105l27-5 27 5-1 29-26 6-26-7z" fill="url(#titanium)"/><path d="M101 112q8-5 16-1M124 111q8-4 16 1" fill="none" stroke="#303d3d" stroke-width="3"/><path d="M116 116v11l4 3 4-3v-11" fill="none" stroke="#75817d" stroke-width="1.5"/><path d="M111 136q9 5 18 0" fill="none" stroke="#293638" stroke-width="2"/><path d="M91 151q11 5 20 4M130 155q12 0 22-5" fill="none" stroke="#aab2ad" stroke-width="1"/>
+            <path d="M97 40q23-10 46 0l8 31-7 31q-24 14-48 0l-7-31z" fill="url(#ceramic)"/><path d="M99 48q20-13 42 0l3 11q-22 8-47 0z" fill="url(#titanium)"/><path d="M100 64q20-7 40 0l-2 15q-18 7-36 0z" fill="url(#glass)"/><path d="M104 68l11-2v7l-11 2zM126 66l10 2-1 7-10-2z" fill="#c69a54"/><path d="M118 82l4 2-4 4-4-4z" fill="#667571"/><path d="M111 91q9 3 18 0" fill="none" stroke="#7d4c3f" stroke-width="1.5"/><path d="M92 70h-5q-5 0-5 6t5 6h5M149 70h5q5 0 5 6t-5 6h-5" fill="url(#titanium)"/><path d="M105 44l20-5" stroke="#fff" stroke-width="2" opacity=".8"/><circle cx="98" cy="99" r="1.5" fill="#a67d48"/><circle cx="142" cy="99" r="1.5" fill="#a67d48"/>
+            <path d="M108 36l4-8h19l5 8" fill="none" stroke="#56625f" stroke-width="2"/><path d="M111 31h20" stroke="#d6b774" stroke-width="1"/>
+          </g>
+        </svg>
+        <div class="details"><span class="number">11 / GROUNDED ANDROID</span><h2>Realistic Android</h2><p class="material">Brushed titanium · ceramic · smoked glass</p><p class="desc">Near-human proportions, fine joint construction, restrained wear, and a believable studio-lit finish.</p><div class="swatches" aria-label="Palette: titanium, graphite, ceramic, amber"><i style="background:#aeb7b2"></i><i style="background:#303b3a"></i><i style="background:#f0eee4"></i><i style="background:#c69a54"></i><span>titanium · graphite · amber</span></div></div>
+      </article>
+
+      <article>
+        <img class="art" src="./theme-concepts/scrapline-salvager.png" alt="Weathered yellow-orange salvage robot with exposed cables, chunky feet, and cyan eyes" loading="lazy">
+        <div class="details"><span class="number">12 / INDUSTRIAL SALVAGE</span><h2>Scrapline Salvager</h2><p class="material">Worn yellow steel · braided cable</p><p class="desc">Broad armor, exposed mechanical joints, and a sturdy repair-yard silhouette.</p><div class="swatches" aria-label="Palette: safety yellow, orange, gunmetal, cyan"><i style="background:#e3a52f"></i><i style="background:#c76a2f"></i><i style="background:#41494a"></i><i style="background:#45d6e2"></i><span>safety yellow · gunmetal</span></div></div>
+      </article>
+
+      <article>
+        <img class="art" src="./theme-concepts/orbital-surveyor.png" alt="Tall realistic survey android in off-white ceramic armor and brushed titanium" loading="lazy">
+        <div class="details"><span class="number">13 / PRECISION FIELD UNIT</span><h2>Orbital Surveyor</h2><p class="material">Ceramic armor · articulated titanium</p><p class="desc">Near-human proportions, compact sensors, and finely engineered modular plates.</p><div class="swatches" aria-label="Palette: off-white ceramic, titanium, graphite, cyan"><i style="background:#e9e7de"></i><i style="background:#a8afad"></i><i style="background:#353d3e"></i><i style="background:#42d3dc"></i><span>ceramic · titanium · graphite</span></div></div>
+      </article>
+
+      <article>
+        <img class="art" src="./theme-concepts/pocket-pal.png" alt="Glossy orange and teal companion robot with a smiling screen face" loading="lazy">
+        <div class="details"><span class="number">14 / GLOSSY COMPANION</span><h2>Pocket Pal</h2><p class="material">Orange enamel · smoked glass</p><p class="desc">A friendly screen-faced bot with rounded shells, bearing joints, and bright colors.</p><div class="swatches" aria-label="Palette: orange, teal, cream, charcoal"><i style="background:#f36e18"></i><i style="background:#2faaa1"></i><i style="background:#f0dfbf"></i><i style="background:#292c2c"></i><span>orange · teal · cream</span></div></div>
+      </article>
+
+      <article>
+        <img class="art" src="./theme-concepts/foundry-mini.png" alt="Compact 3D-printed resin robot miniature with visible layer lines and brass joints" loading="lazy">
+        <div class="details"><span class="number">15 / MAKER MINIATURE</span><h2>Foundry Mini</h2><p class="material">Layered resin · warm brass</p><p class="desc">Chunky printed parts, clear sockets, and a tactile collectible finish.</p><div class="swatches" aria-label="Palette: umber, terracotta, cream, brass"><i style="background:#624235"></i><i style="background:#bd6847"></i><i style="background:#e6d5b5"></i><i style="background:#bd9252"></i><span>umber · terracotta · brass</span></div></div>
+      </article>
+
+      <article>
+        <img class="art" src="./theme-concepts/tidewalker-scout.png" alt="Slender blue and teal exploration robot with flexible arms, glowing eyes, and flipper-like feet" loading="lazy">
+        <div class="details"><span class="number">16 / OCEAN EXPLORER</span><h2>Tidewalker Scout</h2><p class="material">Satin ceramic · flexible alloy</p><p class="desc">A nimble scout with segmented arms, luminous optics, and stable flipper-like feet.</p><div class="swatches" aria-label="Palette: deep blue, teal, pale aqua, amber"><i style="background:#173f65"></i><i style="background:#20b9c2"></i><i style="background:#c8e8e3"></i><i style="background:#e7a746"></i><span>deep blue · teal · aqua</span></div></div>
+      </article>
+    </section>
+    <p class="count" style="margin-top:22px">Concept sketches only · not production meshes or a performance test</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Project brief
+
+## Purpose
+
+Generate repeatable full-body 3D avatars from an input hash, in the spirit of
+RoboHash. Avatars are assembled from selectable legs, torso, arms, hairstyle,
+robot eyes, nose, mouth, and ears, with color variation. The browser frontend
+constructs and displays the avatar; a backend is not required.
+
+## Goals
+
+- Build a browser experience that deterministically maps a hash to a 3D avatar.
+- Create a reusable component asset set with at least one million possible
+  combinations.
+- Provide a 3D camera view and a 2D screenshot option.
+
+## Non-goals
+
+- The proof of concept does not require a backend.
+- Avatar animation and editable 3D model export are not yet in scope.
+
+## Constraints
+
+- The same hash and generator version should select the same components and
+  colors.
+- Renderer, asset format, browser/device targets, and visual style remain open.
+
+## Current status
+
+The initial proposal is [001-modular-3d-avatars.md](./proposals/001-modular-3d-avatars.md).
+No generator has been implemented.
