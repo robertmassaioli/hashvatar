@@ -1,14 +1,7 @@
-import { createLegs, createTorso, createArms } from './body-components.js';
-import {
-  createHairstyle,
-  createRobotEyes,
-  createNose,
-  createMouth,
-  createEars,
-} from './face-components.js';
+import { createTorsoDesign } from './torso-designs.js';
+import { createArmDesign, createLegDesign } from './limb-designs.js';
+import { createFaceDesign } from './face-designs.js';
 
-// The original models define the interface contract. Catalog variation is
-// applied only to mesh geometry, leaving roots, socket frames, and datums intact.
 const paletteSpecs = [
   { id: 'palette-01', name: 'Foundry', colors: ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'] },
   { id: 'palette-02', name: 'Lagoon', colors: ['#ed6a55', '#287f9b', '#f6e5c8', '#26343b', '#e0b65e', '#152b3b', '#86e8d7', '#b7c8c4'] },
@@ -39,48 +32,22 @@ export function createPaletteMaterials(baseMaterials, paletteId) {
   }));
 }
 
-function shapeVariation(group, variantIndex, slotId) {
-  const sign = variantIndex % 2 === 0 ? 1 : -1;
-  let meshIndex = 0;
-  group.traverse(object => {
-    if (!object.isMesh) return;
-    // Keep tiny hardware and faceplate proportions stable. Larger shells and
-    // expressive details get restrained, deterministic profile changes.
-    const eligible = !/rivet|fastener|indicator|status light|arc end|rib|sensor light|faceplate|glass faceplate/i.test(object.name);
-    if (eligible) {
-      const phase = (variantIndex + meshIndex * 3) % 7;
-      const bodySlot = ['legs', 'torso', 'arms'].includes(slotId);
-      const detailScale = slotId === 'hairstyle' ? 0.045 : bodySlot ? 0.025 : 0.016;
-      const amount = 1 + (phase - 3) * detailScale;
-      const x = 1 + sign * (phase % 3) * (slotId === 'hairstyle' ? 0.035 : bodySlot ? 0.014 : 0.008);
-      const y = amount;
-      const z = 1 - sign * ((phase + 1) % 3) * (slotId === 'hairstyle' ? 0.025 : bodySlot ? 0.010 : 0.008);
-      object.geometry = object.geometry.clone();
-      object.geometry.scale(x, y, z);
-    }
-    meshIndex += 1;
-  });
-  group.userData.componentId = `${slotId}-${String(variantIndex + 1).padStart(2, '0')}`;
-  group.userData.variantIndex = variantIndex;
-  return group;
-}
-
 const variationCatalog = {
-  legs: { count: 8, create: createLegs },
-  torso: { count: 8, create: createTorso },
-  arms: { count: 8, create: createArms },
-  hairstyle: { count: 12, create: createHairstyle },
-  'robot-eyes': { count: 8, create: createRobotEyes },
-  nose: { count: 6, create: createNose },
-  mouth: { count: 8, create: createMouth },
-  ears: { count: 6, create: createEars },
+  legs: { count: 8, create: createLegDesign },
+  torso: { count: 8, create: createTorsoDesign },
+  arms: { count: 8, create: createArmDesign },
+  hairstyle: { count: 12, create: (materials, index) => createFaceDesign('hairstyle', materials, index) },
+  'robot-eyes': { count: 8, create: (materials, index) => createFaceDesign('robot-eyes', materials, index) },
+  nose: { count: 6, create: (materials, index) => createFaceDesign('nose', materials, index) },
+  mouth: { count: 8, create: (materials, index) => createFaceDesign('mouth', materials, index) },
+  ears: { count: 6, create: (materials, index) => createFaceDesign('ears', materials, index) },
 };
 
 const labels = {
-  legs: ['Scout', 'Stride', 'Trail', 'Dash', 'Harbor', 'Orbit', 'Pioneer', 'Comet'],
-  torso: ['Utility', 'Courier', 'Fieldwork', 'Navigator', 'Workshop', 'Signal', 'Ranger', 'Voyager'],
-  arms: ['Gripper', 'Helper', 'Builder', 'Pilot', 'Waver', 'Rescue', 'Maker', 'Explorer'],
-  hairstyle: ['Crest', 'Quiff', 'Swept', 'Twin fins', 'Wave', 'Spikes', 'Side part', 'Halo', 'Bun', 'Fringe', 'Mohawk', 'Antenna'],
+  legs: ['Scout boot', 'Crawler tread', 'Piston toe', 'Split rail', 'Harbor boot', 'Spring suspension', 'Stabilizer', 'Digitigrade'],
+  torso: ['Bulwark', 'Courier', 'Reactor', 'Split armor', 'Packframe', 'Open frame', 'Shield', 'Twin module'],
+  arms: ['Segmented mitten', 'Telescoping pincer', 'Slim fork', 'Heavy gauntlet', 'Rescue jaws', 'Articulated hand', 'Shielded paddle', 'Explorer fork'],
+  hairstyle: ['Quiff', 'Twin fins', 'Coil', 'Halo', 'Antenna', 'Crown', 'Mohawk', 'Bun', 'Fringe', 'Wave', 'Tufts', 'Pilot cap'],
   'robot-eyes': ['Arc', 'Twin glow', 'Wide lens', 'Kindly', 'Focus', 'Night watch', 'Curious', 'Starfield'],
   nose: ['Sensor', 'Beacon', 'Button', 'Optic', 'Snout', 'Prism'],
   mouth: ['Speaker', 'Smile', 'Grille', 'Chirp', 'Laugh', 'Radio', 'Pout', 'Whistle'],
@@ -96,7 +63,10 @@ export const POCKET_PAL_CATALOG = Object.freeze(Object.fromEntries(
       interfaceVersion: 'pocket-pal-v1',
       variantIndex: index,
       create(materials) {
-        return shapeVariation(definition.create(materials), index, slotId);
+        const group = definition.create(materials, index);
+        group.userData.componentId = `${slotId}-${String(index + 1).padStart(2, '0')}`;
+        group.userData.variantIndex = index;
+        return group;
       },
     })),
   )]),
