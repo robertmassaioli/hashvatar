@@ -1,0 +1,255 @@
+import { useCallback, useRef, useState } from 'react';
+import { selectHashvatar } from '../packages/hashvatar/index.js';
+import {
+  POCKET_PAL_CATALOG,
+  POCKET_PAL_PALETTE_IDS,
+} from './models/component-catalog.js';
+import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas.jsx';
+import { cameraPresets } from './poses/index.js';
+import './styles.css';
+
+const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#319e96', '#283639', '#319e96', '#319e96'];
+const SELECTION_CATALOG = {
+  slots: {
+    legs: POCKET_PAL_CATALOG.legs.map(({ id }) => id),
+    torso: POCKET_PAL_CATALOG.torso.map(({ id }) => id),
+    arms: POCKET_PAL_CATALOG.arms.map(({ id }) => id),
+    hairstyle: POCKET_PAL_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: POCKET_PAL_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: POCKET_PAL_CATALOG.nose.map(({ id }) => id),
+    mouth: POCKET_PAL_CATALOG.mouth.map(({ id }) => id),
+    ears: POCKET_PAL_CATALOG.ears.map(({ id }) => id),
+  },
+  palettes: [...POCKET_PAL_PALETTE_IDS],
+};
+
+function readInitialSelection() {
+  const hash = new URLSearchParams(window.location.search).get('hash') ?? SAMPLE_HASH;
+  try {
+    const selection = selectHashvatar(hash.trim(), SELECTION_CATALOG);
+    return { hash: hash.toLowerCase(), recipe: { ...selection, hash: hash.toLowerCase() }, error: '' };
+  } catch (error) {
+    return { hash, recipe: null, error: error.message };
+  }
+}
+
+function getChoiceLabel(slot, recipe) {
+  if (!recipe || slot.fixed) return slot.fixed ? 'Shared' : '—';
+  const choiceId = recipe.components[slot.selectionKey];
+  const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+  return option ? `${option.name} · ${option.id}` : '—';
+}
+
+export default function App() {
+  const [initial] = useState(readInitialSelection);
+  const [hashInput, setHashInput] = useState(initial.hash);
+  const [recipe, setRecipe] = useState(initial.recipe);
+  const [currentHash, setCurrentHash] = useState(initial.recipe?.hash ?? '');
+  const [status, setStatus] = useState(initial.error || (initial.recipe ? 'Avatar selected locally from this SHA-256 digest.' : 'Enter a 64-character hexadecimal digest.'));
+  const [statusIsError, setStatusIsError] = useState(Boolean(initial.error));
+  const [paletteId, setPaletteId] = useState(initial.recipe?.palette ?? '');
+  const [cameraView, setCameraView] = useState('three-quarter');
+  const [interfacesAligned, setInterfacesAligned] = useState(0);
+  const [generating, setGenerating] = useState(false);
+  const [visibility, setVisibility] = useState(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])));
+  const canvasRef = useRef(null);
+
+  const handleInterfacesValid = useCallback((count) => setInterfacesAligned(count), []);
+  const handleSceneError = useCallback((message) => {
+    setStatus(message);
+    setStatusIsError(true);
+  }, []);
+
+  function buildFromHash(hash) {
+    try {
+      const normalizedHash = hash.trim().toLowerCase();
+      const selection = selectHashvatar(normalizedHash, SELECTION_CATALOG);
+      const nextRecipe = { ...selection, hash: normalizedHash };
+      setRecipe(nextRecipe);
+      setCurrentHash(normalizedHash);
+      setPaletteId(selection.palette);
+      setHashInput(normalizedHash);
+      setStatus('Avatar selected locally from this SHA-256 digest.');
+      setStatusIsError(false);
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('hash', normalizedHash);
+      window.history.replaceState({}, '', url);
+      return true;
+    } catch (error) {
+      setStatus(error.message);
+      setStatusIsError(true);
+      return false;
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    buildFromHash(hashInput);
+  }
+
+  async function handleRandomHash() {
+    setGenerating(true);
+    setStatus('Generating a random SHA-256 digest…');
+    setStatusIsError(false);
+    try {
+      const entropy = window.crypto.getRandomValues(new Uint8Array(32));
+      const digest = await window.crypto.subtle.digest('SHA-256', entropy);
+      const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+      buildFromHash(hash);
+    } catch (error) {
+      setStatus(`Could not generate a hash: ${error.message}`);
+      setStatusIsError(true);
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  function toggleVisibility(slotId, visible) {
+    setVisibility((current) => ({ ...current, [slotId]: visible }));
+  }
+
+  function saveImage() {
+    canvasRef.current?.saveScreenshot(currentHash);
+  }
+
+  return (
+    <div className="page">
+      <header className="topbar">
+        <a className="brand" href="./" aria-label="Hashvatar home">
+          <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <span>HASHVATAR</span>
+        </a>
+        <span className="edition">COMPONENT STUDY <b>001</b></span>
+      </header>
+
+      <main>
+        <section className="intro" aria-labelledby="page-title">
+          <div>
+            <p className="eyebrow"><span /> Pocket Pal · build 01</p>
+            <h1 id="page-title">A little robot,<br /><em>piece by piece.</em></h1>
+            <p className="lede">Choose any of 64 component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
+          </div>
+          <div className="intro-note">
+            <span className="note-index">01 / 09</span>
+            <span>64 interchangeable model choices.<br />113 million component and color recipes.</span>
+          </div>
+        </section>
+
+        <section className="prototype" aria-label="Interactive Pocket Pal avatar prototype">
+          <div className="stage-wrap">
+            <div className="stage-topline">
+              <span className="stage-label"><span className="live-dot" /> LIVE MODEL</span>
+              <span className="stage-size">1.0 M · THREE.JS</span>
+            </div>
+            <AvatarCanvas
+              ref={canvasRef}
+              recipe={recipe}
+              paletteId={paletteId}
+              cameraView={cameraView}
+              visibility={visibility}
+              onInterfacesValid={handleInterfacesValid}
+              onError={handleSceneError}
+            />
+            <div className="stage-footer">
+              <span><span className="control-icon">↻</span> Drag to orbit</span>
+              <span><span className="control-icon">⌕</span> Scroll or pinch to zoom</span>
+              <span className="stage-footer-right">FRONT / 3⁄4 / REAR</span>
+            </div>
+          </div>
+
+          <aside className="inspector" aria-label="Component visibility controls">
+            <div className="inspector-heading">
+              <div>
+                <p className="eyebrow">BUILT FROM YOUR HASH</p>
+                <h2>Pocket Pal</h2>
+              </div>
+              <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
+            </div>
+            <div className="avatar-facts">
+              <div><strong>64</strong><span>model choices</span></div>
+              <div><strong>8</strong><span>color palettes</span></div>
+              <div><strong>113M</strong><span>recipes</span></div>
+            </div>
+            <form className="hash-form" id="hash-form" onSubmit={handleSubmit}>
+              <label htmlFor="hash-input">SHA-256 HASH</label>
+              <div className="hash-entry">
+                <input
+                  id="hash-input"
+                  name="hash"
+                  type="text"
+                  inputMode="text"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck="false"
+                  maxLength={64}
+                  aria-describedby="hash-status"
+                  value={hashInput}
+                  onChange={(event) => setHashInput(event.target.value)}
+                />
+                <div className="hash-actions">
+                  <button className="button button-secondary" id="random-hash" type="button" onClick={handleRandomHash} disabled={generating}>
+                    {generating ? 'Generating…' : 'Random hash'}
+                  </button>
+                  <button className="button button-primary" type="submit">Build avatar</button>
+                </div>
+              </div>
+              <p id="hash-status" className={`hash-status${statusIsError ? ' is-error' : ''}`} aria-live="polite">{status}</p>
+            </form>
+            <div className="camera-preset">
+              <label htmlFor="camera-view">CAMERA VIEW</label>
+              <select id="camera-view" aria-label="Camera view" value={cameraView} onChange={(event) => setCameraView(event.target.value)}>
+                {Object.values(cameraPresets).map((preset) => (
+                  <option key={preset.id} value={preset.id}>{preset.label}</option>
+                ))}
+              </select>
+            </div>
+            <div className="part-list-heading">
+              <span>PARTS</span><span>SHOW / HIDE</span>
+            </div>
+            <div className="part-list" id="part-list">
+              {DISPLAY_SLOTS.map((slot, index) => (
+                <label className="part-row" htmlFor={`show-${slot.id}`} key={slot.id}>
+                  <span className="part-name">
+                    <i style={{ '--part-color': PALETTE_COLORS[index] }} />
+                    <span className="part-text"><span>{slot.title}</span><small className="part-choice">{getChoiceLabel(slot, recipe)}</small></span>
+                  </span>
+                  <span className="toggle-control">
+                    <input
+                      id={`show-${slot.id}`}
+                      type="checkbox"
+                      checked={visibility[slot.id]}
+                      aria-label={`Show ${slot.title}`}
+                      onChange={(event) => toggleVisibility(slot.id, event.target.checked)}
+                    />
+                    <span className="toggle-track"><span /></span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="inspector-actions">
+              <button className="button button-primary" id="save-image" type="button" onClick={saveImage}>
+                <span aria-hidden="true">↗</span> Save 2D image
+              </button>
+              <button className="button button-secondary" id="reset-view" type="button" onClick={() => setCameraView('three-quarter')}>
+                <span aria-hidden="true">⟲</span> Reset camera
+              </button>
+            </div>
+            <p className="palette-note">Palette: <strong id="palette-name">{paletteId || '—'}</strong> <span aria-hidden="true">·</span> <span id="socket-status">{interfacesAligned ? `${interfacesAligned} / ${interfacesAligned} interfaces aligned` : 'Checking interfaces…'}</span></p>
+            <p className="inspector-note"><span className="note-star">✳</span> The separate library maps hashes to stable component IDs. Current pose records are descriptive; these meshes still use a fixed pose.</p>
+          </aside>
+        </section>
+
+        <section className="build-notes" aria-label="Build notes">
+          <div><span className="build-number">01</span><span>64 COMPONENT OPTIONS</span></div>
+          <div><span className="build-number">02</span><span>FIXED, NAMED SOCKETS</span></div>
+          <div><span className="build-number">03</span><span>NO BACKEND REQUIRED</span></div>
+          <a href="ai/proposals/003-pose-catalog.md">POSE PROPOSAL <span aria-hidden="true">↗</span></a>
+        </section>
+      </main>
+
+      <footer><span>HASHVATAR / POCKET PAL</span><span>AN INTERACTIVE 3D COMPONENT PROTOTYPE</span></footer>
+    </div>
+  );
+}

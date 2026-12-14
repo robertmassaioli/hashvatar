@@ -1,0 +1,318 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createHeadBase } from './models/face-components.js';
+import {
+  POCKET_PAL_CATALOG,
+  createPaletteMaterials,
+} from './models/component-catalog.js';
+import { cameraPresets } from './poses/index.js';
+
+function createBaseMaterials() {
+  return {
+    orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
+    teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
+    cream: new THREE.MeshStandardMaterial({ color: '#f0dfbf', metalness: 0.08, roughness: 0.34 }),
+    charcoal: new THREE.MeshStandardMaterial({ color: '#292c2c', metalness: 0.42, roughness: 0.29 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#c89b52', metalness: 0.72, roughness: 0.25 }),
+    glass: new THREE.MeshStandardMaterial({ color: '#172b31', metalness: 0.38, roughness: 0.16 }),
+    cyan: new THREE.MeshStandardMaterial({
+      color: '#6eece2', emissive: '#139f96', emissiveIntensity: 0.8, metalness: 0.14, roughness: 0.2,
+    }),
+    silver: new THREE.MeshStandardMaterial({ color: '#aebbb6', metalness: 0.77, roughness: 0.28 }),
+  };
+}
+
+const DISPLAY_SLOTS = [
+  { id: 'legs', catalogSlot: 'legs', selectionKey: 'legs', title: 'Leg set' },
+  { id: 'torso', catalogSlot: 'torso', selectionKey: 'torso', title: 'Torso' },
+  { id: 'arms', catalogSlot: 'arms', selectionKey: 'arms', title: 'Arm set' },
+  { id: 'head-base', title: 'Head shell', fixed: true },
+  { id: 'hairstyle', catalogSlot: 'hairstyle', selectionKey: 'hairstyle', title: 'Crown crest' },
+  { id: 'robot-eyes', catalogSlot: 'robot-eyes', selectionKey: 'robotEyes', title: 'Eyes + visor' },
+  { id: 'nose', catalogSlot: 'nose', selectionKey: 'nose', title: 'Sensor nose' },
+  { id: 'mouth', catalogSlot: 'mouth', selectionKey: 'mouth', title: 'Speaker mouth' },
+  { id: 'ears', catalogSlot: 'ears', selectionKey: 'ears', title: 'Ear set' },
+];
+
+const SOCKET_PAIRS = [
+  ['torso', 'hip.left', 'legs', 'leg.left'],
+  ['torso', 'hip.right', 'legs', 'leg.right'],
+  ['torso', 'shoulder.left', 'arms', 'arm.left'],
+  ['torso', 'shoulder.right', 'arms', 'arm.right'],
+  ['torso', 'neck', 'head-base', 'head.neck'],
+  ['head-base', 'head.hair', 'hairstyle', 'head.hair'],
+  ['head-base', 'head.eyes', 'robot-eyes', 'head.eyes'],
+  ['head-base', 'head.nose', 'nose', 'head.nose'],
+  ['head-base', 'head.mouth', 'mouth', 'head.mouth'],
+  ['head-base', 'head.ear.left', 'ears', 'head.ear.left'],
+  ['head-base', 'head.ear.right', 'ears', 'head.ear.right'],
+];
+
+const CAMERA_PRESETS_BY_ID = Object.fromEntries(
+  Object.values(cameraPresets).map((preset) => [preset.id, preset]),
+);
+
+function socketWorldPosition(parts, slotId, socketId) {
+  const part = parts.get(slotId);
+  const socket = part?.userData.sockets?.[socketId];
+  if (!socket) throw new Error(`Missing ${slotId}.${socketId} socket.`);
+  return new THREE.Vector3(...part.userData.rootAnchor).add(new THREE.Vector3(...socket.position));
+}
+
+function validateInterfaces(parts) {
+  for (const [parentSlot, parentId, childSlot, childId] of SOCKET_PAIRS) {
+    const parent = parts.get(parentSlot).userData.sockets[parentId];
+    const child = parts.get(childSlot).userData.sockets[childId];
+    if (parent.role !== 'parent' || child.role !== 'child') {
+      throw new Error(`Invalid socket roles: ${parentSlot}.${parentId} → ${childSlot}.${childId}`);
+    }
+    if (parent.profile !== child.profile) {
+      throw new Error(`Socket profiles differ: ${parent.profile} vs ${child.profile}`);
+    }
+    if (socketWorldPosition(parts, parentSlot, parentId)
+      .distanceTo(socketWorldPosition(parts, childSlot, childId)) > 0.001) {
+      throw new Error(`Socket positions exceed the 1 mm tolerance: ${parentSlot}.${parentId} → ${childSlot}.${childId}`);
+    }
+  }
+}
+
+function disposeAvatar(group) {
+  if (!group) return;
+  group.traverse((object) => {
+    if (object.isMesh) object.geometry.dispose();
+  });
+}
+
+export const AvatarCanvas = forwardRef(function AvatarCanvas({
+  recipe,
+  paletteId,
+  cameraView,
+  visibility,
+  onReady,
+  onError,
+  onInterfacesValid,
+}, ref) {
+  const canvasRef = useRef(null);
+  const stageRef = useRef(null);
+  const runtimeRef = useRef(null);
+  const [ready, setReady] = useState(false);
+  const callbacksRef = useRef({ onReady, onError, onInterfacesValid });
+  callbacksRef.current = { onReady, onError, onInterfacesValid };
+
+  useImperativeHandle(ref, () => ({
+    saveScreenshot(hash) {
+      const runtime = runtimeRef.current;
+      if (!runtime) return;
+      runtime.render();
+      runtime.renderer.domElement.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const download = document.createElement('a');
+        download.href = url;
+        download.download = `hashvatar-${hash.slice(0, 8)}.png`;
+        download.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    },
+  }), []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#e8eee8');
+    const baseMaterials = createBaseMaterials();
+
+    const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 30);
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.13;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = false;
+    controls.enablePan = false;
+    controls.minDistance = 1.25;
+    controls.maxDistance = 4.8;
+    controls.minPolarAngle = 0.18;
+    controls.maxPolarAngle = Math.PI * 0.88;
+
+    scene.add(new THREE.HemisphereLight('#fff8ed', '#657b7a', 2.0));
+    const keyLight = new THREE.DirectionalLight('#fff1d7', 3.2);
+    keyLight.position.set(-2.4, 3.4, 3.0);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight('#b9e6e1', 1.5);
+    fillLight.position.set(2.6, 1.9, 1.1);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight('#ffad67', 2.1);
+    rimLight.position.set(0.5, 2.9, -2.5);
+    scene.add(rimLight);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(8, 8),
+      new THREE.MeshStandardMaterial({ color: '#e8eee8', roughness: 0.9, metalness: 0 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.008;
+    scene.add(floor);
+
+    const contactShadow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.23, 40),
+      new THREE.MeshBasicMaterial({ color: '#344846', transparent: true, opacity: 0.12, depthWrite: false }),
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.scale.set(1.8, 0.67, 1);
+    contactShadow.position.set(0, -0.005, 0.015);
+    scene.add(contactShadow);
+
+    const runtime = {
+      scene,
+      camera,
+      controls,
+      renderer,
+      baseMaterials,
+      avatar: null,
+      paletteMaterials: null,
+      render() { renderer.render(scene, camera); },
+    };
+    runtimeRef.current = runtime;
+
+    function applyCameraPreset(id) {
+      const preset = CAMERA_PRESETS_BY_ID[id];
+      if (!preset) return;
+      camera.position.fromArray(preset.position);
+      camera.fov = preset.fovDegrees;
+      camera.updateProjectionMatrix();
+      controls.target.fromArray(preset.target);
+      controls.update();
+      runtime.render();
+    }
+
+    const resizeObserver = new ResizeObserver(() => {
+      const { width, height } = stage.getBoundingClientRect();
+      if (!width || !height) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+      renderer.setSize(width, height, false);
+      runtime.render();
+    });
+    resizeObserver.observe(stage);
+    controls.addEventListener('change', runtime.render);
+    applyCameraPreset('three-quarter');
+    setReady(true);
+    callbacksRef.current.onReady?.();
+
+    return () => {
+      resizeObserver.disconnect();
+      controls.removeEventListener('change', runtime.render);
+      controls.dispose();
+      disposeAvatar(runtime.avatar);
+      for (const material of Object.values(runtime.paletteMaterials ?? {})) material.dispose();
+      scene.remove(floor, contactShadow);
+      floor.geometry.dispose();
+      floor.material.dispose();
+      contactShadow.geometry.dispose();
+      contactShadow.material.dispose();
+      for (const material of Object.values(runtime.baseMaterials)) material.dispose();
+      renderer.dispose();
+      runtimeRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!runtime || !recipe || !paletteId) return;
+    const paletteMaterials = createPaletteMaterials(runtime.baseMaterials, paletteId);
+    const nextAvatar = new THREE.Group();
+    nextAvatar.name = `Pocket Pal · ${recipe.hash.slice(0, 8)}`;
+    const parts = new Map();
+
+    try {
+      for (const slot of DISPLAY_SLOTS) {
+        let group;
+        if (slot.fixed) {
+          group = createHeadBase(paletteMaterials);
+        } else {
+          const choiceId = recipe.components[slot.selectionKey];
+          const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+          if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
+          group = option.create(paletteMaterials);
+          group.userData.componentId = choiceId;
+        }
+
+        const anchor = group.userData.rootAnchor;
+        if (!Array.isArray(anchor) || anchor.length !== 3) {
+          throw new Error(`Component ${slot.id} has no valid rootAnchor.`);
+        }
+        group.position.fromArray(anchor);
+        group.visible = visibility[slot.id] ?? true;
+        group.traverse((object) => {
+          if (!object.isMesh) return;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          object.frustumCulled = true;
+        });
+        nextAvatar.add(group);
+        parts.set(slot.id, group);
+      }
+
+      validateInterfaces(parts);
+      runtime.scene.add(nextAvatar);
+    } catch (error) {
+      disposeAvatar(nextAvatar);
+      for (const material of Object.values(paletteMaterials)) material.dispose();
+      callbacksRef.current.onError?.(error.message);
+      return;
+    }
+
+    disposeAvatar(runtime.avatar);
+    if (runtime.avatar) runtime.scene.remove(runtime.avatar);
+    for (const material of Object.values(runtime.paletteMaterials ?? {})) material.dispose();
+    runtime.avatar = nextAvatar;
+    runtime.paletteMaterials = paletteMaterials;
+    callbacksRef.current.onInterfacesValid?.(SOCKET_PAIRS.length);
+    runtime.render();
+  }, [recipe, paletteId]);
+
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    for (const child of runtime.avatar?.children ?? []) {
+      child.visible = visibility[child.userData.slotId] ?? true;
+    }
+    runtime.render();
+  }, [visibility, recipe]);
+
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    const preset = CAMERA_PRESETS_BY_ID[cameraView];
+    if (!runtime || !preset) return;
+    runtime.camera.position.fromArray(preset.position);
+    runtime.camera.fov = preset.fovDegrees;
+    runtime.camera.updateProjectionMatrix();
+    runtime.controls.target.fromArray(preset.target);
+    runtime.controls.update();
+    runtime.render();
+  }, [cameraView]);
+
+  return (
+    <div ref={stageRef} className="stage">
+      <canvas id="avatar-canvas" ref={canvasRef} aria-label="Interactive 3D Pocket Pal robot avatar" />
+      <div className={`loading${ready ? ' is-hidden' : ''}`} aria-hidden={ready}>
+        <span className="loader" />
+        <span>Building your Pocket Pal</span>
+      </div>
+    </div>
+  );
+});
+
+export { DISPLAY_SLOTS };
