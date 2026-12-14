@@ -9,6 +9,6 @@ This directory holds AI-facing project context and planning documents. Keep dura
 - [Notes](./notes/README.md) — investigations and working notes.
 - [Specs](./specs/README.md) — durable technical or product specifications.
 
-Numbered documents use a consistent numeric width within each category, starting at three digits, followed by a dash and a lowercase kebab-case slug. When a number gains another digit, run the ai-pantry check --fix command to pad existing filenames and update links.
+Numbered documents use a consistent numeric width within each category, starting at three digits, followed by a dash and a lowercase kebab-case slug. The project pins the published `ai-pantry` npm package; run `npm run ai:check` to validate these documents. When a number gains another digit, run `npm run ai:check -- --fix` to pad existing filenames and update links.
 
 Update this index when adding a new kind of document.
