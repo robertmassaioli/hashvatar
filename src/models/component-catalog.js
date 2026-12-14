@@ -1,6 +1,8 @@
 import { createTorsoDesign } from './torso-designs.js';
 import { createArmDesign, createLegDesign } from './limb-designs.js';
 import { createFaceDesign } from './face-designs.js';
+import { createHeadShellDesign } from './head-shell-designs.js';
+import { createAntennaDesign, createEarDesign } from './antenna-ear-designs.js';
 
 const paletteSpecs = [
   { id: 'palette-01', name: 'Foundry', colors: ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'] },
@@ -36,22 +38,26 @@ const variationCatalog = {
   legs: { count: 8, create: createLegDesign },
   torso: { count: 8, create: createTorsoDesign },
   arms: { count: 8, create: createArmDesign },
+  'head-shell': { count: 8, create: createHeadShellDesign },
+  antennae: { count: 8, create: createAntennaDesign },
   hairstyle: { count: 12, create: (materials, index) => createFaceDesign('hairstyle', materials, index) },
   'robot-eyes': { count: 8, create: (materials, index) => createFaceDesign('robot-eyes', materials, index) },
   nose: { count: 6, create: (materials, index) => createFaceDesign('nose', materials, index) },
   mouth: { count: 8, create: (materials, index) => createFaceDesign('mouth', materials, index) },
-  ears: { count: 6, create: (materials, index) => createFaceDesign('ears', materials, index) },
+  ears: { count: 8, create: createEarDesign },
 };
 
 const labels = {
   legs: ['Scout boot', 'Crawler tread', 'Piston toe', 'Split rail', 'Harbor boot', 'Spring suspension', 'Stabilizer', 'Digitigrade'],
   torso: ['Bulwark', 'Courier', 'Reactor', 'Split armor', 'Packframe', 'Open frame', 'Shield', 'Twin module'],
   arms: ['Segmented mitten', 'Telescoping pincer', 'Slim fork', 'Heavy gauntlet', 'Rescue jaws', 'Articulated hand', 'Shielded paddle', 'Explorer fork'],
+  'head-shell': ['Helmet', 'Bucket', 'Dome', 'Split armor', 'Crown', 'Cheek guards', 'Radio', 'Maintenance'],
+  antennae: ['Whip', 'Forked aerial', 'Dish', 'Halo', 'Prongs', 'Beacon', 'Radar', 'Asymmetric'],
   hairstyle: ['Quiff', 'Twin fins', 'Coil', 'Halo', 'Antenna', 'Crown', 'Mohawk', 'Bun', 'Fringe', 'Wave', 'Tufts', 'Pilot cap'],
   'robot-eyes': ['Arc', 'Twin glow', 'Wide lens', 'Kindly', 'Focus', 'Night watch', 'Curious', 'Starfield'],
   nose: ['Sensor', 'Beacon', 'Button', 'Optic', 'Snout', 'Prism'],
   mouth: ['Speaker', 'Smile', 'Grille', 'Chirp', 'Laugh', 'Radio', 'Pout', 'Whistle'],
-  ears: ['Speaker', 'Dish', 'Comms', 'Round', 'Fin', 'Radar'],
+  ears: ['Discs', 'Fins', 'Satellite dishes', 'Sensor stalks', 'Speaker pods', 'Comms horns', 'Flared plates', 'Radar hoops'],
 };
 
 export const POCKET_PAL_CATALOG = Object.freeze(Object.fromEntries(

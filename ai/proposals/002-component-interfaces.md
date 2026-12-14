@@ -125,11 +125,11 @@ This document proposes interface conventions and initial dimensions for the 1 m 
 | Hip joint centers | `X = ±0.075 m, Y = 0.405 m, Z = 0.000 m` | Paired leg attachment frames |
 | Shoulder joint centers | `X = ±0.165 m, Y = 0.685 m, Z = 0.000 m` | Paired arm attachment frames |
 | Neck joint center | `X = 0.000 m, Y = 0.735 m, Z = 0.000 m` | Shared head-base attachment frame |
-| Head shell | `Y = 0.735–0.985 m`; width ≤ `0.300 m`; depth ≤ `0.250 m` | Shared head/base silhouette |
+| Head shell | `Y = 0.735–0.985 m`; width ≤ `0.300 m`; depth ≤ `0.250 m` | Selectable shell silhouettes share one neck root and the same face attachment cage |
 | Avatar top | `Y = 1.000 m` | Overall height, including selected hairstyle |
 | Full avatar envelope | `X = ±0.300 m`; `Y = 0.000–1.000 m`; `Z = -0.160–+0.200 m` | Bounds for camera, asset checks, and catalog review |
 
-The head shell and face attachments must stay within the full avatar envelope. The 1.000 m total height includes the selected hairstyle; the shared head shell alone leaves up to 15 mm above it for the hair mount and up to 15 mm below the shell for the neck transition. If later artwork cannot fit these bounds, revise the shared baseline before authoring more than the representative set.
+Every selectable head shell and face attachment must stay within the full avatar envelope. The 1.000 m total height includes the selected hairstyle and antenna set; the shell itself leaves up to 15 mm above it for these crown components and up to 15 mm below the shell for the neck transition. Each shell variant preserves the exact shared neck, face, and ear mount coordinates below.
 
 ### Component roots and slot envelopes
 
@@ -140,8 +140,9 @@ Each component asset has one named root frame. Root transforms are attached to t
 | Legs | Midpoint of the hip pair | `X ±0.150 m`, `Y 0.000–0.435 m`, `Z -0.160–+0.190 m` | Includes feet and the hip receivers around the shared hip centers |
 | Torso | Midpoint between hip centers | `X ±0.205 m`, `Y 0.375–0.755 m`, `Z -0.150–+0.170 m` | Exposes hip and shoulder joint covers plus the neck mount; the neck cover intentionally overlaps the head base |
 | Arms | Midpoint between shoulder centers | `X ±0.300 m`, `Y 0.390–0.715 m`, `Z -0.150–+0.190 m` | One paired set; both shoulder receivers align to the torso |
-| Head base | Neck center | `X ±0.150 m`, `Y 0.735–0.985 m`, `Z -0.125–+0.125 m` | Shared head shell; face and hair attachments are measured in their own rows |
-| Hairstyle | Head center plane | `X ±0.150 m`, `Y 0.940–1.000 m`, `Z -0.120–+0.150 m` | Mounts to `head.hair`; may overlap the top of the shared shell, but includes no head shell |
+| Head shell | Neck center | `X ±0.150 m`, `Y 0.735–0.985 m`, `Z -0.125–+0.125 m` | Selectable shell geometry; every option carries the same root and seven sockets |
+| Hairstyle | Head center plane | `X ±0.150 m`, `Y 0.940–1.000 m`, `Z -0.120–+0.150 m` | Mounts to `head.hair`; may overlap the top of the shell, but includes no head shell |
+| Antenna set | Head center plane | `X ±0.150 m`, `Y 0.940–1.000 m`, `Z -0.120–+0.150 m` | Mounts on the shared `head.hair` datum; keep all antenna tips at or below 1.000 m |
 | Robot eyes | Face center plane | Width ≤ `0.220 m`, height ≤ `0.100 m`, depth ≤ `0.030 m` beyond the face plane | Includes matched eyes and a consistently sized smoked-glass faceplate |
 | Nose | Face center plane | Width ≤ `0.060 m`, height ≤ `0.055 m`, protrusion ≤ `0.035 m` | One centered sensor/nose module |
 | Mouth | Face center plane | Width ≤ `0.120 m`, height ≤ `0.050 m`, protrusion ≤ `0.025 m` | One centered speaker/expression module |
@@ -154,12 +155,13 @@ The envelope table sets maximum reach. These per-slot intervals are the allowed 
 | Legs (paired set) | `0.180–0.300 m` | `0.405–0.435 m` | `0.200–0.350 m` |
 | Torso | `0.300–0.410 m` | `0.330–0.380 m` | `0.240–0.320 m` |
 | Arms (paired set) | `0.400–0.600 m` | `0.200–0.325 m` | `0.160–0.340 m` |
-| Head base | `0.220–0.300 m` | `0.220–0.250 m` | `0.180–0.250 m` |
+| Head shell | `0.220–0.300 m` | `0.220–0.250 m` | `0.180–0.250 m` |
 | Hairstyle | `0.060–0.300 m` | `0.015–0.060 m` | `0.040–0.270 m` |
+| Antenna set | `0.045–0.090 m` | `0.030–0.050 m` | `0.045–0.080 m` |
 | Robot eyes and faceplate | `0.160–0.220 m` | `0.060–0.100 m` | `0.005–0.030 m` projection |
 | Nose | `0.015–0.060 m` | `0.015–0.055 m` | `0.005–0.035 m` projection |
 | Mouth | `0.040–0.120 m` | `0.012–0.050 m` | `0.003–0.025 m` projection |
-| Ears (paired set) | `0.200–0.400 m` | `0.025–0.120 m` | `0.015–0.180 m` |
+| Ears (paired set) | `0.200–0.400 m` | `0.025–0.140 m` | `0.015–0.180 m` |
 
 Geometry from neighboring slots may intersect only at their named sockets and documented shell overlaps. Any other intentional overlap must be documented in the asset metadata and shown in the component review renders. Slot envelopes can overlap; the actual surfaces cannot intersect outside an approved join. No asset may be silently scaled to fit its envelope.
 
@@ -185,11 +187,11 @@ The avatar is assembled in a neutral, fixed pose. Socket frames define final chi
 
 ### Face attachment datums
 
-Face features use named transforms on the shared head base. These are attachment frames, not physical body-joint profiles. Each selectable feature must use the same frame and keep its geometry inside its slot envelope.
+Face features use named transforms on the shared head attachment cage present in every selectable head shell. These are attachment frames, not physical body-joint profiles. Each selectable feature must use the same frame and keep its geometry inside its slot envelope.
 
 | Datum | Target coordinate | Socket orientation | Attached module |
 | --- | --- | --- | --- |
-| `head.hair` | `(0.000, 0.985, 0.000) m` | Local +Z faces forward | Hairstyle |
+| `head.hair` | `(0.000, 0.985, 0.000) m` | Local +Z faces forward | Hairstyle and antenna set |
 | `head.eyes` | `(0.000, 0.875, 0.125) m` | Local +Z faces forward | Paired eyes and faceplate |
 | `head.nose` | `(0.000, 0.835, 0.135) m` | Local +Z faces forward | Nose/sensor |
 | `head.mouth` | `(0.000, 0.785, 0.125) m` | Local +Z faces forward | Mouth/speaker |

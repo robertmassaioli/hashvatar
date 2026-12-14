@@ -9,12 +9,14 @@ import { cameraPresets } from './poses/index.js';
 import './styles.css';
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#319e96', '#283639', '#319e96', '#319e96'];
+const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
 const SELECTION_CATALOG = {
   slots: {
     legs: POCKET_PAL_CATALOG.legs.map(({ id }) => id),
     torso: POCKET_PAL_CATALOG.torso.map(({ id }) => id),
     arms: POCKET_PAL_CATALOG.arms.map(({ id }) => id),
+    headShell: POCKET_PAL_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: POCKET_PAL_CATALOG.antennae.map(({ id }) => id),
     hairstyle: POCKET_PAL_CATALOG.hairstyle.map(({ id }) => id),
     robotEyes: POCKET_PAL_CATALOG['robot-eyes'].map(({ id }) => id),
     nose: POCKET_PAL_CATALOG.nose.map(({ id }) => id),
@@ -129,11 +131,11 @@ export default function App() {
           <div>
             <p className="eyebrow"><span /> Pocket Pal · build 01</p>
             <h1 id="page-title">A little robot,<br /><em>piece by piece.</em></h1>
-            <p className="lede">Choose any of 64 component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
+            <p className="lede">Choose any of 82 component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
           </div>
           <div className="intro-note">
-            <span className="note-index">01 / 09</span>
-            <span>64 interchangeable model choices.<br />113 million component and color recipes.</span>
+            <span className="note-index">01 / 10</span>
+            <span>82 interchangeable model choices.<br />9.66 billion component and color recipes.</span>
           </div>
         </section>
 
@@ -168,9 +170,9 @@ export default function App() {
               <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
             </div>
             <div className="avatar-facts">
-              <div><strong>64</strong><span>model choices</span></div>
+              <div><strong>82</strong><span>model choices</span></div>
               <div><strong>8</strong><span>color palettes</span></div>
-              <div><strong>113M</strong><span>recipes</span></div>
+              <div><strong>9.66B</strong><span>recipes</span></div>
             </div>
             <form className="hash-form" id="hash-form" onSubmit={handleSubmit}>
               <label htmlFor="hash-input">SHA-256 HASH</label>
@@ -242,7 +244,7 @@ export default function App() {
         </section>
 
         <section className="build-notes" aria-label="Build notes">
-          <div><span className="build-number">01</span><span>64 COMPONENT OPTIONS</span></div>
+          <div><span className="build-number">01</span><span>82 COMPONENT OPTIONS</span></div>
           <div><span className="build-number">02</span><span>FIXED, NAMED SOCKETS</span></div>
           <div><span className="build-number">03</span><span>NO BACKEND REQUIRED</span></div>
           <a href="ai/proposals/003-pose-catalog.md">POSE PROPOSAL <span aria-hidden="true">↗</span></a>

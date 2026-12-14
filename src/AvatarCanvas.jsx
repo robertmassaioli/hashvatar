@@ -1,7 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createHeadBase } from './models/face-components.js';
 import {
   POCKET_PAL_CATALOG,
   createPaletteMaterials,
@@ -27,7 +26,8 @@ const DISPLAY_SLOTS = [
   { id: 'legs', catalogSlot: 'legs', selectionKey: 'legs', title: 'Leg set' },
   { id: 'torso', catalogSlot: 'torso', selectionKey: 'torso', title: 'Torso' },
   { id: 'arms', catalogSlot: 'arms', selectionKey: 'arms', title: 'Arm set' },
-  { id: 'head-base', title: 'Head shell', fixed: true },
+  { id: 'head-shell', catalogSlot: 'head-shell', selectionKey: 'headShell', title: 'Head shell' },
+  { id: 'antennae', catalogSlot: 'antennae', selectionKey: 'antennae', title: 'Antennae' },
   { id: 'hairstyle', catalogSlot: 'hairstyle', selectionKey: 'hairstyle', title: 'Crown crest' },
   { id: 'robot-eyes', catalogSlot: 'robot-eyes', selectionKey: 'robotEyes', title: 'Eyes + visor' },
   { id: 'nose', catalogSlot: 'nose', selectionKey: 'nose', title: 'Sensor nose' },
@@ -40,13 +40,14 @@ const SOCKET_PAIRS = [
   ['torso', 'hip.right', 'legs', 'leg.right'],
   ['torso', 'shoulder.left', 'arms', 'arm.left'],
   ['torso', 'shoulder.right', 'arms', 'arm.right'],
-  ['torso', 'neck', 'head-base', 'head.neck'],
-  ['head-base', 'head.hair', 'hairstyle', 'head.hair'],
-  ['head-base', 'head.eyes', 'robot-eyes', 'head.eyes'],
-  ['head-base', 'head.nose', 'nose', 'head.nose'],
-  ['head-base', 'head.mouth', 'mouth', 'head.mouth'],
-  ['head-base', 'head.ear.left', 'ears', 'head.ear.left'],
-  ['head-base', 'head.ear.right', 'ears', 'head.ear.right'],
+  ['torso', 'neck', 'head-shell', 'head.neck'],
+  ['head-shell', 'head.hair', 'hairstyle', 'head.hair'],
+  ['head-shell', 'head.hair', 'antennae', 'head.hair'],
+  ['head-shell', 'head.eyes', 'robot-eyes', 'head.eyes'],
+  ['head-shell', 'head.nose', 'nose', 'head.nose'],
+  ['head-shell', 'head.mouth', 'mouth', 'head.mouth'],
+  ['head-shell', 'head.ear.left', 'ears', 'head.ear.left'],
+  ['head-shell', 'head.ear.right', 'ears', 'head.ear.right'],
 ];
 
 const CAMERA_PRESETS_BY_ID = Object.fromEntries(
@@ -239,15 +240,11 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
     try {
       for (const slot of DISPLAY_SLOTS) {
         let group;
-        if (slot.fixed) {
-          group = createHeadBase(paletteMaterials);
-        } else {
-          const choiceId = recipe.components[slot.selectionKey];
-          const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
-          if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
-          group = option.create(paletteMaterials);
-          group.userData.componentId = choiceId;
-        }
+        const choiceId = recipe.components[slot.selectionKey];
+        const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+        if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
+        group = option.create(paletteMaterials);
+        group.userData.componentId = choiceId;
 
         const anchor = group.userData.rootAnchor;
         if (!Array.isArray(anchor) || anchor.length !== 3) {

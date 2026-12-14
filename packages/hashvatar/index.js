@@ -7,11 +7,13 @@ export const HASHVATAR_SLOT_COUNTS = Object.freeze({
   legs: 8,
   torso: 8,
   arms: 8,
+  headShell: 8,
+  antennae: 8,
   hairstyle: 12,
   robotEyes: 8,
   nose: 6,
   mouth: 8,
-  ears: 6,
+  ears: 8,
 });
 
 const HASH_PATTERN = /^[0-9a-fA-F]{64}$/;
