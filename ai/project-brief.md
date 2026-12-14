@@ -23,7 +23,7 @@ constructs and displays the avatar; a backend is not required.
 
 - The same hash and generator version should select the same components and
   colors.
-- Renderer, asset format, and browser/device targets remain open. Pocket Pal is the selected visual direction for the first catalog.
+- The POC must work on desktop and mobile; exact device/browser baselines will be set during the assembly benchmark. Renderer and asset format remain open. Pocket Pal is the selected visual direction for the first catalog.
 
 ## Current status
 

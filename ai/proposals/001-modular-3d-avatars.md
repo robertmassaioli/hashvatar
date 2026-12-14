@@ -2,59 +2,7 @@
 
 ## Open questions
 
-Q1–Q3 are resolved for the POC and Q4 is superseded by Proposal 002; their recorded outcomes appear in [Decisions recorded](#decisions-recorded). The original question numbers are preserved so existing references remain stable.
-
-### Q5. Are the proposed component counts the right production target?
-
-**Why it matters:** The table determines asset-creation effort, package size, and how much margin the project has above one million reachable combinations.
-
-**Worked example:** If the first art direction supports only four distinct hairstyles, keeping all other counts unchanged still leaves more than a million raw combinations, but creating twelve may delay the end-to-end demo without adding comparable variety.
-
-**Options:**
-
-- **A — Keep the proposed counts:** 8 legs, 8 torsos, 8 arms, 12 hairstyles, 8 eye designs, 6 noses, 8 mouths, 6 ears, and 8 palettes. This provides a large margin above the target but requires the full catalog.
-- **B — Use minimum counts that meet the target:** Set category counts after a style sample, stopping when valid recipes exceed one million. This can reduce art effort but leaves less room for compatibility exclusions or later curation.
-
-**Recommendation: A — Keep the table as the initial target, subject to the style spike.** Its product is 113,246,208 before compatibility exclusions, giving substantial headroom. Revisit counts if the representative assets show that the catalog is too costly or incoherent.
-
-### Q6. Should the POC export a downloadable 3D model as well as render and screenshot it?
-
-**Why it matters:** File export adds format, material, and scene-assembly requirements beyond the interactive viewer and PNG capture.
-
-**Worked example:** A user may expect to import an avatar into a game engine. A screenshot alone would not meet that need, even if the browser can orbit the 3D scene.
-
-**Options:**
-
-- **A — Viewer and PNG screenshot only:** Deliver the browser experience explicitly requested so far. This keeps the first milestone smaller but does not provide a portable model file.
-- **B — Add GLB export:** Package the assembled scene into a downloadable model. This serves downstream 3D use but requires export and compatibility validation.
-
-**Recommendation: A — Viewer and PNG screenshot only for the POC.** It matches the current explicit output requirements and keeps the first proof focused on fast assembly. Add GLB export if portable models are a required first-use outcome.
-
-### Q7. Which browser and device baseline should the POC support?
-
-**Why it matters:** Browser support affects renderer choice, input controls, screenshot capture, and performance budgets.
-
-**Worked example:** A renderer that works on desktop Chrome may fail to capture a canvas or maintain the target frame rate on mobile Safari, so “works in the browser” is not testable by itself.
-
-**Options:**
-
-- **A — Current desktop browsers:** Support current Chrome, Firefox, and Safari on a defined mid-range desktop baseline, chosen during the assembly spike. This bounds the first compatibility matrix but excludes mobile as an acceptance target.
-- **B — Desktop and mobile browsers:** Include current mobile Safari and Chrome in the first acceptance set. This reaches more users but expands input, memory, and performance work.
-
-**Recommendation: A — Current desktop browsers first.** It gives assembly, camera, screenshot behavior, and a performance baseline a bounded first target. The limitation is that mobile support remains unproven until a follow-up pass.
-
-### Q8. Should the numeric performance budgets be adopted for the POC?
-
-**Why it matters:** Without agreed timing boundaries and a reference device, “fast” cannot be judged consistently, and optimization may target the wrong bottleneck.
-
-**Worked example:** Warm scene assembly under 100 ms could pass while a first visit takes several seconds to download and decode meshes. Reporting only one number would hide the cold-load experience.
-
-**Options:**
-
-- **A — Keep the proposed provisional budgets:** Under 100 ms for warm assembly after required assets are decoded, under 10 MB compressed for the initial asset download, and at least 30 FPS on an agreed desktop baseline; measure cold load separately.
-- **B — Set budgets after the assembly spike:** Measure a representative implementation first, then choose thresholds. This avoids arbitrary targets but leaves performance unmeasurable until then.
-
-**Recommendation: A — Keep the budgets provisionally and confirm the device at the spike.** This gives the spike concrete targets while acknowledging they are not evidence-based yet. The cost is that they may need revision after measurement.
+Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Their recorded outcomes appear in [Decisions recorded](#decisions-recorded). Original question numbers are preserved so existing references remain stable.
 
 ### Q9. What visual coverage is enough to validate the combination space?
 
@@ -159,15 +107,15 @@ The avatar is full-bodied. Its legs, torso, and arms are selected independently.
 - Photorealistic humans or likeness generation.
 - User-authored component editing or a general-purpose 3D modeling tool.
 - Guaranteed unique-looking results for every distinct input hash. Different selections may still look similar.
-- Export of editable 3D model files such as GLB unless Q6 is resolved in favor of export.
+- Downloadable or editable 3D model export such as GLB in the first POC; revisit this after the viewer and screenshot experience are working.
 
 ## Proposed proof-of-concept scope
 
 ### Component library
 
-Use the Pocket Pal direction from [visual direction 14](../notes/avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. The following initial counts are a proposal, not an approved art specification (Q5):
+Use the Pocket Pal direction from [visual direction 14](../notes/avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. Start with the following component counts; they are a starting target, not a ceiling (Q5):
 
-| Component group | Proposed choices |
+| Component group | Initial choices |
 | --- | ---: |
 | Legs | 8 |
 | Torso | 8 |
@@ -197,6 +145,7 @@ The browser should construct the avatar by loading or instantiating the selected
 
 - A 3D canvas displays the assembled full-body avatar.
 - Camera controls support orbit and zoom; a reset action returns to the default view.
+- The layout and camera controls work on desktop and mobile browsers; mobile users can orbit and zoom with touch input.
 - A hash input or programmatic API updates the avatar deterministically (input contract in Q2).
 - A screenshot action saves the current canvas view as a PNG once the selected parts have loaded and rendered.
 - Loading and failure states are visible. If the input changes while assets are loading, the latest requested hash must win; an older request must not replace its avatar. Missing or failed assets must not silently produce a partial avatar or a successful screenshot.
@@ -210,28 +159,30 @@ The browser should construct the avatar by loading or instantiating the selected
 4. **Scene assembler:** A renderer adapter loads/instantiates the chosen parts and assembles the scene. Keep selection logic separate from the 3D library so it can be tested and reused independently.
 5. **Viewer and screenshot:** A browser UI hosts the renderer and camera controls; PNG capture uses the rendered canvas.
 
-**Provisional format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Keep the frontend as a static application with no runtime backend dependency. Use Proposal 002 for the common dimensional interface and allowed size ranges. Choose the rendering library after the assembly spike described in Q12; confirm modular assembly, load time, and screenshot capture in the supported browsers (Q7). Downloadable model export is a separate decision in Q6. The asset source workflow is open in Q13.
+**Provisional format recommendation:** use glTF/GLB for authored meshes and a JSON manifest for IDs, sockets, colors, and constraints. Benchmark whether to retain separate meshes or merge selected geometry/materials at runtime. Keep the frontend as a static application with no runtime backend dependency. Use Proposal 002 for the common dimensional interface and allowed size ranges. Choose the rendering library after the assembly spike described in Q12; confirm modular assembly, load time, and screenshot capture in the supported desktop and mobile browsers (Q7). Downloadable model export is out of scope for the first POC per Q6, but can be revisited later. The asset source workflow is open in Q13.
 
-## Performance and quality targets
+## Performance measurement
 
-These are proposed acceptance targets and have not been measured yet:
+Do not adopt numeric performance budgets before measuring a representative implementation. First benchmark the generator and scene-assembly logic, then use the results to decide whether optimization is warranted and what targets should be set.
 
-- Once the app and all assets needed by the selected recipe are loaded and decoded, produce the avatar scene from a hash in under 100 ms on a representative mid-range desktop. Measure cold loading separately; it is outside this warm assembly target.
-- Keep the initial asset download below 10 MB compressed, excluding optional source files and development tooling.
-- Render interactively at 30 FPS or better for the assembled avatar on a representative mid-range desktop.
-- Save a screenshot at the current canvas resolution without a backend.
-- Preserve deterministic part and palette selection across reloads for the same generator version and hash.
-- Ensure components from different groups fit their intended attachment points without unintended gaps, intersections, or missing parts visible in the default pose. Intentional overlaps should be documented in the asset conventions.
+The initial benchmark should:
 
-The target device/browser and measurement method must be confirmed before treating these numbers as release gates (Q7 and Q8). Record viewport size, device pixel ratio, timing boundaries, cache state, and sample counts so measurements can be repeated. If assets are loaded lazily, report both initial download size and the size of the complete runtime library.
+- Measure hash-to-recipe selection separately from warm scene assembly after the selected assets are loaded and decoded.
+- Record cold asset download/decode and the size of the initial and complete runtime asset sets separately from CPU assembly time.
+- Capture frame rate and screenshot completion for representative assembled avatars.
+- Run against current desktop Chrome, Firefox, and Safari, plus current mobile Safari and Chrome, as required by Q7.
+- Use a reproducible set of at least 100 hashes and representative avatars. Record device model, browser version, viewport, device pixel ratio, cache state, and timing boundaries; include a mid-range desktop and representative iOS and Android phones.
+- Report per-run results and summary percentiles so unusually slow cases are visible.
+
+Use that baseline to decide whether users need an optimization pass. If improvements are needed, identify the measured bottleneck first, then set numeric budgets and rerun the same benchmark. Keep deterministic selection, complete assembly, usable camera controls, and screenshot output as functional requirements regardless of timing.
 
 ## Milestones
 
-1. **Lock the visual and technical direction:** Q1 and Q2 are resolved, Q3 is a provisional POC choice, and Q4 is superseded by Proposal 002. Resolve remaining questions Q5–Q8 and Q11–Q13; use Q9 to define visual review and Q10 to record the POC reproducibility boundary.
-2. **Prove assembly:** create a small representative set of body and face parts, verify attachment rules, deterministic selection, camera controls, and PNG capture in a browser spike.
+1. **Lock the visual and technical direction:** Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Resolve Q9–Q13.
+2. **Prove assembly:** create a small representative set of body and face parts, verify attachment rules, deterministic selection, desktop/mobile touch camera controls, and PNG capture in a browser spike.
 3. **Build the complete POC asset set:** create the agreed components and palettes, then validate every asset and manifest reference automatically. Review the reproducible visual coverage agreed under Q9. Exhaustive visual inspection of over 113 million tuples is not a practical exit criterion; sampling leaves residual combination risk.
 4. **Implement the frontend generator:** connect hash-to-recipe selection, asset loading, scene assembly, camera controls, and screenshot download.
-5. **Measure and tune:** verify combination count, deterministic reproduction, asset size, load/assembly time, frame rate, and screenshot output; optimize the asset pipeline as needed.
+5. **Benchmark and tune:** measure deterministic selection, warm assembly, cold loading, frame rate, and screenshot output on desktop and mobile; decide from the baseline whether an optimization pass is needed.
 
 ## Validation and exit criteria
 
@@ -241,10 +192,10 @@ The proof of concept is ready when:
 - The source and optimized runtime artifact for every component and palette are present, and the manifest resolves every selectable ID.
 - Fixed input-to-recipe reference cases reproduce the expected component IDs and palette across reloads, fresh sessions, and supported browsers for the same generator version. Include the agreed input normalization rules and invalid-input behavior in these cases.
 - A recorded, reproducible visual sample follows Q9 and assembles into complete full-body avatars without unintended visible attachment defects.
-- Camera orbit/zoom and reset work in the chosen supported browsers.
-- A screenshot can be downloaded after rendering completes and matches the visible canvas view at the canvas resolution, including after orbit, zoom, and reset.
+- Camera orbit/zoom and reset work on desktop and mobile, including touch-based orbit and zoom.
+- A screenshot can be saved after rendering completes and matches the visible canvas view at the canvas resolution, including after desktop or touch camera input.
 - Rapid hash changes, invalid input under the agreed contract, and asset-load failures produce the documented state without stale or partial avatars being presented as complete.
-- Performance and asset-size measurements are recorded against the agreed target devices.
+- A repeatable benchmark of hash-to-recipe logic, warm assembly, cold loading, frame rate, and screenshot completion is recorded for desktop and representative iOS and Android phones. The team records whether measurements justify optimization and sets numeric budgets only if needed.
 - The app works with no backend available after its static files have loaded.
 
 ## Risks and mitigations
@@ -262,10 +213,14 @@ The proof of concept is ready when:
 - **Q2 — Hash input:** The canonical input is a 64-character hexadecimal SHA-256 digest, case-normalized. A UUID is not substituted for the digest. A caller with a UUID can hash its canonical text; a UUID-native input mode may be revisited if needed. UUIDs are 128-bit identifiers with version/variant structure as specified by [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html).
 - **Q3 — Paired selections:** Start with matched left/right sets for arms, legs, robot-eye designs, and ear designs. Revisit this choice before the full catalog if intentional asymmetry would add value; do not extend this rule automatically to other or future groups.
 - **Q4 — Compatibility and dimensions:** Superseded by [Proposal 002](./002-component-interfaces.md), which defines shared attachment interfaces, common component dimensions, allowed size ranges, and the proposed exception policy.
+- **Q5 — Component counts:** Start with the counts in the component table. These are the initial target, not a ceiling; the catalog can grow later.
+- **Q6 — 3D model export:** Do not include downloadable GLB export in the first POC. Revisit export after the browser viewer and PNG screenshot flow are working.
+- **Q7 — Browser support:** Support desktop and mobile browsers in the POC, including current desktop Chrome/Firefox/Safari and current mobile Safari and Chrome. Mobile camera interaction must support touch.
+- **Q8 — Performance approach:** Begin with a repeatable benchmark of hash-to-recipe logic and scene assembly, alongside loading, rendering, and screenshot measurements. Decide whether optimization is needed from that baseline; set numeric budgets after collecting evidence if useful.
 - The generator accepts a hash and generates a full-body avatar.
 - Legs, torso, and arms are independent selectable component groups.
 - The face has selectable hairstyle, robot-eye, nose, mouth, and ear groups.
 - The frontend should construct the avatar quickly; no backend is required.
 - The experience should include an interactive 3D camera view and 2D screenshot output.
 - The POC should create the asset and metadata set required for at least one million combinations.
-- Remaining decisions for review are Q5–Q13 above. Q1–Q2 are resolved, Q3 is a provisional POC choice, and Q4 is superseded by Proposal 002. Static assembly is the POC scope; a shared animation rig is not required.
+- Remaining decisions for review are Q9–Q13 above. Q1–Q3 and Q5–Q8 are resolved for the POC; Q4 is superseded by Proposal 002. Static assembly is the POC scope; a shared animation rig is not required.
