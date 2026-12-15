@@ -202,7 +202,7 @@ start_environment() {
 
   prepare_tunnel
   start_background 'Vite' "$STATE_DIR/vite.pid" "$STATE_DIR/vite.log" "$ROOT" \
-    "$ROOT/node_modules/.bin/vite" --host 127.0.0.1 --port "$VITE_PORT" --strictPort
+    "$ROOT/node_modules/.bin/vite" --host 127.0.0.1 --port "$VITE_PORT" --strictPort --bypass-lock
   start_background 'Cloudflare tunnel' "$STATE_DIR/tunnel.pid" "$STATE_DIR/tunnel.log" "$ROOT" \
     cloudflared tunnel --config "$CONFIG_FILE" run "$tunnel_name"
 
