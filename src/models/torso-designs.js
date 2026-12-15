@@ -73,6 +73,24 @@ function rib(parent, material, x, y, z, width, height, depth, angle = 0) {
   return part;
 }
 
+function castPlate(parent, material, outline, back, front, bevel, opening) {
+  const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+  shape.closePath();
+  if (opening) {
+    const hole = new THREE.Path(opening.map(([x, y]) => new THREE.Vector2(x, y)));
+    hole.closePath();
+    shape.holes.push(hole);
+  }
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: front - back - 2 * bevel,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+  });
+  return mesh(parent, geometry, material, [0, 0, back + bevel]);
+}
+
 function makeBase(group, materials) {
   // A narrow structural waist leaves the hip balls readable on every silhouette.
   roundedCase(group, materials.charcoal, [0, 0.020, 0], [0.190, 0.068, 0.145], 0.030, 0.008);
@@ -140,21 +158,34 @@ function designReactor(g, m) {
 }
 
 function designSplitArmor(g, m) {
-  // Two offset chest shields frame an exposed, ribbed center spine.
-  roundedCase(g, m.charcoal, [0, 0.167, -0.005], [0.224, 0.239, 0.174], 0.035, 0.010);
-  roundedCase(g, m.silver, [0, 0.177, -0.037], [0.172, 0.178, 0.168], 0.025, 0.007);
-  for (const y of [0.128, 0.160, 0.192, 0.224]) rib(g, m.charcoal, 0, y, -0.127, 0.112, 0.008, 0.006);
-  for (const side of [-1, 1]) {
-    const plate = roundedCase(g, side < 0 ? m.orange : m.cream,
-      [side * 0.075, 0.190, 0.099], [0.148, 0.210, 0.040], 0.045, 0.008);
-    plate.rotation.z = side * -0.10;
-    frontPanel(g, side < 0 ? m.cream : m.teal, side * 0.075, 0.186, 0.124, 0.098, 0.061, 0.012, 0.024);
-    for (let i = 0; i < 3; i += 1) rib(g, m.charcoal, side * (0.075 + i * 0.014), 0.186, 0.133, 0.006, 0.040, 0.004);
-    cylinderZ(g, m.brass, [side * 0.126, 0.271, 0.132], 0.009, 0.009, 12);
+  castPlate(g, m.charcoal, [
+    [-0.057, 0.050], [0.050, 0.048], [0.073, 0.117], [0.034, 0.232],
+    [0.030, 0.304], [-0.034, 0.303], [-0.066, 0.234], [-0.079, 0.120],
+  ], -0.122, 0.106, 0.008);
+  roundedCase(g, m.silver, [0, 0.294, -0.006], [0.312, 0.032, 0.060], 0.015, 0.007);
+  rib(g, m.teal, 0.014, 0.161, -0.125, 0.025, 0.154, 0.014, 0.16);
+
+  castPlate(g, m.teal, [
+    [-0.134, 0.273], [-0.105, 0.308], [-0.039, 0.303], [0.064, 0.213],
+    [-0.050, 0.112], [-0.107, 0.122], [-0.128, 0.164],
+  ], 0.098, 0.122, 0.009);
+  castPlate(g, m.cream, [
+    [-0.127, 0.270], [-0.103, 0.300], [-0.047, 0.295], [0.048, 0.215],
+    [-0.048, 0.129], [-0.098, 0.137], [-0.119, 0.173],
+  ], 0.117, 0.139, 0.007);
+  castPlate(g, m.orange, [
+    [-0.033, 0.100], [0.090, 0.219], [0.124, 0.195], [0.111, 0.127],
+    [0.065, 0.059], [-0.007, 0.051],
+  ], 0.098, 0.131, 0.008);
+  castPlate(g, m.teal, [
+    [-0.013, 0.097], [0.087, 0.194], [0.103, 0.183], [0.095, 0.137], [0.038, 0.079],
+  ], 0.127, 0.138, 0.003);
+
+  rib(g, m.charcoal, -0.065, 0.245, 0.141, 0.060, 0.011, 0.008, -0.66);
+  rib(g, m.cyan, -0.065, 0.245, 0.147, 0.042, 0.004, 0.006, -0.66);
+  for (const [x, y, z] of [[-0.102, 0.269, 0.141], [-0.061, 0.150, 0.141], [0.081, 0.171, 0.140]]) {
+    cylinderZ(g, m.brass, [x, y, z], 0.006, 0.008, 12);
   }
-  roundedCase(g, m.teal, [0, 0.252, 0.037], [0.245, 0.050, 0.160], 0.022, 0.007);
-  roundedCase(g, m.orange, [0, 0.067, 0.017], [0.219, 0.040, 0.147], 0.015, 0.005);
-  for (const x of [-0.018, 0.018]) rib(g, m.silver, x, 0.156, 0.121, 0.011, 0.135, 0.010);
 }
 
 function designPackframe(g, m) {
@@ -174,19 +205,32 @@ function designPackframe(g, m) {
 }
 
 function designOpenFrame(g, m) {
-  // Twin armored uprights leave an unmistakable open window through the chest.
-  roundedCase(g, m.charcoal, [0, 0.170, -0.008], [0.302, 0.229, 0.156], 0.030, 0.008);
-  for (const x of [-0.105, 0.105]) {
-    roundedCase(g, m.orange, [x, 0.174, 0.032], [0.094, 0.221, 0.205], 0.041, 0.011);
-    frontPanel(g, m.teal, x, 0.195, 0.143, 0.064, 0.120, 0.012, 0.026);
-    for (let i = 0; i < 3; i += 1) rib(g, m.cream, x, 0.143 + i * 0.034, 0.153, 0.043, 0.009, 0.006);
+  const outline = [
+    [-0.078, 0.045], [0.078, 0.045], [0.113, 0.095], [0.160, 0.206], [0.141, 0.269],
+    [0.061, 0.304], [-0.061, 0.304], [-0.141, 0.269], [-0.160, 0.206], [-0.113, 0.095],
+  ];
+  const opening = [
+    [-0.048, 0.087], [0.048, 0.087], [0.076, 0.120], [0.114, 0.209], [0.102, 0.240],
+    [0.053, 0.262], [-0.053, 0.262], [-0.102, 0.240], [-0.114, 0.209], [-0.076, 0.120],
+  ];
+  // Stagger the frames in depth and width to clear the forearm shells and rear arm spines.
+  castPlate(g, m.orange, outline, 0.102, 0.146, 0.007, opening);
+  castPlate(g, m.teal, outline, -0.123, -0.087, 0.006, opening).scale.x = 0.80;
+
+  for (const side of [-1, 1]) {
+    for (const [x, y] of [[0.095, 0.275], [0.080, 0.105]]) {
+      cylinderZ(g, m.charcoal, [side * x, y, 0.011], 0.011, 0.238, 12);
+      cylinderZ(g, m.silver, [side * x, y, -0.004], 0.015, 0.074, 12);
+      cylinderZ(g, m.brass, [side * x, y, 0.147], 0.009, 0.006, 12);
+    }
+    roundedCase(g, m.charcoal, [side * 0.120, 0.292, -0.028], [0.094, 0.024, 0.093], 0.010, 0.004);
   }
-  roundedCase(g, m.cream, [0, 0.272, 0.030], [0.270, 0.050, 0.199], 0.023, 0.008);
-  roundedCase(g, m.teal, [0, 0.064, 0.025], [0.257, 0.044, 0.184], 0.017, 0.006);
-  cylinderZ(g, m.brass, [0, 0.169, 0.092], 0.047, 0.031, 16);
-  cylinderZ(g, m.charcoal, [0, 0.169, 0.111], 0.036, 0.019, 16);
-  cylinderZ(g, m.glass, [0, 0.169, 0.126], 0.025, 0.014, 16);
-  cylinderZ(g, m.cyan, [0, 0.169, 0.135], 0.012, 0.008, 12);
+  roundedCase(g, m.cream, [0, 0.287, 0.008], [0.174, 0.030, 0.233], 0.012, 0.005);
+  roundedCase(g, m.charcoal, [0, 0.060, 0.009], [0.138, 0.033, 0.219], 0.014, 0.005);
+  frontPanel(g, m.charcoal, 0, 0.274, 0.141, 0.076, 0.030, 0.028, 0.010);
+  for (const x of [-0.021, 0, 0.021]) {
+    frontPanel(g, m.cyan, x, 0.273, 0.156, 0.011, 0.008, 0.006, 0.003);
+  }
 }
 
 function designShield(g, m) {
