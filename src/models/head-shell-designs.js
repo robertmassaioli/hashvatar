@@ -71,6 +71,22 @@ function cylinder(parent, material, position, radius, height, axis = 'y', segmen
   return mesh;
 }
 
+function shellPanel(parent, material, outline, back, front, bevel) {
+  const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: front - back - 2 * bevel,
+    bevelEnabled: true,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+  });
+  geometry.translate(0, 0, back + bevel);
+  const mesh = new THREE.Mesh(geometry, material);
+  parent.add(mesh);
+  return mesh;
+}
+
 function neckRing(group, materials, style = 0) {
   const width = style === 2 ? 0.214 : 0.194;
   roundedBox(group, materials.charcoal, [width, 0.035, 0.178], [0, 0.020, -0.004], 0.032);
@@ -100,13 +116,35 @@ function designBucket(g, m) {
 }
 
 function designDome(g, m) {
-  orb(g, m.cream, [0, 0.131, 0.003], [0.143, 0.119, 0.112], 20);
-  orb(g, m.orange, [0, 0.154, -0.005], [0.145, 0.094, 0.116], 20);
-  roundedBox(g, m.teal, [0.252, 0.024, 0.102], [0, 0.211, 0.070], 0.010);
-  roundedBox(g, m.cream, [0.230, 0.148, 0.027], [0, 0.127, 0.098], 0.058);
+  shellPanel(g, m.orange, [
+    [-0.069, 0.033], [0.069, 0.033], [0.104, 0.061], [0.123, 0.133], [0.106, 0.181],
+    [-0.106, 0.181], [-0.123, 0.133], [-0.104, 0.061],
+  ], -0.089, 0.111, 0.006);
+  shellPanel(g, m.cream, [
+    [-0.064, 0.035], [0.064, 0.035], [0.092, 0.061],
+    [0.105, 0.167], [-0.105, 0.167], [-0.092, 0.061],
+  ], 0.105, 0.124, 0.004);
+
+  const capProfile = [
+    [0, 0.170], [0.122, 0.170], [0.139, 0.175], [0.147, 0.185], [0.146, 0.193],
+    [0.135, 0.209], [0.113, 0.223], [0.081, 0.236], [0.043, 0.245], [0, 0.249],
+  ];
+  const cap = new THREE.Mesh(new THREE.LatheGeometry(
+    capProfile.map(([radius, y]) => new THREE.Vector2(radius, y)), 40,
+  ), m.teal);
+  cap.position.z = -0.004;
+  cap.scale.z = 0.82;
+  g.add(cap);
+
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.137, 0.004, 8, 40), m.brass);
+  lip.rotation.x = Math.PI / 2;
+  lip.scale.y = cap.scale.z;
+  lip.position.set(0, 0.178, cap.position.z);
+  g.add(lip);
+
   for (const side of [-1, 1]) {
-    orb(g, m.charcoal, [side * 0.127, 0.070, 0.057], [0.019, 0.035, 0.025], 10);
-    orb(g, m.brass, [side * 0.130, 0.069, 0.080], [0.006, 0.010, 0.006], 8);
+    cylinder(g, m.charcoal, [side * 0.125, 0.120, 0], 0.026, 0.044, 'x');
+    cylinder(g, m.silver, [side * 0.142, 0.120, 0], 0.019, 0.012, 'x');
   }
 }
 
@@ -149,15 +187,32 @@ function designCheekGuards(g, m) {
 }
 
 function designRadio(g, m) {
-  roundedBox(g, m.cream, [0.264, 0.211, 0.214], [0, 0.130, -0.003], 0.019);
-  roundedBox(g, m.orange, [0.294, 0.056, 0.218], [0, 0.214, -0.001], 0.024);
-  // Keep only the narrow eye module dark; a broad black shell panel reads as
-  // a second visor and competes with the interchangeable facial features.
-  for (const side of [-1, 1]) {
-    cylinder(g, m.teal, [side * 0.138, 0.119, -0.004], 0.036, 0.014, 'x', 10);
-    cylinder(g, m.cream, [side * 0.148, 0.119, -0.004], 0.022, 0.005, 'x', 10);
+  shellPanel(g, m.orange, [
+    [-0.099, 0.033], [0.099, 0.033], [0.135, 0.077], [0.136, 0.133], [0.061, 0.237],
+    [0.040, 0.243], [-0.040, 0.243], [-0.061, 0.237], [-0.136, 0.133], [-0.135, 0.077],
+  ], -0.084, 0.114, 0.007);
+  shellPanel(g, m.cream, [
+    [-0.087, 0.038], [0.087, 0.038], [0.106, 0.065], [0.106, 0.127],
+    [0.067, 0.195], [-0.067, 0.195], [-0.106, 0.127], [-0.106, 0.065],
+  ], 0.108, 0.124, 0.004);
+  roundedBox(g, m.silver, [0.087, 0.012, 0.009], [0, 0.213, 0.115], 0.004);
+  for (const x of [-0.029, 0, 0.029]) {
+    roundedBox(g, m.brass, [0.013, 0.007, 0.004], [x, 0.213, 0.121], 0.002);
   }
-  for (const y of [0.062, 0.078, 0.094]) roundedBox(g, m.silver, [0.104, 0.006, 0.006], [0, y, 0.120], 0.002);
+
+  const sidePanel = [
+    [-0.113, 0.061], [-0.113, 0.108], [-0.074, 0.163], [-0.031, 0.168],
+    [0.018, 0.114], [0.012, 0.069], [-0.013, 0.054],
+  ];
+  for (const side of [-1, 1]) {
+    shellPanel(g, m.teal, sidePanel.map(([z, y]) => [-side * z, y]), 0.064, 0.136, 0.005)
+      .rotation.y = side * Math.PI / 2;
+    for (const y of [0.071, 0.084, 0.097]) {
+      roundedBox(g, m.silver, [0.010, 0.006, 0.080], [side * 0.137, y, -0.058], 0.002);
+    }
+    cylinder(g, m.charcoal, [side * 0.134, 0.120, 0], 0.018, 0.026, 'x');
+    cylinder(g, m.brass, [side * 0.145, 0.120, 0], 0.012, 0.008, 'x');
+  }
 }
 
 function designAsymmetric(g, m) {
