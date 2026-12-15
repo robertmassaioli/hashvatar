@@ -273,6 +273,56 @@ function designTwinModule(g, m) {
   roundedCase(g, m.silver, [0, 0.060, 0.005], [0.250, 0.038, 0.150], 0.014, 0.006);
 }
 
+function designBellows(g, m) {
+  const coreProfile = [
+    [0, 0.038], [0.073, 0.038], [0.108, 0.061], [0.108, 0.090], [0.097, 0.133],
+    [0.084, 0.175], [0.070, 0.221], [0.061, 0.249], [0, 0.249],
+  ];
+  const core = new THREE.LatheGeometry(coreProfile.map(([r, y]) => new THREE.Vector2(r, y)), 12);
+  mesh(g, core, m.charcoal, [0, 0, -0.003], [1, 1, 0.84]);
+  for (const [index, radius] of [0.145, 0.129, 0.113, 0.097].entries()) {
+    const profile = [
+      [0, 0], [radius - 0.013, 0], [radius - 0.005, 0.006], [radius, 0.013],
+      [radius - 0.003, 0.020], [radius - 0.020, 0.032], [0, 0.032],
+    ];
+    const flange = new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 12);
+    mesh(g, flange, index === 0 ? m.cream : m.teal, [0, 0.057 + index * 0.043, -0.003], [1, 1, 0.90]);
+  }
+
+  castPlate(g, m.orange, [
+    [-0.149, 0.281], [-0.120, 0.301], [0.120, 0.301], [0.149, 0.281],
+    [0.096, 0.253], [0.064, 0.227], [-0.064, 0.227], [-0.096, 0.253],
+  ], -0.081, 0.088, 0.007);
+  frontPanel(g, m.charcoal, 0, 0.260, 0.086, 0.126, 0.029, 0.017, 0.010);
+  for (const x of [-0.040, 0, 0.040]) {
+    cylinderZ(g, m.brass, [x, 0.260, 0.094], 0.009, 0.008, 12);
+    cylinderZ(g, m.cyan, [x, 0.260, 0.099], 0.004, 0.003, 10);
+  }
+}
+
+function designCrossbrace(g, m) {
+  roundedCase(g, m.charcoal, [0, 0.177, -0.079], [0.116, 0.259, 0.124], 0.027, 0.007);
+  for (const x of [-0.029, 0, 0.029]) {
+    rib(g, m.silver, x, 0.177, -0.143, 0.008, 0.145, 0.006);
+  }
+
+  castPlate(g, m.teal, [
+    [-0.145, 0.285], [-0.109, 0.303], [0, 0.210], [0.109, 0.303], [0.145, 0.285],
+    [0.139, 0.260], [0.058, 0.177], [0.130, 0.098], [0.119, 0.073], [0.092, 0.065],
+    [0, 0.140], [-0.092, 0.065], [-0.119, 0.073], [-0.130, 0.098], [-0.058, 0.177], [-0.139, 0.260],
+  ], -0.074, 0.110, 0.007);
+  for (const side of [-1, 1]) {
+    rib(g, m.cream, side * 0.085, 0.248, 0.111, 0.083, 0.014, 0.011, side * 0.73);
+    rib(g, m.cream, side * 0.077, 0.114, 0.111, 0.065, 0.014, 0.011, -side * 0.77);
+    for (const [x, y] of [[0.124, 0.279], [0.107, 0.088]]) {
+      cylinderZ(g, m.brass, [side * x, y, 0.110], 0.008, 0.011, 12);
+    }
+  }
+  frontPanel(g, m.orange, 0, 0.176, 0.123, 0.094, 0.094, 0.034, 0.013).rotation.z = Math.PI / 4;
+  frontPanel(g, m.charcoal, 0, 0.176, 0.140, 0.064, 0.064, 0.014, 0.010).rotation.z = Math.PI / 4;
+  rib(g, m.cyan, 0, 0.176, 0.147, 0.047, 0.010, 0.006);
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -282,9 +332,11 @@ const designs = [
   designOpenFrame,
   designShield,
   designTwinModule,
+  designBellows,
+  designCrossbrace,
 ];
 
-/** Create one of eight original Pocket Pal torso silhouettes. */
+/** Create a Pocket Pal torso silhouette. */
 export function createTorsoDesign(materials, variantIndex) {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= designs.length) {
     throw new RangeError(`Torso variant index must be an integer from 0 to ${designs.length - 1}`);
