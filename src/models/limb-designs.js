@@ -66,6 +66,32 @@ function ring(parent, material, radius, tube, position, axis = 'x') {
   return mesh;
 }
 
+function outline(PathType, points) {
+  const path = new PathType(points.map(([x, y]) => new THREE.Vector2(x, y)));
+  path.closePath();
+  return path;
+}
+
+function extrudeProfile(parent, material, shape, depth, bevel) {
+  const coreDepth = depth - 2 * bevel;
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: coreDepth, bevelSize: bevel, bevelThickness: bevel,
+    bevelSegments: 2, curveSegments: 8,
+  });
+  geometry.translate(0, 0, -coreDepth / 2);
+  const mesh = new THREE.Mesh(geometry, material);
+  parent.add(mesh);
+  return mesh;
+}
+
+function turnedProfile(parent, material, section, position) {
+  const points = section.map(([radius, height]) => new THREE.Vector2(radius, height));
+  const mesh = new THREE.Mesh(new THREE.LatheGeometry(points, 24), material);
+  mesh.position.set(...position);
+  parent.add(mesh);
+  return mesh;
+}
+
 function receiver(parent, materials, profile, side) {
   const x = 0;
   cyl(parent, materials.charcoal, profile.opening * 0.54, 0.020, [x, 0, 0], 12, 'x');
@@ -114,11 +140,84 @@ function addHand(parent, materials, side, style, y = -0.261) {
   }
 }
 
+function rescueJaws(parent, materials, side) {
+  const yoke = extrudeProfile(parent, materials.teal, outline(THREE.Shape, [
+    [0.006, -0.014], [0.032, -0.014], [0.064, -0.060], [0.056, -0.101],
+    [0.074, -0.149], [0.061, -0.182], [0.028, -0.183], [0.014, -0.142],
+    [0.028, -0.113], [0.025, -0.066],
+  ]), 0.146, 0.004);
+  yoke.scale.x = side;
+  yoke.position.z = -0.028;
+  const drive = box(parent, materials.silver, [0.016, 0.096, 0.038],
+    [side * 0.052, -0.113, 0.054], 0.006);
+  drive.rotation.z = side * 0.18;
+
+  const hook = extrudeProfile(parent, materials.orange, outline(THREE.Shape, [
+    [0.041, -0.150], [0.091, -0.161], [0.123, -0.193], [0.130, -0.222],
+    [0.116, -0.262], [0.082, -0.287], [0.055, -0.289], [0.070, -0.270],
+    [0.092, -0.247], [0.098, -0.225], [0.087, -0.206], [0.044, -0.193],
+  ]), 0.066, 0.003);
+  const jaw = extrudeProfile(parent, materials.cream, outline(THREE.Shape, [
+    [0.068, -0.166], [0.040, -0.166], [0.022, -0.187], [0.006, -0.218],
+    [0.011, -0.245], [0.028, -0.259], [0.046, -0.255], [0.038, -0.234],
+    [0.044, -0.214], [0.072, -0.190],
+  ]), 0.049, 0.003);
+  for (const part of [hook, jaw]) {
+    part.scale.x = side;
+    part.position.z = 0.047;
+  }
+  for (const [x, y, angle] of [[0.098, -0.233, -0.30], [0.090, -0.248, -0.70], [0.078, -0.262, -0.90]]) {
+    const tooth = box(parent, materials.charcoal, [0.013, 0.009, 0.054],
+      [side * x, y, 0.047], 0.002);
+    tooth.rotation.z = side * angle;
+  }
+  cyl(parent, materials.charcoal, 0.024, 0.019, [side * 0.049, -0.174, 0.077], 12, 'z');
+  cyl(parent, materials.brass, 0.017, 0.008, [side * 0.049, -0.174, 0.089], 8, 'z');
+  box(parent, materials.charcoal, [0.019, 0.004, 0.004], [side * 0.049, -0.174, 0.093]);
+}
+
+function shieldedPaddle(parent, materials, side) {
+  const x = side * 0.061;
+  box(parent, materials.charcoal, [0.047, 0.037, 0.045], [side * 0.020, -0.019, 0], 0.008);
+  const carrier = extrudeProfile(parent, materials.charcoal, outline(THREE.Shape, [
+    [0.027, -0.017], [0.046, -0.016], [0.070, -0.036], [0.083, -0.086],
+    [0.071, -0.153], [0.086, -0.221], [0.057, -0.251], [0.032, -0.221],
+    [0.034, -0.117], [0.025, -0.053],
+  ]), 0.153, 0.006);
+  carrier.scale.x = side;
+  carrier.position.z = -0.024;
+
+  // Put the wide rim ahead of the torso so it clears all torso silhouettes.
+  const guard = turnedProfile(parent, materials.teal, [
+    [0, -0.020], [0.045, -0.020], [0.067, -0.011], [0.073, -0.003],
+    [0.073, 0.007], [0.066, 0.015], [0.053, 0.020], [0.027, 0.026], [0, 0.026],
+  ], [x, -0.144, 0.115]);
+  guard.rotation.x = Math.PI / 2;
+  ring(parent, materials.cream, 0.066, 0.004, [x, -0.144, 0.129], 'z');
+  cyl(parent, materials.charcoal, 0.032, 0.012, [x, -0.144, 0.140], 16, 'z');
+  cyl(parent, materials.brass, 0.020, 0.010, [x, -0.144, 0.148], 8, 'z');
+  for (const [dx, dy] of [[0, 0.050], [0.050, 0], [0, -0.050], [-0.050, 0]]) {
+    cyl(parent, materials.silver, 0.005, 0.006, [x + dx, -0.144 + dy, 0.137], 8, 'z');
+  }
+  cyl(parent, materials.silver, 0.024, 0.114, [x, -0.190, 0.064], 12, 'z');
+
+  const blade = new THREE.Shape();
+  blade.moveTo(-0.016, -0.207);
+  blade.quadraticCurveTo(-0.026, -0.224, -0.036, -0.243);
+  blade.quadraticCurveTo(-0.047, -0.260, -0.035, -0.277);
+  blade.quadraticCurveTo(0, -0.301, 0.035, -0.277);
+  blade.quadraticCurveTo(0.047, -0.260, 0.036, -0.243);
+  blade.quadraticCurveTo(0.026, -0.224, 0.016, -0.207);
+  blade.closePath();
+  extrudeProfile(parent, materials.orange, blade, 0.025, 0.005).position.set(x, 0, 0.061);
+  for (const offset of [-0.018, 0, 0.018]) {
+    box(parent, materials.charcoal, [0.007, 0.026, 0.004],
+      [x + offset, -0.267 + Math.abs(offset) * 0.23, 0.074], 0.001);
+  }
+}
+
 function armVariant(parent, materials, side, index) {
   receiver(parent, materials, shoulder, side);
-  // The dark rear spine fills the minimum arm depth and protects the slider rails.
-  box(parent, materials.charcoal, [0.054, 0.132, 0.050], [0, -0.150, -0.086], 0.008);
-  box(parent, materials.silver, [0.023, 0.076, 0.006], [0, -0.149, -0.114], 0.002);
   switch (index) {
     case 0: // Classic segmented helper arm and broad mitten.
       armShell(parent, materials, side, [0.075, 0.104, 0.115], -0.074);
@@ -151,13 +250,9 @@ function armVariant(parent, materials, side, index) {
       cyl(parent, materials.charcoal, 0.034, 0.020, [0, -0.242, 0.012]);
       addHand(parent, materials, side, 'paddle', -0.190);
       break;
-    case 4: // Rescue arm: armored upper segment, long opposed jaws.
-      armShell(parent, materials, side, [0.090, 0.115, 0.130], -0.077);
-      armJoint(parent, materials, side, -0.147);
-      cyl(parent, materials.silver, 0.025, 0.088, [0, -0.190, 0.004], 10);
-      cyl(parent, materials.charcoal, 0.032, 0.018, [0, -0.236, 0.004], 10);
-      addHand(parent, materials, side, 'pincer', -0.190);
-      break;
+    case 4:
+      rescueJaws(parent, materials, side);
+      return;
     case 5: // Open-frame wrist with separated articulated three-finger hand.
       armShell(parent, materials, side, [0.085, 0.116, 0.121], -0.082);
       cyl(parent, materials.charcoal, 0.025, 0.074, [0, -0.171, 0.003], 10);
@@ -168,13 +263,9 @@ function armVariant(parent, materials, side, index) {
         ball(parent, materials.charcoal, [offset, -0.278, 0.025], [0.010, 0.011, 0.012]);
       }
       break;
-    case 6: // Shielded forearm with side-mounted service panel and paddle hand.
-      armShell(parent, materials.teal, side, [0.106, 0.158, 0.140], -0.134);
-      box(parent, materials.cream, [0.018, 0.085, 0.071], [side * 0.058, -0.134, 0.012], 0.008);
-      for (const y of [-0.095, -0.123, -0.151]) box(parent, materials.brass, [0.034, 0.006, 0.008], [0, y, 0.078]);
-      cyl(parent, materials.charcoal, 0.027, 0.034, [0, -0.231, 0.005]);
-      addHand(parent, materials, side, 'paddle', -0.190);
-      break;
+    case 6:
+      shieldedPaddle(parent, materials, side);
+      return;
     default: // Long tapered shell and an open forked explorer hand.
       armShell(parent, materials, side, [0.070, 0.120, 0.097], -0.075);
       cyl(parent, materials.charcoal, 0.022, 0.035, [0, -0.156, 0], 10);
@@ -182,6 +273,9 @@ function armVariant(parent, materials, side, index) {
       box(parent, materials.teal, [0.052, 0.065, 0.012], [0, -0.211, 0.070], 0.006);
       addHand(parent, materials, side, 'fork', -0.188);
   }
+  // These chassis use a rear spine to fill the minimum arm depth and protect the slider rails.
+  box(parent, materials.charcoal, [0.054, 0.132, 0.050], [0, -0.150, -0.086], 0.008);
+  box(parent, materials.silver, [0.023, 0.076, 0.006], [0, -0.149, -0.114], 0.002);
 }
 
 export function createArmDesign(materials, variantIndex) {
@@ -204,6 +298,69 @@ function foot(parent, materials, width, length, y, style) {
   box(parent, materials.cream, [width, 0.030, length], [0, y + 0.009, z], 0.010);
   if (style === 'boot' || style === 'toe-forward') {
     box(parent, materials.orange, [width * 0.90, 0.048, length * 0.53], [0, y + 0.032, z + length * 0.19], 0.012);
+  }
+}
+
+function harborBoot(leg, materials, side) {
+  cyl(leg, materials.charcoal, 0.028, 0.107, [0, -0.056, -0.006], 12);
+  turnedProfile(leg, materials.teal, [
+    [0.027, -0.304], [0.039, -0.290], [0.040, -0.248], [0.034, -0.190],
+    [0.047, -0.123], [0.056, -0.103], [0.056, -0.083], [0.048, -0.075],
+    [0.030, -0.075], [0.025, -0.082], [0.025, -0.112],
+  ], [0, 0, -0.006]);
+  for (const y of [-0.089, -0.101]) {
+    ring(leg, materials.brass, 0.055, 0.003, [0, y, -0.006], 'y');
+  }
+
+  // Extrude the shaped dive boot in the sagittal plane over its level, oval sole.
+  const upper = new THREE.Shape();
+  upper.moveTo(-0.097, -0.385);
+  upper.quadraticCurveTo(-0.104, -0.364, -0.083, -0.327);
+  upper.quadraticCurveTo(-0.067, -0.303, -0.055, -0.272);
+  upper.quadraticCurveTo(-0.019, -0.250, 0.017, -0.273);
+  upper.quadraticCurveTo(0.027, -0.304, 0.072, -0.316);
+  upper.quadraticCurveTo(0.143, -0.315, 0.162, -0.345);
+  upper.quadraticCurveTo(0.171, -0.359, 0.162, -0.385);
+  upper.closePath();
+  extrudeProfile(leg, materials.orange, upper, 0.116, 0.013).rotation.y = -Math.PI / 2;
+  turnedProfile(leg, materials.charcoal, [
+    [0, -0.405], [0.061, -0.405], [0.071, -0.396],
+    [0.071, -0.382], [0.062, -0.373], [0, -0.373],
+  ], [0, 0, 0.034]).scale.z = 2.13;
+
+  cyl(leg, materials.charcoal, 0.026, 0.010, [side * 0.056, -0.327, -0.027], 12, 'x');
+  cyl(leg, materials.brass, 0.019, 0.008, [side * 0.062, -0.327, -0.027], 12, 'x');
+  ring(leg, materials.cream, 0.013, 0.002, [side * 0.066, -0.327, -0.027]);
+  for (const x of [-0.028, 0, 0.028]) {
+    const grip = box(leg, materials.cream, [0.010, 0.011, 0.032], [x, -0.332, 0.149], 0.003);
+    grip.rotation.x = 0.72;
+  }
+}
+
+function stabilizer(leg, materials, side) {
+  cyl(leg, materials.charcoal, 0.027, 0.098, [0, -0.052, 0], 12);
+  const frame = outline(THREE.Shape, [
+    [-0.017, -0.088], [0.014, -0.075], [0.030, -0.109], [0.059, -0.316],
+    [0.049, -0.351], [-0.044, -0.351], [-0.059, -0.331], [-0.035, -0.300],
+  ]);
+  frame.holes.push(outline(THREE.Path, [[0.002, -0.149], [-0.017, -0.315], [0.035, -0.315]]));
+  const strut = extrudeProfile(leg, materials.orange, frame, 0.073, 0.005);
+  strut.scale.x = side;
+  cyl(leg, materials.charcoal, 0.018, 0.010, [side * 0.005, -0.117, 0.041], 12, 'z');
+  cyl(leg, materials.brass, 0.010, 0.006, [side * 0.005, -0.117, 0.048], 8, 'z');
+  const rail = box(leg, materials.cream, [0.010, 0.121, 0.009], [side * 0.035, -0.211, 0.038], 0.003);
+  rail.rotation.z = side * 0.14;
+
+  // Stagger the pads fore and aft so the rocker sits over two distinct contact patches.
+  const rocker = box(leg, materials.silver, [0.045, 0.021, 0.166], [0, -0.357, 0], 0.008);
+  rocker.rotation.y = side * -0.34;
+  for (const [x, z] of [[side * -0.025, 0.066], [side * 0.025, -0.066]]) {
+    turnedProfile(leg, materials.charcoal, [
+      [0, -0.405], [0.035, -0.405], [0.042, -0.397], [0.042, -0.389], [0.036, -0.382], [0, -0.382],
+    ], [x, 0, z]).scale.z = 1.27;
+    turnedProfile(leg, materials.teal, [
+      [0.035, -0.388], [0.036, -0.375], [0.023, -0.366], [0.019, -0.352], [0, -0.350],
+    ], [x, 0, z]).scale.z = 1.25;
   }
 }
 
@@ -241,11 +398,8 @@ function legVariant(leg, materials, side, index) {
       }
       foot(leg, materials, 0.123, 0.220, -0.385, 'plain');
       break;
-    case 4: // Oversized deep-toed harbor boot.
-      box(leg, materials.cream, [0.096, 0.133, 0.115], [0, -0.085, -0.008], 0.016);
-      box(leg, materials.orange, [0.116, 0.171, 0.137], [0, -0.229, -0.006], 0.020);
-      box(leg, materials.teal, [0.076, 0.052, 0.010], [0, -0.217, 0.066], 0.006);
-      foot(leg, materials, 0.138, 0.267, -0.385, 'boot');
+    case 4:
+      harborBoot(leg, materials, side);
       break;
     case 5: // Spring suspension leg with exposed rods and compact foot.
       cyl(leg, materials.charcoal, 0.030, 0.060, [0, -0.036, 0], 10);
@@ -254,12 +408,8 @@ function legVariant(leg, materials, side, index) {
       box(leg, materials.orange, [0.089, 0.086, 0.105], [0, -0.262, -0.002], 0.013);
       foot(leg, materials, 0.112, 0.205, -0.385, 'plain');
       break;
-    case 6: // Angular split knee and oversized sole with side stabilizers.
-      box(leg, materials.orange, [0.110, 0.104, 0.111], [0, -0.071, -0.003], 0.016);
-      ball(leg, materials.charcoal, [0, -0.143, 0], [0.038, 0.032, 0.038]);
-      box(leg, materials.teal, [0.082, 0.166, 0.105], [0, -0.244, -0.002], 0.010);
-      for (const s of [-1, 1]) box(leg, materials.cream, [0.018, 0.096, 0.085], [s * 0.047, -0.250, 0.006], 0.005);
-      foot(leg, materials, 0.137, 0.246, -0.385, 'plain');
+    case 6:
+      stabilizer(leg, materials, side);
       break;
     default: // Digitigrade explorer leg with a raised heel and long toe.
       box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
