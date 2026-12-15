@@ -80,6 +80,10 @@ stop_environment() {
       if launchctl print "$launch_domain/$label" >/dev/null 2>&1; then
         launchctl bootout "$launch_domain/$label" >/dev/null 2>&1 || true
         printf 'Stopped managed %s service.\n' "$name"
+      elif [[ "$name" == tunnel ]]; then
+        stop_one 'Cloudflare tunnel' "$STATE_DIR/tunnel.pid" "cloudflared tunnel --config $CONFIG_FILE run $tunnel_name"
+      else
+        stop_one 'Vite' "$STATE_DIR/vite.pid" "$ROOT/node_modules/.bin/vite"
       fi
       rm -f "$STATE_DIR/$name.plist" "$STATE_DIR/$name.pid"
     done
@@ -265,10 +269,11 @@ case "${1:-start}" in
       label="${pair%%:*}"; name="${pair#*:}"
       if command -v launchctl >/dev/null 2>&1 && [[ "$(uname -s)" == Darwin ]]; then
         pid="$(launchctl print "$launch_domain/com.rmdev.$tunnel_name.$name" 2>/dev/null | awk '/^[[:space:]]*pid = / {print $3; exit}' || true)"
-      elif pid_is_running "$STATE_DIR/$name.pid"; then
-        pid="$(cat "$STATE_DIR/$name.pid")"
       else
         pid=''
+      fi
+      if [[ ! "$pid" =~ ^[0-9]+$ ]] && pid_is_running "$STATE_DIR/$name.pid"; then
+        pid="$(cat "$STATE_DIR/$name.pid")"
       fi
       if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
         printf '%-18s running (PID %s)\n' "$label" "$pid"
