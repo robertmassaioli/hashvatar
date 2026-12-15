@@ -32,6 +32,21 @@ Create a production build with:
 npm run build
 ```
 
+## Remote development URL
+
+To serve the Vite app through a branch-specific Cloudflare Tunnel, install and
+authenticate `cloudflared`, then run:
+
+```sh
+./scripts/dev-environment.sh start
+```
+
+The script serves this static client at `https://hashvatar-<branch>.rmdev.uk`.
+Use `./scripts/dev-environment.sh status` to inspect it and
+`./scripts/dev-environment.sh stop` to stop it. This requires `rmdev.uk` to be
+active in the Cloudflare account used by `cloudflared`. Logs and process state
+are kept in the ignored `.dev-environment/` directory.
+
 Project proposals and design notes live in [`ai/`](./ai/README.md).
 
 The library API and its input/output contract are documented in
