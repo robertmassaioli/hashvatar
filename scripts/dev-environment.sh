@@ -17,6 +17,7 @@ origin="https://$hostname"
 STATE_DIR="$ROOT/.dev-environment/$tunnel_name"
 CONFIG_FILE="$STATE_DIR/cloudflared.yml"
 ENV_FILE="$STATE_DIR/environment.sh"
+launch_domain="gui/$(id -u)"
 
 usage() {
   cat <<'EOF'
@@ -73,8 +74,19 @@ stop_one() {
 
 stop_environment() {
   [[ -d "$STATE_DIR" ]] || { printf 'No managed dev environment is recorded for %s.\n' "$branch"; return 0; }
-  stop_one 'Cloudflare tunnel' "$STATE_DIR/tunnel.pid" "cloudflared tunnel --config $CONFIG_FILE run $tunnel_name"
-  stop_one 'Vite' "$STATE_DIR/vite.pid" "$ROOT/node_modules/.bin/vite"
+  if command -v launchctl >/dev/null 2>&1 && [[ "$(uname -s)" == Darwin ]]; then
+    for name in tunnel vite; do
+      label="com.rmdev.$tunnel_name.$name"
+      if launchctl print "$launch_domain/$label" >/dev/null 2>&1; then
+        launchctl bootout "$launch_domain/$label" >/dev/null 2>&1 || true
+        printf 'Stopped managed %s service.\n' "$name"
+      fi
+      rm -f "$STATE_DIR/$name.plist" "$STATE_DIR/$name.pid"
+    done
+  else
+    stop_one 'Cloudflare tunnel' "$STATE_DIR/tunnel.pid" "cloudflared tunnel --config $CONFIG_FILE run $tunnel_name"
+    stop_one 'Vite' "$STATE_DIR/vite.pid" "$ROOT/node_modules/.bin/vite"
+  fi
   rm -f "$ENV_FILE" "$CONFIG_FILE"
 }
 
@@ -147,8 +159,36 @@ EOF
 }
 
 start_background() {
-  local name="$1" pid_file="$2" log_file="$3" workdir="$4" pid attempt
+  local name="$1" pid_file="$2" log_file="$3" workdir="$4" pid attempt plist label
   shift 4
+  if command -v launchctl >/dev/null 2>&1 && [[ "$(uname -s)" == Darwin ]]; then
+    local command_path="$1"
+    if [[ "$command_path" != /* ]]; then command_path="$(command -v "$command_path")"; fi
+    label="com.rmdev.$tunnel_name.$name"
+    plist="$STATE_DIR/$name.plist"
+    node - "$label" "$workdir" "$log_file" "$plist" "$PATH" "$command_path" "${@:2}" <<'NODE'
+const fs = require('node:fs');
+const [label, workdir, logPath, plistPath, path, ...command] = process.argv.slice(2);
+const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
+const string = value => `    <string>${escape(value)}</string>`;
+const array = values => `  <array>\n${values.map(string).join('\n')}\n  </array>`;
+const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n  <key>Label</key>\n${string(label)}\n  <key>ProgramArguments</key>\n${array(command)}\n  <key>WorkingDirectory</key>\n${string(workdir)}\n  <key>StandardOutPath</key>\n${string(logPath)}\n  <key>StandardErrorPath</key>\n${string(logPath)}\n  <key>EnvironmentVariables</key>\n  <dict>\n    <key>PATH</key>\n${string(path)}\n  </dict>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>\n`;
+fs.writeFileSync(plistPath, xml, { mode: 0o600 });
+NODE
+    launchctl bootstrap "$launch_domain" "$plist"
+    for attempt in {1..30}; do
+      pid="$(launchctl print "$launch_domain/$label" 2>/dev/null | awk '/^[[:space:]]*pid = / {print $3; exit}')"
+      if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+        printf '%s\n' "$pid" > "$pid_file"
+        printf 'Started %s (launchd PID %s; log: %s).\n' "$name" "$pid" "$log_file"
+        return 0
+      fi
+      sleep 0.1
+    done
+    printf 'Failed to start %s. Recent log output:\n' "$name" >&2
+    tail -n 60 "$log_file" >&2 || true
+    return 1
+  fi
   (
     cd "$workdir"
     nohup "$@" > "$log_file" 2>&1 < /dev/null &
@@ -223,8 +263,15 @@ case "${1:-start}" in
     printf 'Branch:       %s\nPublic URL:   %s\nVite port:    %s\n' "$DEV_BRANCH" "$DEV_ORIGIN" "$DEV_VITE_PORT"
     for pair in 'Vite:vite' 'Cloudflare tunnel:tunnel'; do
       label="${pair%%:*}"; name="${pair#*:}"
-      if pid_is_running "$STATE_DIR/$name.pid"; then
-        printf '%-18s running (PID %s)\n' "$label" "$(cat "$STATE_DIR/$name.pid")"
+      if command -v launchctl >/dev/null 2>&1 && [[ "$(uname -s)" == Darwin ]]; then
+        pid="$(launchctl print "$launch_domain/com.rmdev.$tunnel_name.$name" 2>/dev/null | awk '/^[[:space:]]*pid = / {print $3; exit}' || true)"
+      elif pid_is_running "$STATE_DIR/$name.pid"; then
+        pid="$(cat "$STATE_DIR/$name.pid")"
+      else
+        pid=''
+      fi
+      if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+        printf '%-18s running (PID %s)\n' "$label" "$pid"
       else
         printf '%-18s stopped\n' "$label"
       fi
