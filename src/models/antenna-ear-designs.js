@@ -22,6 +22,21 @@ function box(parent, material, size, position) {
   return mesh;
 }
 
+function plate(parent, material, profile, depth, position, bevel = 0.001) {
+  const shape = new THREE.Shape(profile.map(([x, y]) => new THREE.Vector2(x, y)));
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(...position);
+  parent.add(mesh);
+  return mesh;
+}
+
 function ball(parent, material, position, scale) {
   const mesh = new THREE.Mesh(sphere, material);
   mesh.position.set(...position);
@@ -103,12 +118,21 @@ function makeAntennaVariant(group, materials, index) {
       ring(group, accent, 0.020, 0.0035, [0, -0.012, 0.006]);
       ball(group, signal, [0, -0.012, 0.009], [0.006, 0.006, 0.004]);
       break;
-    case 4: // Three-prong antenna cluster with contrasting coloured tips.
-      for (const [x, h, material] of [[-0.018, 0.005, light], [0, 0.011, signal], [0.018, 0.006, accent]]) {
-        rod(group, dark, [x, -0.010, 0], [x, h - 0.003, 0], 0.003);
-        ball(group, material, [x, h - 0.001, 0], [0.0045, 0.0035, 0.0045]);
+    case 4: {
+      // The raised bridge clears the horizontal crown hoop while keeping the
+      // comb inside the antenna depth envelope.
+      box(group, dark, [0.035, 0.008, 0.050], [0, -0.0068, 0.021]);
+      const comb = [
+        [-0.036, -0.009], [-0.036, 0.008], [-0.020, 0.008], [-0.020, -0.003],
+        [-0.009, -0.003], [-0.009, 0.013], [0.009, 0.013], [0.009, -0.003],
+        [0.020, -0.003], [0.020, 0.008], [0.036, 0.008], [0.036, -0.009],
+      ];
+      plate(group, metal, comb, 0.011, [0, 0, 0.045], 0.0012);
+      for (const [x, y, material] of [[-0.028, 0.003, accent], [0, 0.005, signal], [0.028, 0.003, accent]]) {
+        box(group, material, [0.010, 0.005, 0.003], [x, y, 0.0525]);
       }
       break;
+    }
     case 5: // Stacked beacon with a wide collar and two glowing windows.
       box(group, metal, [0.040, 0.010, 0.031], [0, -0.003, 0.002]);
       box(group, dark, [0.025, 0.014, 0.025], [0, 0.001, 0.002]);
@@ -122,11 +146,21 @@ function makeAntennaVariant(group, materials, index) {
       ring(group, signal, 0.013, 0.003, [0.025, -0.009, 0.006], [0.3, 0.2, 0.5]);
       ball(group, light, [-0.030, 0.009, 0.004], [0.004, 0.004, 0.004]);
       break;
-    default: // Asymmetric twin sensors: one mast, one large offset orb.
-      rod(group, metal, [-0.015, -0.008, 0], [-0.015, 0.009, 0], 0.0035);
-      ball(group, accent, [-0.015, 0.009, 0], [0.007, 0.005, 0.007]);
-      rod(group, dark, [0.012, -0.009, 0], [0.020, 0.001, 0.005], 0.004);
-      ball(group, signal, [0.023, 0.002, 0.008], [0.010, 0.010, 0.008]);
+    default: {
+      const vane = new THREE.Group();
+      vane.position.z = 0.031;
+      vane.rotation.y = -0.24;
+      group.add(vane);
+      box(group, dark, [0.029, 0.007, 0.030], [0, -0.009, 0.018]);
+      const fin = [
+        [-0.022, -0.009], [-0.018, -0.004], [0.012, 0.011], [0.055, 0.013],
+        [0.041, 0.000], [0.024, -0.003], [0.014, -0.009],
+      ];
+      plate(vane, accent, fin, 0.012, [0, 0, 0]);
+      plate(vane, dark, [[-0.013, -0.007], [0.014, 0.005], [0.041, 0.008], [0.030, 0.002], [0.013, 0.000], [0.004, -0.007]],
+        0.003, [0, 0, 0.007], 0.0006);
+      rod(vane, signal, [0.016, 0.002, 0.009], [0.034, 0.004, 0.009], 0.0015);
+    }
   }
 }
 
@@ -161,9 +195,20 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
     ring(pod, materials.cream, 0.021, 0.003, [side * 0.014, 0, 0.004], [0, Math.PI / 2, 0]);
     ball(pod, materials.cyan, [side * 0.017, 0, 0.004], [0.004, 0.007, 0.007]);
   } else if (style === 'cup') {
-    box(pod, materials.charcoal, [0.034, 0.063, 0.060], [0, 0, 0], 0.012);
-    box(pod, materials.teal, [0.021, 0.047, 0.050], [side * 0.006, 0, 0.009], 0.008);
-    box(pod, materials.cream, [0.009, 0.028, 0.032], [side * 0.013, 0, 0.014], 0.006);
+    const speaker = new THREE.Group();
+    speaker.scale.x = side;
+    speaker.rotation.y = side * 0.26;
+    pod.add(speaker);
+    const housing = [[-0.021, 0.009], [-0.007, 0.023], [0.028, 0.014], [0.046, -0.009],
+      [0.035, -0.053], [0.018, -0.073], [0.001, -0.066], [-0.015, -0.037]];
+    plate(speaker, materials.teal, housing, 0.046, [0, 0, 0.006], 0.003);
+    const grille = [[-0.007, 0.005], [0.021, 0.003], [0.033, -0.013], [0.025, -0.044],
+      [0.013, -0.060], [0.002, -0.050], [-0.009, -0.026]];
+    plate(speaker, materials.charcoal, grille, 0.008, [0, 0, 0.033], 0.0015);
+    for (const [x, y, height] of [[0, -0.023, 0.043], [0.008, -0.026, 0.052],
+      [0.016, -0.027, 0.052], [0.024, -0.023, 0.034]]) {
+      box(speaker, materials.cream, [0.003, height, 0.004], [x, y, 0.039]);
+    }
   } else if (style === 'fin') {
     const fin = box(pod, materials.orange, [0.032, 0.100, 0.080], [side * 0.010, 0.018, 0], 0.010);
     fin.rotation.z = side * -0.12;
@@ -189,11 +234,20 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
     ring(pod, materials.charcoal, 0.030, 0.004, [0, -0.010, 0.006], [0, Math.PI / 2, 0]);
     ball(pod, materials.cream, [side * 0.037, 0.006, 0.006], [0.006, 0.008, 0.008]);
   } else if (style === 'flare') {
-    box(pod, materials.charcoal, [0.045, 0.050, 0.055], [0, 0, 0], 0.010);
-    for (const spread of [-1, 0, 1]) {
-      const plate = box(pod, spread === 0 ? materials.orange : materials.teal, [0.022, 0.076, 0.090], [side * (0.025 + Math.abs(spread) * 0.008), spread * 0.018, 0.010], 0.006);
-      plate.rotation.z = side * (spread * 0.20 - 0.08);
+    const fan = new THREE.Group();
+    fan.scale.x = side;
+    pod.add(fan);
+    ball(fan, materials.charcoal, [-0.006, 0, 0.006], [0.025, 0.024, 0.023]);
+    const blades = [
+      { tip: [0.050, 0.062], profile: [[-0.012, 0.005], [0.004, 0.039], [0.050, 0.062], [0.043, 0.036], [0.006, 0.001]], z: -0.006, material: materials.orange },
+      { tip: [0.059, 0.027], profile: [[-0.009, -0.006], [0.014, 0.019], [0.059, 0.027], [0.051, 0.006], [0.006, -0.014]], z: 0.010, material: materials.teal },
+      { tip: [0.051, -0.011], profile: [[-0.010, -0.012], [0.014, -0.004], [0.051, -0.011], [0.039, -0.030], [0.004, -0.027]], z: 0.024, material: materials.orange },
+    ];
+    for (const { tip: [tipX, tipY], profile, z, material } of blades) {
+      plate(fan, material, profile, 0.021, [0, 0, z], 0.0018);
+      rod(fan, materials.cream, [0.004, -0.006, z + 0.012], [tipX * 0.76, tipY - 0.013, z + 0.012], 0.0018);
     }
+    ball(fan, materials.silver, [-0.009, -0.004, 0.033], [0.013, 0.016, 0.009]);
   } else { // radar hoop pod
     cylinderX(pod, materials.charcoal, 0.027, 0.030, [0, 0, 0]);
     ring(pod, materials.orange, 0.047, 0.004, [side * 0.019, 0.006, 0.004], [0, Math.PI / 2, side * 0.18]);

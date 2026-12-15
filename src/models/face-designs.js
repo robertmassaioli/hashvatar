@@ -70,6 +70,22 @@ function torus(parent, name, material, position, radius, tubeRadius, rotation = 
   return mesh(parent, name, new THREE.TorusGeometry(radius, tubeRadius, 8, 20), material, position, undefined, rotation);
 }
 
+function outline(points) {
+  return new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+}
+
+function sculptedPlate(parent, name, material, shape, depth, position, bevel = .001) {
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+    bevelSegments: 2,
+    curveSegments: 8,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  return mesh(parent, name, geometry, material, position);
+}
+
 function faceRoot(slotId, anchor, socketName) {
   return component(slotId, anchor, { [socketName]: mount('child') });
 }
@@ -102,13 +118,19 @@ function makeEyes(materials, index) {
       box(root, 'Panoramic cyan lens', glow, [.132,.027,.004], [0,0,.024]);
       for (const x of [-.032,.032]) ball(root, 'Panoramic pupil', dark, [x,0,.027], [.009,.016,.002]);
       break;
-    case 3: // softened kindly eyes
+    case 3: {
+      const heart = new THREE.Shape();
+      heart.moveTo(0, -.019);
+      heart.bezierCurveTo(-.005, -.013, -.023, -.003, -.023, .006);
+      heart.bezierCurveTo(-.023, .019, -.008, .023, 0, .011);
+      heart.bezierCurveTo(.008, .023, .023, .019, .023, .006);
+      heart.bezierCurveTo(.023, -.003, .005, -.013, 0, -.019);
       for (const x of xs) {
-        ball(root, 'Cream eye surround', materials.cream, [x,0,.020], [.027,.024,.005]);
-        ball(root, 'Kind cyan eye', glow, [x,.001,.024], [.020,.016,.004]);
-        ball(root, 'Kind pupil', dark, [x,-.002,.027], [.005,.009,.002]);
+        sculptedPlate(root, 'Glowing heart eye', glow, heart, .006, [x,0,.022], .0016);
+        tube(root, 'Heart lens glint', materials.cream, [[x-.016,.005,.0255],[x-.014,.010,.026],[x-.010,.012,.0255]], .0018, 8);
       }
       break;
+    }
     case 4: // narrow focused slits
       for (const x of xs) {
         box(root, 'Brass slit surround', brass, [.043,.018,.005], [x,0,.020]);
@@ -121,15 +143,17 @@ function makeEyes(materials, index) {
       }
       ball(root, 'Amber watch light', brass, [0,0,.023], [.012,.012,.004]);
       break;
-    case 6: // curious unequal eyes and lifted brows
-      for (const [x,r] of [[-.055,.012],[.047,.019]]) {
-        ball(root, 'Curious eye bezel', brass, [x,0,.020], [r*1.45,r*1.4,.004]);
-        ball(root, 'Curious cyan lens', glow, [x,0,.024], [r,r,.004]);
-        ball(root, 'Curious pupil', dark, [x+.002,-.002,.027], [r*.30,r*.48,.002]);
-      }
-      tube(root, 'Raised left brow', materials.cream, [[-.077,.018,.022],[-.055,.025,.023],[-.034,.020,.022]], .0025, 10);
-      tube(root, 'Raised right brow', materials.cream, [[.028,.020,.022],[.049,.026,.023],[.072,.018,.022]], .0025, 10);
+    case 6: {
+      const pointer = outline([[-.014,-.012],[-.014,.014],[.016,.008]]);
+      sculptedPlate(root, 'Tracking pointer', glow, pointer, .006, [-.053,-.003,.022], .0015);
+
+      const corners = outline([[-.024,-.015],[-.016,-.023],[.024,-.023],[.024,.015],[.016,.023],[-.024,.023]]);
+      corners.holes.push(outline([[-.017,-.016],[.017,-.016],[.017,.016],[-.017,.016]]));
+      sculptedPlate(root, 'Square viewfinder frame', brass, corners, .008, [.044,.001,.022], .0012);
+      const pupil = box(root, 'Viewfinder tracking pixel', glow, [.013,.012,.008], [.037,.007,.023]);
+      pupil.rotation.z = Math.PI / 4;
       break;
+    }
     case 7: // starfield constellation
       for (const [x,y,r] of [[-.073,.010,.004],[-.050,-.009,.006],[-.027,.009,.003],[0,-.004,.007],[.027,.011,.004],[.051,-.010,.005],[.075,.005,.003]]) {
         ball(root, 'Starfield light', glow, [x,y,.024], [r,r,.003], 8);
@@ -165,11 +189,17 @@ function makeHair(materials, index) {
         cone(root, 'Enamel fin', teal, [x,-.012,.004], .027,.040,5,[0,0,x < 0 ? -.24 : .24]);
       }
       break;
-    case 2: // coiled crest
-      ball(root, 'Coil cushion', orange, [0,-.029,0], [.051,.014,.066]);
-      torus(root, 'Teal hair coil', teal, [0,-.010,.005], .027,.008,[Math.PI/2,0,0]);
-      ball(root, 'Coil center cap', cream, [0,-.010,.032], [.012,.012,.005]);
+    case 2: {
+      box(root, 'Spring cradle', brass, [.126,.012,.025], [0,-.035,-.053]);
+      const turns = Array.from({ length: 49 }, (_, step) => {
+        const progress = step / 48;
+        const angle = Math.PI * 6 * progress - Math.PI / 2;
+        return [-.066 + .132 * progress, -.012 + .020 * Math.sin(angle), -.053 + .022 * Math.cos(angle)];
+      });
+      tube(root, 'Transverse crown spring', teal, turns, .005, 72);
+      for (const end of [turns[0], turns.at(-1)]) ball(root, 'Spring end cap', cream, end, [.007,.007,.007]);
       break;
+    }
     case 3: // halo with side terminals
       torus(root, 'Halo hoop', materials.teal, [0,-.018,.002], .044,.006,[Math.PI/2,0,0]);
       for (const x of [-.044,.044]) ball(root, 'Halo terminal', cream, [x,-.018,.002], [.010,.010,.010]);
@@ -203,12 +233,20 @@ function makeHair(materials, index) {
       tube(root, 'Raised wave ridge', cream, [[-.055,-.014,-.025],[-.030,-.005,.004],[.010,-.003,.032],[.045,-.012,.039]], .008, 16);
       box(root, 'Side part', dark, [.004,.004,.083], [.012,-.009,.004]);
       break;
-    case 10: // clustered tufts
-      for (const [x,z,s] of [[-.043,-.018,.034],[-.020,.012,.041],[.010,-.014,.033],[.040,.022,.045]]) {
-        ball(root, 'Tuft base', orange, [x,-.030,z], [s,.012,s*1.05]);
-        cone(root, 'Pointed tuft', teal, [x,-.014,z+.008], s*.48,.031,5,[0,0,x*.7]);
+    case 10: {
+      const lock = new THREE.Shape();
+      lock.moveTo(-.036, -.035);
+      lock.quadraticCurveTo(-.042, -.024, -.028, -.015);
+      lock.quadraticCurveTo(-.003, -.003, .030, .014);
+      lock.bezierCurveTo(.028, -.002, .021, -.023, .002, -.034);
+      lock.quadraticCurveTo(-.011, -.039, -.036, -.035);
+      // Stagger the swept locks behind the shared antenna seat.
+      for (const [x, y, z, material] of [[-.049,-.005,-.035,teal], [.003,-.0015,-.052,orange], [.051,-.003,-.076,teal]]) {
+        sculptedPlate(root, 'Swept tuft blade', material, lock, .032, [x,y,z], .0015);
+        tube(root, 'Tuft ridge', cream, [[x-.025,y-.026,z+.016],[x-.007,y-.014,z+.018],[x+.017,y+.001,z+.016]], .0022, 12);
       }
       break;
+    }
     case 11: // low shell cap with side vents
       ball(root, 'Pilot cap shell', teal, [0,-.024,-.002], [.073,.021,.102], 10);
       box(root, 'Cap visor', orange, [.126,.008,.039], [0,-.020,.060]);
@@ -233,22 +271,31 @@ function makeNose(materials, index) {
       cone(root, 'Beacon housing', materials.orange, [0,-.008,.008], .016,.027,7);
       ball(root, 'Beacon lens', materials.cyan, [0,-.004,.019], [.008,.007,.004]);
       break;
-    case 2: // dual sensor nostrils
-      box(root, 'Dual sensor bridge', materials.teal, [.045,.013,.020], [0,-.013,.006]);
-      for (const x of [-.012,.012]) {
-        ball(root, 'Brass sensor rim', materials.brass, [x,-.010,.017], [.010,.010,.005]);
-        ball(root, 'Dark sensor aperture', materials.charcoal, [x,-.010,.021], [.005,.006,.003]);
-      }
+    case 2: {
+      box(root, 'Push-button housing', materials.charcoal, [.038,.028,.027], [0,-.011,.001], .006);
+      const cross = outline([[-.018,-.005],[-.006,-.005],[-.006,-.014],[.006,-.014],
+        [.006,-.005],[.018,-.005],[.018,.005],[.006,.005],[.006,.014],[-.006,.014],[-.006,.005],[-.018,.005]]);
+      sculptedPlate(root, 'Cross-shaped push button', materials.orange, cross, .016, [0,-.011,.020], .0015);
+      box(root, 'Push-button indicator', materials.cream, [.007,.005,.002], [0,-.011,.030]);
       break;
+    }
     case 3: // faceted prism
       mesh(root, 'Prism nose', new THREE.OctahedronGeometry(.020,0), materials.teal, [0,-.013,.010], [1,.8,.85], [0,0,Math.PI/4]);
       box(root, 'Prism face', materials.cyan, [.013,.011,.003], [0,-.011,.026]);
       break;
-    case 4: // friendly snout with twin ports
-      ball(root, 'Snout housing', materials.orange, [0,-.015,.006], [.027,.019,.016]);
-      ball(root, 'Snout pad', materials.cream, [0,-.013,.017], [.020,.013,.006]);
-      for (const x of [-.008,.008]) ball(root, 'Snout port', materials.charcoal, [x,-.017,.021], [.003,.004,.002], 8);
+    case 4: {
+      const bill = new THREE.Shape();
+      bill.moveTo(-.019, -.019);
+      bill.lineTo(-.019, -.005);
+      bill.quadraticCurveTo(.005, .002, .015, -.009);
+      bill.quadraticCurveTo(.021, -.015, .031, -.014);
+      bill.quadraticCurveTo(.032, -.024, .025, -.025);
+      bill.quadraticCurveTo(.007, -.028, -.019, -.019);
+      const snout = sculptedPlate(root, 'Downturned bill', materials.cream, bill, .039, [0,0,0], .002);
+      snout.rotation.y = -Math.PI / 2;
+      box(root, 'Bill intake slit', materials.charcoal, [.029,.004,.007], [0,-.019,.031], .0015);
       break;
+    }
     case 5: // tiny periscope optic
       box(root, 'Optic base', materials.teal, [.023,.010,.018], [0,-.024,.003]);
       box(root, 'Optic stem', materials.brass, [.010,.022,.010], [0,-.009,.009]);
@@ -272,11 +319,15 @@ function makeMouth(materials, index) {
       tube(root, 'Smile outline', materials.brass, [[-.047,.007,.007],[-.034,-.010,.014],[0,-.016,.017],[.034,-.010,.014],[.047,.007,.007]], .004, 18);
       tube(root, 'Smile light', materials.cyan, [[-.036,.002,.014],[-.022,-.009,.019],[0,-.012,.021],[.022,-.009,.019],[.036,.002,.014]], .0025, 16);
       break;
-    case 2: // broad grille and cross slats
-      box(root, 'Grille surround', materials.orange, [.116,.042,.020], [0,0,.003]);
-      box(root, 'Dark grille', materials.charcoal, [.096,.026,.009], [0,0,.015]);
-      for (const y of [-.007,0,.007]) box(root, 'Grille slat', materials.silver, [.084,.002,.002], [0,y,.021]);
+    case 2: {
+      const grille = outline([[-.054,-.011],[-.039,.017],[.039,.017],[.054,-.011],[.029,-.020],[-.029,-.020]]);
+      sculptedPlate(root, 'Grille backing', materials.charcoal, grille, .016, [0,0,.002], .002);
+      for (const x of [-.035,-.018,0,.018,.035]) {
+        grille.holes.push(outline([[x-.008,.001],[x,.012],[x+.008,.001],[x+.008,-.009],[x,.002],[x-.008,-.009]]));
+      }
+      sculptedPlate(root, 'Stamped chevron grille', materials.silver, grille, .009, [0,0,.016]);
       break;
+    }
     case 3: // chirp, a little beak-like speaker
       mesh(root, 'Chirp horn', new THREE.ConeGeometry(.020,.045,6), materials.teal, [0,-.002,.010], [1,1,.35], [0,0,Math.PI]);
       ball(root, 'Chirp core', materials.cyan, [0,-.011,.020], [.008,.008,.003]);
@@ -287,11 +338,20 @@ function makeMouth(materials, index) {
       box(root, 'Laugh tongue', materials.teal, [.026,.009,.003], [0,-.012,.018]);
       for (const x of [-.020,-.007,.007,.020]) box(root, 'Laugh tooth', materials.cream, [.010,.007,.003], [x,.008,.018]);
       break;
-    case 5: // radio grille with side dials
-      box(root, 'Radio panel', materials.charcoal, [.085,.032,.015], [0,0,.006]);
-      for (const x of [-.026,-.013,0,.013,.026]) ball(root, 'Radio grille dot', materials.cream, [x,0,.016], [.003,.006,.002], 8);
-      for (const x of [-.050,.050]) ball(root, 'Radio dial', materials.brass, [x,0,.012], [.009,.012,.005]);
+    case 5: {
+      const radio = outline([[-.041,-.020],[-.056,-.008],[-.056,.008],[-.042,.021],[.047,.011],
+        [.056,.005],[.056,-.008],[.046,-.014]]);
+      sculptedPlate(root, 'Asymmetric radio housing', materials.teal, radio, .021, [0,0,.002], .002);
+      const screen = outline([[-.015,-.011],[-.011,.012],[.045,.007],[.049,.003],[.049,-.006],[.044,-.009]]);
+      sculptedPlate(root, 'Tuner display glass', materials.glass, screen, .006, [0,0,.015]);
+      const trace = [[-.008,-.003],[.002,-.003],[.008,.006],[.021,-.005],[.029,.002],[.041,.002]];
+      tube(root, 'Radio signal trace', materials.cyan, trace.map(([x,y]) => [x,y,.020]), .0024, 16);
+      mesh(root, 'Knurled tuning dial', new THREE.CylinderGeometry(.016,.016,.012,16),
+        materials.brass, [-.035,.001,.016], undefined, [Math.PI / 2,0,0]);
+      const indicator = box(root, 'Dial marker', materials.charcoal, [.003,.010,.002], [-.039,.005,.022]);
+      indicator.rotation.z = Math.PI / 4;
       break;
+    }
     case 6: // pout with raised corners
       tube(root, 'Pout rim', materials.teal, [[-.036,.006,.010],[-.025,-.006,.016],[0,-.010,.018],[.025,-.006,.016],[.036,.006,.010]], .006, 16);
       box(root, 'Pout dark opening', materials.charcoal, [.040,.007,.004], [0,-.006,.018]);
