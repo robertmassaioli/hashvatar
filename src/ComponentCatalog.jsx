@@ -14,6 +14,7 @@ const GROUPS = [
   ['mouth', 'Mouths'],
   ['ears', 'Ear sets'],
 ];
+const TOTAL_COMPONENTS = Object.values(POCKET_PAL_CATALOG).reduce((sum, items) => sum + items.length, 0);
 
 function makeMaterials() {
   const base = {
@@ -103,7 +104,7 @@ function renderCatalogImages(onProgress, shouldStop) {
 
 export default function ComponentCatalog() {
   const [images, setImages] = useState(null);
-  const [progress, setProgress] = useState({ current: 0, total: 82 });
+  const [progress, setProgress] = useState({ current: 0, total: TOTAL_COMPONENTS });
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const normalizedSearch = search.trim().toLowerCase();
@@ -135,7 +136,7 @@ export default function ComponentCatalog() {
         <div>
           <p className="eyebrow"><span /> COMPONENT REFERENCE</p>
           <h2>Every part, on its own.</h2>
-          <p className="catalog-description">Browse all 82 interchangeable Pocket Pal models. Each card shows one component with its reference ID.</p>
+          <p className="catalog-description">Browse all {TOTAL_COMPONENTS} interchangeable Pocket Pal models. Each card shows one component with its reference ID.</p>
         </div>
         <label className="catalog-search">
           <span>FIND A PART</span>

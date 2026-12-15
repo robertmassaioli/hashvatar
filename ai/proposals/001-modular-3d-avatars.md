@@ -48,25 +48,25 @@ The avatar is full-bodied. Its legs, torso, and arms are selected independently.
 
 Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. Start with the following component counts; they are a starting target, not a ceiling (Q5):
 
-| Component group | Initial choices |
+| Component group | Current POC choices |
 | --- | ---: |
-| Legs | 8 |
-| Torso | 8 |
-| Arms | 8 |
-| Head shells | 8 |
-| Antenna sets | 8 |
-| Hairstyles | 12 |
-| Robot-eye designs | 8 |
-| Noses | 6 |
-| Mouths | 8 |
-| Ears | 8 |
+| Legs | 10 |
+| Torso | 10 |
+| Arms | 10 |
+| Head shells | 10 |
+| Antenna sets | 10 |
+| Hairstyles | 14 |
+| Robot-eye designs | 10 |
+| Noses | 8 |
+| Mouths | 10 |
+| Ears | 10 |
 | Color palettes | 8 |
 
-This produces **9,663,676,416** selection tuples before considering camera angle or any additional color variation:
+The current expanded catalog produces **89,600,000,000** selection tuples before considering camera angle or any additional color variation:
 
-`8 × 8 × 8 × 8 × 8 × 12 × 8 × 6 × 8 × 8 × 8 = 9,663,676,416`
+`10 × 10 × 10 × 10 × 10 × 14 × 10 × 8 × 10 × 10 × 8 = 89,600,000,000`
 
-Excluding palettes, the proposed geometry groups alone yield 1,207,959,552 selection tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The initial 64-choice catalog has been expanded to 82 selectable choices, including eight head shells and eight separate antenna sets, while keeping their shared attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
+Excluding palettes, the current 102-choice catalog yields 11,200,000,000 geometry tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The catalog includes ten head shells and ten separate antenna sets, while keeping their shared attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
 
 Each part should include a stable identifier, geometry/material reference, attachment transform or named socket, bounds, and any compatibility constraints. The initial scope should prefer parts that follow Proposal 002's common attachment and proportion conventions and can be freely combined, to avoid multiplying asset counts for special-case matches. A shared animation rig is not required for static assembly. For the paired groups named in Q3, one selection describes both sides for the first POC; this can be revisited before the full catalog. Count only valid, reachable recipes toward the million-combination goal.
 

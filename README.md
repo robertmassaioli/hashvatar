@@ -6,8 +6,8 @@ keeps the reusable hash-selection library separate from its browser demo:
 - [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free JavaScript
   library that maps a SHA-256 digest to component and palette IDs.
 - The repository root is a React and Vite demo app that builds the selected Pocket Pal
-  from 82 component choices and eight color palettes. The catalog has
-  9,663,676,416 possible component-and-palette recipes.
+  from 102 component choices and eight color palettes. The catalog has
+  89,600,000,000 possible component-and-palette recipes.
 
 The geometry is authored in JavaScript with Three.js primitives and shared
 materials. Named sockets follow [Proposal 002](./ai/proposals/002-component-interfaces.md).

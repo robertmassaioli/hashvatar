@@ -3,6 +3,7 @@ import { selectHashvatar } from '../packages/hashvatar/index.js';
 import {
   POCKET_PAL_CATALOG,
   POCKET_PAL_PALETTE_IDS,
+  auditPocketPalCatalog,
 } from './models/component-catalog.js';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas.jsx';
 import ComponentCatalog from './ComponentCatalog.jsx';
@@ -10,6 +11,12 @@ import { cameraPresets } from './poses/index.js';
 import './styles.css';
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+const CATALOG_STATS = auditPocketPalCatalog();
+const MODEL_CHOICE_COUNT = Object.entries(CATALOG_STATS.counts)
+  .filter(([slot]) => slot !== 'palette')
+  .reduce((total, [, count]) => total + count, 0);
+const RECIPE_COUNT = CATALOG_STATS.recipes;
+const RECIPE_COUNT_SHORT = `${(RECIPE_COUNT / 1_000_000_000).toFixed(1)}B`;
 const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
 const SELECTION_CATALOG = {
   slots: {
@@ -133,17 +140,17 @@ export default function App() {
           <div>
             <p className="eyebrow"><span /> Pocket Pal · build 01</p>
             <h1 id="page-title">A little robot,<br /><em>piece by piece.</em></h1>
-            <p className="lede">Choose any of 82 component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
+            <p className="lede">Choose any of {MODEL_CHOICE_COUNT} component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
           </div>
           <div className="intro-note">
             <span className="note-index">01 / 10</span>
-            <span>82 interchangeable model choices.<br />9.66 billion component and color recipes.</span>
+            <span>{MODEL_CHOICE_COUNT} interchangeable model choices.<br />{RECIPE_COUNT_SHORT} component and color recipes.</span>
           </div>
         </section>
 
         <nav className="view-tabs" role="tablist" aria-label="Hashvatar views">
           <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => setActiveTab('avatar')}>Avatar</button>
-          <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>82</span></button>
+          <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>{MODEL_CHOICE_COUNT}</span></button>
         </nav>
 
         {activeTab === 'avatar' ? <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Pocket Pal avatar prototype">
@@ -177,9 +184,9 @@ export default function App() {
               <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
             </div>
             <div className="avatar-facts">
-              <div><strong>82</strong><span>model choices</span></div>
+              <div><strong>{MODEL_CHOICE_COUNT}</strong><span>model choices</span></div>
               <div><strong>8</strong><span>color palettes</span></div>
-              <div><strong>9.66B</strong><span>recipes</span></div>
+              <div><strong>{RECIPE_COUNT_SHORT}</strong><span>recipes</span></div>
             </div>
             <form className="hash-form" id="hash-form" onSubmit={handleSubmit}>
               <label htmlFor="hash-input">SHA-256 HASH</label>
@@ -251,7 +258,7 @@ export default function App() {
         </section> : <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><ComponentCatalog /></section>}
 
         <section className="build-notes" aria-label="Build notes">
-          <div><span className="build-number">01</span><span>82 COMPONENT OPTIONS</span></div>
+          <div><span className="build-number">01</span><span>{MODEL_CHOICE_COUNT} COMPONENT OPTIONS</span></div>
           <div><span className="build-number">02</span><span>FIXED, NAMED SOCKETS</span></div>
           <div><span className="build-number">03</span><span>NO BACKEND REQUIRED</span></div>
           <a href="ai/proposals/003-pose-catalog.md">POSE PROPOSAL <span aria-hidden="true">↗</span></a>
