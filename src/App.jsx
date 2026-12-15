@@ -5,6 +5,7 @@ import {
   POCKET_PAL_PALETTE_IDS,
 } from './models/component-catalog.js';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas.jsx';
+import ComponentCatalog from './ComponentCatalog.jsx';
 import { cameraPresets } from './poses/index.js';
 import './styles.css';
 
@@ -54,6 +55,7 @@ export default function App() {
   const [cameraView, setCameraView] = useState('three-quarter');
   const [interfacesAligned, setInterfacesAligned] = useState(0);
   const [generating, setGenerating] = useState(false);
+  const [activeTab, setActiveTab] = useState('avatar');
   const [visibility, setVisibility] = useState(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])));
   const canvasRef = useRef(null);
 
@@ -139,7 +141,12 @@ export default function App() {
           </div>
         </section>
 
-        <section className="prototype" aria-label="Interactive Pocket Pal avatar prototype">
+        <nav className="view-tabs" role="tablist" aria-label="Hashvatar views">
+          <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => setActiveTab('avatar')}>Avatar</button>
+          <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>82</span></button>
+        </nav>
+
+        {activeTab === 'avatar' ? <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Pocket Pal avatar prototype">
           <div className="stage-wrap">
             <div className="stage-topline">
               <span className="stage-label"><span className="live-dot" /> LIVE MODEL</span>
@@ -241,7 +248,7 @@ export default function App() {
             <p className="palette-note">Palette: <strong id="palette-name">{paletteId || '—'}</strong> <span aria-hidden="true">·</span> <span id="socket-status">{interfacesAligned ? `${interfacesAligned} / ${interfacesAligned} interfaces aligned` : 'Checking interfaces…'}</span></p>
             <p className="inspector-note"><span className="note-star">✳</span> The separate library maps hashes to stable component IDs. Current pose records are descriptive; these meshes still use a fixed pose.</p>
           </aside>
-        </section>
+        </section> : <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><ComponentCatalog /></section>}
 
         <section className="build-notes" aria-label="Build notes">
           <div><span className="build-number">01</span><span>82 COMPONENT OPTIONS</span></div>
