@@ -146,7 +146,7 @@ function makeAntennaVariant(group, materials, index) {
       ring(group, signal, 0.013, 0.003, [0.025, -0.009, 0.006], [0.3, 0.2, 0.5]);
       ball(group, light, [-0.030, 0.009, 0.004], [0.004, 0.004, 0.004]);
       break;
-    default: {
+    case 7: {
       const vane = new THREE.Group();
       vane.position.z = 0.031;
       vane.rotation.y = -0.24;
@@ -160,14 +160,43 @@ function makeAntennaVariant(group, materials, index) {
       plate(vane, dark, [[-0.013, -0.007], [0.014, 0.005], [0.041, 0.008], [0.030, 0.002], [0.013, 0.000], [0.004, -0.007]],
         0.003, [0, 0, 0.007], 0.0006);
       rod(vane, signal, [0.016, 0.002, 0.009], [0.034, 0.004, 0.009], 0.0015);
+      break;
+    }
+    case 8: { // Bowtie aerial with two open triangular wings.
+      const center = [0, 0.003, 0.041];
+      rod(group, dark, [0, -0.008, 0.010], center, 0.0045);
+      for (const side of [-1, 1]) {
+        const top = [side * 0.033, 0.012, 0.034];
+        const bottom = [side * 0.030, -0.009, 0.037];
+        rod(group, accent, center, top, 0.0024);
+        rod(group, metal, top, bottom, 0.0024);
+        rod(group, accent, bottom, center, 0.0024);
+        ball(group, light, top, [0.003, 0.0028, 0.003]);
+      }
+      ball(group, signal, center, [0.006, 0.005, 0.005]);
+      break;
+    }
+    case 9: { // A flat rectangular spiral with a contrasting terminal.
+      box(group, dark, [0.022, 0.006, 0.028], [0, -0.007, 0.016]);
+      const spiral = [
+        [0, -0.006, 0.019], [0, 0.010, 0.031], [-0.029, 0.010, 0.031],
+        [-0.029, 0.010, -0.014], [0.030, 0.010, -0.014],
+        [0.030, 0.010, 0.020], [0.010, 0.010, 0.020], [0.010, 0.010, -0.002],
+        [0.021, 0.010, -0.002],
+      ];
+      for (let step = 1; step < spiral.length; step += 1) {
+        rod(group, metal, spiral[step - 1], spiral[step], 0.0025);
+        ball(group, step === spiral.length - 1 ? signal : accent, spiral[step], [0.003, 0.003, 0.003]);
+      }
+      break;
     }
   }
 }
 
-/** Create one of eight small, individually shaped crown antennae. */
+/** Create a small, individually shaped crown antenna. */
 export function createAntennaDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 7) {
-    throw new RangeError('Antenna variantIndex must be 0–7');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) {
+    throw new RangeError('Antenna variantIndex must be 0–9');
   }
   if (!materials?.orange || !materials?.charcoal || !materials?.cream || !materials?.cyan || !materials?.silver) {
     throw new Error('Antenna design is missing a required material slot.');
@@ -248,16 +277,40 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
       rod(fan, materials.cream, [0.004, -0.006, z + 0.012], [tipX * 0.76, tipY - 0.013, z + 0.012], 0.0018);
     }
     ball(fan, materials.silver, [-0.009, -0.004, 0.033], [0.013, 0.016, 0.009]);
-  } else { // radar hoop pod
+  } else if (style === 'radar') {
     cylinderX(pod, materials.charcoal, 0.027, 0.030, [0, 0, 0]);
     ring(pod, materials.orange, 0.047, 0.004, [side * 0.019, 0.006, 0.004], [0, Math.PI / 2, side * 0.18]);
     rod(pod, materials.silver, [side * 0.018, -0.010, 0.004], [side * 0.036, 0.029, 0.004], 0.003);
     ball(pod, materials.cyan, [side * 0.038, 0.031, 0.004], [0.008, 0.008, 0.008]);
+  } else if (style === 'bellows') {
+    box(pod, materials.charcoal, [0.076, 0.042, 0.034], [-side * 0.008, 0, 0]);
+    const fold = [[-0.023, -0.012], [-0.013, -0.024], [0.014, -0.024], [0.023, -0.013],
+      [0.023, 0.013], [0.014, 0.024], [-0.013, 0.024], [-0.023, 0.012]];
+    for (const offset of [-0.012, 0.004, 0.020, 0.036]) {
+      const lip = plate(pod, materials.orange, fold, 0.007, [side * offset, 0, 0]);
+      lip.rotation.y = Math.PI / 2;
+    }
+    box(pod, materials.silver, [0.012, 0.027, 0.027], [side * 0.044, 0, 0]);
+    for (const y of [-0.007, 0.007]) {
+      ball(pod, materials.cyan, [side * 0.046, y, 0.014], [0.003, 0.003, 0.003]);
+    }
+  } else if (style === 'pendulum') {
+    const pivot = [side * 0.026, 0.030, 0.008];
+    cylinderX(pod, materials.charcoal, 0.017, 0.062, [-side * 0.017, 0, 0]);
+    for (const z of [-0.011, 0.017]) {
+      rod(pod, materials.teal, [-side * 0.005, 0.005, z], [pivot[0], pivot[1], z], 0.005);
+    }
+    ball(pod, materials.silver, pivot, [0.008, 0.008, 0.018]);
+    rod(pod, materials.cream, pivot, [side * 0.039, -0.022, 0.008], 0.003);
+    const weight = [side * 0.039, -0.035, 0.008];
+    const drop = [[0, -0.017], [-0.015, 0.003], [-0.011, 0.013], [0.011, 0.013], [0.015, 0.003]];
+    plate(pod, materials.orange, drop, 0.026, weight, 0.002);
+    ball(pod, materials.cyan, [weight[0], weight[1], 0.023], [0.006, 0.006, 0.004]);
   }
 }
 
 function makeEars(group, materials, index) {
-  const styles = ['disc', 'fin', 'dish', 'stalk', 'cup', 'horn', 'flare', 'radar'];
+  const styles = ['disc', 'fin', 'dish', 'stalk', 'cup', 'horn', 'flare', 'radar', 'bellows', 'pendulum'];
   for (const side of [-1, 1]) {
     const ear = new THREE.Group();
     ear.name = `${side < 0 ? 'right' : 'left'} ${styles[index]} ear`;
@@ -283,10 +336,10 @@ function makeEars(group, materials, index) {
   }
 }
 
-/** Create one of eight paired, silhouette-first Pocket Pal ear sets. */
+/** Create a paired, silhouette-first Pocket Pal ear set. */
 export function createEarDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 7) {
-    throw new RangeError('Ear variantIndex must be 0–7');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) {
+    throw new RangeError('Ear variantIndex must be 0–9');
   }
   for (const key of ['orange', 'teal', 'cream', 'charcoal', 'silver', 'cyan']) {
     if (!materials?.[key]) throw new Error(`Ear design is missing material slot: ${key}`);

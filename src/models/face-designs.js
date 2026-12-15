@@ -96,6 +96,9 @@ function makeEyes(materials, index) {
   const root = faceRoot('robot-eyes', [0, 0.875, 0.125], 'head.eyes');
   box(root, 'Rounded charcoal eye band', materials.charcoal, [0.184, 0.058, 0.030], [0, 0, 0.001], 0.024);
   box(root, 'Smoked-glass eye band', materials.glass, [0.168, 0.046, 0.020], [0, 0, 0.009], 0.020);
+  if (index >= 8) {
+    box(root, 'Visor mounting pad', materials.charcoal, [.090, .026, .040], [0, 0, -.030], .008);
+  }
   const xs = [-0.052, 0.052];
   const glow = materials.cyan;
   const dark = materials.charcoal;
@@ -163,6 +166,39 @@ function makeEyes(materials, index) {
         mesh(root, 'Brass star', star, brass, [x,0,.022], [1,.8,.4]);
       }
       break;
+    case 8: { // matched mechanical shutters in hexagonal housings
+      const hex = outline([[-.023, 0], [-.012, -.021], [.012, -.021], [.023, 0], [.012, .021], [-.012, .021]]);
+      const blade = outline([[.004, .001], [.014, -.005], [.015, .005], [.007, .013]]);
+      for (const x of xs) {
+        for (const y of [-.026, .026]) {
+          box(root, 'Shutter latch', dark, [.014, .010, .009], [x, y, .010]);
+        }
+        sculptedPlate(root, 'Hexagonal shutter housing', brass, hex, .008, [x, 0, .019]);
+        ball(root, 'Shutter recess', dark, [x, 0, .023], [.017, .017, .004]);
+        for (const sector of [0, 1, 2, 3, 4, 5]) {
+          const leaf = sculptedPlate(root, 'Shutter blade', materials.silver, blade, .002, [x, 0, .027], .0004);
+          leaf.rotation.z = sector * Math.PI / 3;
+        }
+        ball(root, 'Shutter aperture', glow, [x, 0, .026], [.005, .005, .003]);
+      }
+      break;
+    }
+    case 9: { // one continuous display with a luminous crossover
+      const trace = [
+        [0, 0, .026], [-.020, .015, .024], [-.042, .018, .023], [-.060, .010, .024],
+        [-.066, 0, .024], [-.060, -.010, .024], [-.042, -.018, .023], [-.020, -.015, .024],
+        [0, 0, .020], [.020, .015, .024], [.042, .018, .023], [.060, .010, .024],
+        [.066, 0, .024], [.060, -.010, .024], [.042, -.018, .023], [.020, -.015, .024],
+        [0, 0, .026],
+      ];
+      tube(root, 'Infinity display', glow, trace, .0028, 72);
+      ball(root, 'Infinity crossover', glow, trace[0], [.0028, .0028, .0028]);
+      for (const side of [-1, 1]) {
+        box(root, 'Display retaining clip', brass, [.019, .008, .010], [side * .040, side * .027, .009]);
+        ball(root, 'Display pupil', materials.cream, [side * .042, 0, .020], [.007, .005, .003]);
+      }
+      break;
+    }
     default: throw new RangeError(`Invalid robot-eyes variant: ${index}`);
   }
   return root;
@@ -253,6 +289,37 @@ function makeHair(materials, index) {
       for (const x of [-.043,-.028,.028,.043]) box(root, 'Cap vent', dark, [.006,.003,.018], [x,-.004,-.004]);
       ball(root, 'Cap badge', cream, [0,-.004,.038], [.014,.010,.004]);
       break;
+    case 12: { // a raised three-strand braid across the back of the crown
+      ball(root, 'Braid seat', dark, [0, -.033, -.052], [.078, .010, .024]);
+      for (const [strand, material] of [[0, teal], [1, cream], [2, orange]]) {
+        const crossings = Array.from({ length: 25 }, (_, step) => {
+          const progress = step / 24;
+          const phase = progress * Math.PI * 4 + strand * Math.PI * 2 / 3;
+          return [-.075 + .150 * progress, -.012 + .010 * Math.sin(phase), -.059 + .013 * Math.cos(phase)];
+        });
+        tube(root, 'Braided lock', material, crossings, .0075, 52);
+      }
+      for (const x of [-.076, .076]) {
+        ball(root, 'Braid clasp', brass, [x, -.019, -.059], [.010, .019, .023]);
+      }
+      break;
+    }
+    case 13: { // overlapping petals form an off-center rosette
+      const x = .063;
+      const y = -.017;
+      const z = -.045;
+      ball(root, 'Rosette foundation', teal, [.035, -.032, -.042], [.057, .011, .029]);
+      for (let petal = 0; petal < 7; petal += 1) {
+        const angle = petal * Math.PI * 2 / 7;
+        const leaf = ball(root, 'Rosette petal', petal % 2 === 0 ? orange : cream,
+          [x + .017 * Math.cos(angle), y + .014 * Math.sin(angle), z - .004 * Math.sin(angle)],
+          [.014, .008, .010]);
+        leaf.rotation.z = angle + .28;
+      }
+      ball(root, 'Rosette pin', brass, [x, y, z + .010], [.011, .010, .008]);
+      ball(root, 'Rosette setting', teal, [x, y, z + .017], [.006, .005, .003]);
+      break;
+    }
     default: throw new RangeError(`Invalid hairstyle variant: ${index}`);
   }
   return root;
@@ -302,6 +369,33 @@ function makeNose(materials, index) {
       ball(root, 'Optic lens rim', materials.charcoal, [0,.002,.014], [.017,.014,.006]);
       ball(root, 'Optic lens', materials.cyan, [0,.002,.019], [.010,.009,.004]);
       break;
+    case 6: { // split intake ports in a single tapered housing
+      const intake = outline([[-.026, -.010], [-.020, -.025], [.020, -.025], [.026, -.010],
+        [.016, .008], [-.016, .008]]);
+      box(root, 'Intake mounting pad', materials.charcoal, [.028, .021, .044], [0, -.010, -.018], .005);
+      sculptedPlate(root, 'Intake housing', materials.charcoal, intake, .020, [0, 0, .006], .002);
+      for (const side of [-1, 1]) {
+        const x = side * .011;
+        intake.holes.push(outline([[x - .006, -.016], [x + .006, -.016], [x + .005, -.003], [x - .005, -.003]]));
+        box(root, 'Intake indicator', materials.cyan, [.007, .003, .004], [x, -.014, .019]);
+      }
+      sculptedPlate(root, 'Split intake face', materials.teal, intake, .008, [0, 0, .020], .0014);
+      break;
+    }
+    case 7: { // exposed grooved roller between two axle caps
+      box(root, 'Roller mount', materials.charcoal, [.043, .025, .056], [0, -.010, -.012], .006);
+      const axleRotation = [0, 0, Math.PI / 2];
+      mesh(root, 'Sensor roller', new THREE.CylinderGeometry(.011, .011, .039, 14),
+        materials.teal, [0, -.010, .018], undefined, axleRotation);
+      for (const x of [-.019, -.006, .006, .019]) {
+        const cap = Math.abs(x) > .010;
+        mesh(root, cap ? 'Roller axle cap' : 'Roller tread',
+          new THREE.CylinderGeometry(.013, .013, cap ? .006 : .003, 14),
+          cap ? materials.brass : materials.silver, [x, -.010, .018], undefined, axleRotation);
+      }
+      box(root, 'Roller index', materials.cyan, [.007, .004, .002], [0, -.010, .029]);
+      break;
+    }
     default: throw new RangeError(`Invalid nose variant: ${index}`);
   }
   return root;
@@ -364,6 +458,31 @@ function makeMouth(materials, index) {
         tube(root, 'Whistle wave', materials.cyan, [[side*.026,.009,.010],[side*.038,0,.013],[side*.026,-.009,.010]], .0025, 8);
       }
       break;
+    case 8: { // paired, recessed hexagonal resonators
+      box(root, 'Resonator mounting pad', materials.charcoal, [.054, .023, .050], [0, -.001, -.022], .007);
+      box(root, 'Resonator bridge', materials.teal, [.106, .033, .020], [0, -.001, .003], .007);
+      const rim = outline([[-.020, 0], [-.010, -.020], [.010, -.020], [.020, 0], [.010, .020], [-.010, .020]]);
+      rim.holes.push(outline([[-.013, 0], [-.007, -.012], [.007, -.012], [.013, 0], [.007, .012], [-.007, .012]]));
+      for (const x of [-.027, .027]) {
+        ball(root, 'Resonator diaphragm', materials.charcoal, [x, 0, .013], [.015, .014, .006]);
+        sculptedPlate(root, 'Hexagonal horn lip', materials.brass, rim, .010, [x, 0, .017], .0013);
+        box(root, 'Resonator center reed', materials.cyan, [.004, .015, .003], [x, 0, .019]);
+      }
+      break;
+    }
+    case 9: { // interlocking teeth and a stepped zipper pull
+      box(root, 'Zipper mounting pad', materials.charcoal, [.054, .022, .050], [0, -.001, -.022], .007);
+      box(root, 'Zipper housing', materials.orange, [.104, .033, .018], [0, -.001, .004], .006);
+      box(root, 'Zipper track', materials.charcoal, [.090, .022, .007], [0, -.001, .014]);
+      for (const x of [-.036, -.027, -.018, -.009, 0, .009, .018]) {
+        box(root, 'Upper zipper tooth', materials.silver, [.004, .012, .004], [x, .003, .018]);
+        box(root, 'Lower zipper tooth', materials.cream, [.004, .012, .004], [x + .0045, -.005, .018]);
+      }
+      const pull = outline([[-.010, .009], [.006, .009], [.006, .002], [.012, -.003],
+        [.010, -.015], [.001, -.015], [.001, -.005], [-.010, -.005]]);
+      sculptedPlate(root, 'Zipper pull', materials.brass, pull, .007, [.031, 0, .020], .0009);
+      break;
+    }
     default: throw new RangeError(`Invalid mouth variant: ${index}`);
   }
   return root;
@@ -425,10 +544,10 @@ function makeEars(materials, index) {
 }
 
 const factories = {
-  hairstyle: [12, makeHair],
-  'robot-eyes': [8, makeEyes],
-  nose: [6, makeNose],
-  mouth: [8, makeMouth],
+  hairstyle: [14, makeHair],
+  'robot-eyes': [10, makeEyes],
+  nose: [8, makeNose],
+  mouth: [10, makeMouth],
   ears: [6, makeEars],
 };
 
