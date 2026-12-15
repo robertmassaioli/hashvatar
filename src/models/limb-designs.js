@@ -216,6 +216,74 @@ function shieldedPaddle(parent, materials, side) {
   }
 }
 
+function gimbalScanner(parent, materials, side) {
+  const frame = outline(THREE.Shape, [
+    [-0.004, -0.007], [0.017, -0.005], [0.048, -0.038], [0.060, -0.098],
+    [0.104, -0.136], [0.124, -0.178], [0.125, -0.231], [0.092, -0.271],
+    [0.042, -0.273], [0.014, -0.243], [0.013, -0.176], [0.035, -0.128],
+    [0.030, -0.081], [0.018, -0.047],
+  ]);
+  frame.holes.push(outline(THREE.Path, [
+    [0.050, -0.150], [0.087, -0.149], [0.109, -0.182], [0.111, -0.225],
+    [0.085, -0.255], [0.049, -0.255], [0.030, -0.235], [0.028, -0.183],
+  ]));
+  const yoke = extrudeProfile(parent, materials.teal, frame, 0.050, 0.003);
+  yoke.scale.x = side;
+  yoke.position.z = 0.020;
+
+  const ballast = box(parent, materials.charcoal, [0.031, 0.076, 0.102],
+    [side * 0.044, -0.106, -0.029], 0.009);
+  ballast.rotation.z = side * 0.17;
+  box(parent, materials.brass, [0.014, 0.038, 0.008], [side * 0.048, -0.108, -0.080], 0.003);
+
+  const x = side * 0.069;
+  cyl(parent, materials.silver, 0.010, 0.100, [x, -0.205, 0.024], 12, 'x');
+  cyl(parent, materials.brass, 0.013, 0.008, [side * 0.124, -0.205, 0.024], 12, 'x');
+  const scanner = extrudeProfile(parent, materials.cream, outline(THREE.Shape, [
+    [-0.022, 0.020], [-0.014, 0.036], [0.016, 0.036], [0.024, 0.022],
+    [0.023, -0.020], [0, -0.039], [-0.022, -0.027],
+  ]), 0.075, 0.005);
+  scanner.position.set(x, -0.205, 0.045);
+  scanner.scale.x = side;
+  box(parent, materials.glass, [0.032, 0.037, 0.012], [x, -0.199, 0.083], 0.004);
+  box(parent, materials.cyan, [0.024, 0.007, 0.004], [x, -0.197, 0.090], 0.001);
+  cyl(parent, materials.brass, 0.006, 0.006, [x, -0.226, 0.085], 10, 'z');
+}
+
+function vacuumBell(parent, materials, side) {
+  const hosePath = new THREE.CatmullRomCurve3([
+    [0.006, -0.006, 0], [0.025, -0.026, -0.012], [0.046, -0.053, -0.034],
+    [0.065, -0.082, -0.040], [0.074, -0.121, -0.023],
+  ].map(([x, y, z]) => new THREE.Vector3(side * x, y, z)));
+  parent.add(new THREE.Mesh(new THREE.TubeGeometry(hosePath, 16, 0.016, 10), materials.charcoal));
+  const x = side * 0.074;
+  const inlet = cyl(parent, materials.brass, 0.023, 0.019, [x, -0.110, -0.029], 12);
+  inlet.rotation.x = -0.23;
+  turnedProfile(parent, materials.teal, [
+    [0, -0.231], [0.024, -0.231], [0.030, -0.221], [0.037, -0.189],
+    [0.037, -0.155], [0.031, -0.130], [0.022, -0.117], [0, -0.117],
+  ], [x, 0, -0.022]).scale.z = 1.70;
+  const panel = box(parent, materials.cream, [0.040, 0.050, 0.012], [x, -0.169, 0.035], 0.004);
+  panel.rotation.z = side * 0.10;
+  for (const y of [-0.155, -0.169, -0.183]) {
+    box(parent, materials.charcoal, [0.025, 0.006, 0.005], [x, y, 0.042], 0.001);
+  }
+
+  const z = 0.028;
+  cyl(parent, materials.silver, 0.027, 0.034, [x, -0.224, 0.017], 12);
+  turnedProfile(parent, materials.cream, [
+    [0, -0.260], [0.034, -0.268], [0.046, -0.287], [0.055, -0.287],
+    [0.057, -0.276], [0.050, -0.267], [0.039, -0.257], [0.030, -0.232],
+    [0.023, -0.222], [0, -0.222],
+  ], [x, 0, z]).scale.z = 1.42;
+  turnedProfile(parent, materials.charcoal, [
+    [0.045, -0.283], [0.045, -0.289], [0.048, -0.292], [0.054, -0.292],
+    [0.059, -0.287], [0.058, -0.277], [0.054, -0.275],
+  ], [x, 0, z]).scale.z = 1.42;
+  const cuff = ring(parent, materials.orange, 0.032, 0.004, [x, -0.237, z], 'y');
+  cuff.scale.y = 1.42;
+}
+
 function armVariant(parent, materials, side, index) {
   receiver(parent, materials, shoulder, side);
   switch (index) {
@@ -266,6 +334,12 @@ function armVariant(parent, materials, side, index) {
     case 6:
       shieldedPaddle(parent, materials, side);
       return;
+    case 8:
+      gimbalScanner(parent, materials, side);
+      return;
+    case 9:
+      vacuumBell(parent, materials, side);
+      return;
     default: // Long tapered shell and an open forked explorer hand.
       armShell(parent, materials, side, [0.070, 0.120, 0.097], -0.075);
       cyl(parent, materials.charcoal, 0.022, 0.035, [0, -0.156, 0], 10);
@@ -279,7 +353,7 @@ function armVariant(parent, materials, side, index) {
 }
 
 export function createArmDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 7) throw new RangeError('Arm variantIndex must be 0–7');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) throw new RangeError('Arm variantIndex must be 0–9');
   const group = root('arms', [0, 0.685, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]]) {
     socket(group, `arm.${sideName}`, [side * 0.165, 0, 0], shoulder);
@@ -364,6 +438,78 @@ function stabilizer(leg, materials, side) {
   }
 }
 
+function flexureRunner(leg, materials) {
+  turnedProfile(leg, materials.teal, [
+    [0, -0.136], [0.029, -0.136], [0.035, -0.122], [0.038, -0.076],
+    [0.025, -0.035], [0.019, -0.014], [0, -0.014],
+  ], [0, 0, 0.006]).scale.z = 1.14;
+  const blade = new THREE.Shape();
+  blade.moveTo(0.028, -0.093);
+  blade.quadraticCurveTo(-0.040, -0.111, -0.072, -0.157);
+  blade.quadraticCurveTo(-0.108, -0.204, -0.097, -0.256);
+  blade.quadraticCurveTo(-0.086, -0.317, -0.041, -0.345);
+  blade.quadraticCurveTo(0.008, -0.381, 0.111, -0.366);
+  blade.lineTo(0.118, -0.342);
+  blade.quadraticCurveTo(0.019, -0.353, -0.024, -0.321);
+  blade.quadraticCurveTo(-0.058, -0.289, -0.066, -0.242);
+  blade.quadraticCurveTo(-0.074, -0.205, -0.050, -0.171);
+  blade.quadraticCurveTo(-0.023, -0.135, 0.032, -0.119);
+  blade.closePath();
+  for (const x of [-0.027, 0.027]) {
+    const leaf = extrudeProfile(leg, materials.cream, blade, 0.022, 0.003);
+    leaf.position.x = x;
+    leaf.rotation.y = -Math.PI / 2;
+  }
+  cyl(leg, materials.silver, 0.013, 0.082, [0, -0.116, 0.004], 12, 'x');
+  cyl(leg, materials.brass, 0.009, 0.084, [0, -0.354, 0.088], 12, 'x');
+
+  const outsole = extrudeProfile(leg, materials.charcoal, outline(THREE.Shape, [
+    [-0.103, -0.398], [-0.091, -0.387], [-0.071, -0.383], [0.104, -0.383],
+    [0.145, -0.387], [0.153, -0.396], [0.145, -0.402], [-0.097, -0.402],
+  ]), 0.112, 0.003);
+  outsole.rotation.y = -Math.PI / 2;
+  box(leg, materials.orange, [0.097, 0.026, 0.085], [0, -0.374, 0.080], 0.006);
+  for (const z of [-0.054, -0.020, 0.014]) {
+    box(leg, materials.teal, [0.114, 0.008, 0.009], [0, -0.394, z], 0.001);
+  }
+}
+
+function tandemRollers(leg, materials, side) {
+  turnedProfile(leg, materials.cream, [
+    [0, -0.169], [0.025, -0.169], [0.039, -0.149], [0.042, -0.094],
+    [0.034, -0.055], [0.024, -0.017], [0, -0.017],
+  ], [0, 0, -0.007]).scale.z = 1.24;
+  const fork = outline(THREE.Shape, [
+    [-0.033, -0.116], [0.016, -0.117], [0.047, -0.170], [0.050, -0.218],
+    [0.094, -0.334], [0.090, -0.364], [0.066, -0.368], [0.051, -0.346],
+    [0.017, -0.263], [-0.012, -0.274], [-0.061, -0.353], [-0.087, -0.353],
+    [-0.101, -0.330], [-0.054, -0.243], [-0.051, -0.174],
+  ]);
+  for (const x of [-0.043, 0.043]) {
+    const cheek = extrudeProfile(leg, materials.teal, fork, 0.017, 0.004);
+    cheek.position.x = x;
+    cheek.rotation.y = -Math.PI / 2;
+  }
+  cyl(leg, materials.silver, 0.017, 0.099, [0, -0.209, -0.007], 12, 'x');
+  cyl(leg, materials.brass, 0.012, 0.012, [side * 0.052, -0.209, -0.007], 10, 'x');
+
+  for (const [z, radius] of [[0.076, 0.049], [-0.075, 0.063]]) {
+    const y = -0.405 + radius;
+    const tire = turnedProfile(leg, materials.charcoal, [
+      [0, -0.037], [radius - 0.011, -0.037], [radius, -0.030], [radius, 0.030],
+      [radius - 0.011, 0.037], [0, 0.037],
+    ], [0, y, z]);
+    tire.rotation.z = Math.PI / 2;
+    cyl(leg, materials.silver, radius * 0.63, 0.081, [0, y, z], 16, 'x');
+    for (const x of [-0.054, 0.054]) {
+      cyl(leg, materials.orange, radius * 0.34, 0.012, [x, y, z], 12, 'x');
+    }
+    for (const x of [-0.021, 0.021]) {
+      ring(leg, materials.teal, radius - 0.002, 0.002, [x, y, z]);
+    }
+  }
+}
+
 function legVariant(leg, materials, side, index) {
   receiver(leg, materials, hip, side);
   switch (index) {
@@ -411,6 +557,12 @@ function legVariant(leg, materials, side, index) {
     case 6:
       stabilizer(leg, materials, side);
       break;
+    case 8:
+      flexureRunner(leg, materials);
+      break;
+    case 9:
+      tandemRollers(leg, materials, side);
+      break;
     default: // Digitigrade explorer leg with a raised heel and long toe.
       box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
       cyl(leg, materials.charcoal, 0.027, 0.018, [0, -0.135, 0], 10);
@@ -422,7 +574,7 @@ function legVariant(leg, materials, side, index) {
 }
 
 export function createLegDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 7) throw new RangeError('Leg variantIndex must be 0–7');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) throw new RangeError('Leg variantIndex must be 0–9');
   const group = root('legs', [0, 0.405, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]]) {
     socket(group, `leg.${sideName}`, [side * 0.075, 0, 0], hip);
