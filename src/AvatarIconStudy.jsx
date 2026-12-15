@@ -125,6 +125,7 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
   const [images, setImages] = useState(null);
   const [progress, setProgress] = useState({ current: 0, total: TOTAL_ICONS + 1 });
   const [error, setError] = useState('');
+  const [animated, setAnimated] = useState(true);
 
   useEffect(() => {
     if (!recipe || !paletteId) return undefined;
@@ -144,20 +145,24 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
         <div>
           <p className="eyebrow"><span /> PROFILE IMAGE STUDY</p>
           <h2>Pocket Pals, sized for a profile.</h2>
-          <p>Each full-body preview is framed as a circle and a rounded square. The gallery includes the current hash plus one avatar for every component option.</p>
+          <p>Each full-body preview is framed as a circle and a rounded square. The animated version zooms to the face, then returns to the full avatar on a five-second loop.</p>
         </div>
-        <span className="icon-count">{TOTAL_ICONS} component variations</span>
+        <div className="icon-study-controls" role="group" aria-label="Icon animation">
+          <span>{TOTAL_ICONS} component variations</span>
+          <button type="button" className={!animated ? 'is-active' : ''} aria-pressed={!animated} onClick={() => setAnimated(false)}>Still</button>
+          <button type="button" className={animated ? 'is-active' : ''} aria-pressed={animated} onClick={() => setAnimated(true)}>5s face zoom</button>
+        </div>
       </header>
 
       <section className="icon-size-study" aria-label="Avatar icon size examples">
-        <div className="icon-size-heading"><h3>Size and shape</h3><span>Same avatar · transparent image · centered crop</span></div>
+        <div className="icon-size-heading"><h3>Size and shape</h3><span>{animated ? 'Face zoom every five seconds' : 'Still preview'} · transparent image</span></div>
         {['circle', 'squircle'].map((shape) => (
           <div className="icon-size-row" key={shape}>
             <span className="icon-shape-label">{shape === 'circle' ? 'CIRCLE' : 'ROUNDED SQUARE'}</span>
             {[32, 48, 64, 96].map((size) => (
               <figure key={size}>
                 <div className={`profile-icon profile-icon-${shape}`} style={{ '--icon-size': `${size}px` }}>
-                  {images?.get('current-avatar') && <img src={images.get('current-avatar')} alt="Current Pocket Pal avatar" />}
+                  {images?.get('current-avatar') && <img className={animated ? 'is-animated' : ''} src={images.get('current-avatar')} alt="Current Pocket Pal avatar" />}
                 </div>
                 <figcaption>{size}px</figcaption>
               </figure>
@@ -177,7 +182,7 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
                 <div className="icon-variant-previews">
                   {['circle', 'squircle'].map((shape) => (
                     <div className={`profile-icon profile-icon-${shape} profile-icon-preview`} key={shape}>
-                      {images?.get(item.id) ? <img src={images.get(item.id)} alt={`${item.name} avatar, ${shape}`} loading="lazy" /> : <span />}
+                      {images?.get(item.id) ? <img className={animated ? 'is-animated' : ''} src={images.get(item.id)} alt={`${item.name} avatar, ${shape}`} loading="lazy" /> : <span />}
                     </div>
                   ))}
                 </div>
