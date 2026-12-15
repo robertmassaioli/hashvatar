@@ -228,6 +228,64 @@ function designAsymmetric(g, m) {
   orb(g, m.cyan, [-0.146, 0.203, 0], [0.004, 0.011, 0.011], 8);
 }
 
+function designKeystone(g, m) {
+  // A broad, overhanging brow tapers into a narrow angular jaw.
+  shellPanel(g, m.teal, [
+    [-0.062, 0.030], [0.062, 0.030], [0.092, 0.065], [0.128, 0.152],
+    [0.139, 0.201], [0.121, 0.235], [-0.121, 0.235], [-0.139, 0.201],
+    [-0.128, 0.152], [-0.092, 0.065],
+  ], -0.117, 0.115, 0.010);
+  shellPanel(g, m.cream, [
+    [-0.060, 0.033], [0.060, 0.033], [0.082, 0.063], [0.112, 0.147],
+    [0.114, 0.181], [-0.114, 0.181], [-0.112, 0.147], [-0.082, 0.063],
+  ], 0.106, 0.124, 0.004);
+  shellPanel(g, m.orange, [
+    [-0.135, 0.195], [-0.109, 0.219], [0.109, 0.219], [0.135, 0.195],
+    [0.103, 0.177], [0.072, 0.184], [-0.072, 0.184], [-0.103, 0.177],
+  ], -0.087, 0.124, 0.006);
+  roundedBox(g, m.charcoal, [0.116, 0.013, 0.071], [0, 0.234, -0.003], 0.005);
+  for (const side of [-1, 1]) {
+    cylinder(g, m.charcoal, [side * 0.129, 0.120, 0], 0.028, 0.036, 'x');
+    cylinder(g, m.brass, [side * 0.145, 0.120, 0], 0.017, 0.007, 'x');
+    const slash = roundedBox(g, m.silver, [0.043, 0.009, 0.008], [side * 0.084, 0.072, 0.118], 0.003);
+    slash.rotation.z = side * 1.19;
+  }
+  for (const x of [-0.072, -0.036, 0, 0.036, 0.072]) {
+    roundedBox(g, m.charcoal, [0.019, 0.031, 0.008], [x, 0.193, -0.118], 0.006);
+  }
+}
+
+function designRidgeback(g, m) {
+  // The crown sweeps back into a row of raised heat-sink ribs.
+  shellPanel(g, m.orange, [
+    [0.072, 0.030], [0.111, 0.064], [0.118, 0.120], [0.103, 0.175], [0.074, 0.211],
+    [0.025, 0.239], [-0.028, 0.233], [-0.077, 0.208], [-0.108, 0.183], [-0.110, 0.066],
+    [-0.082, 0.036],
+  ], -0.101, 0.101, 0.005).rotation.y = Math.PI / 2;
+  for (const x of [-0.061, 0, 0.061]) {
+    shellPanel(g, m.brass, [
+      [0.103, 0.154], [0.104, 0.184], [0.083, 0.219], [0.036, 0.245],
+      [0.007, 0.243], [0.036, 0.225], [0.069, 0.202],
+    ], x - 0.012, x + 0.012, 0.003).rotation.y = Math.PI / 2;
+  }
+
+  shellPanel(g, m.cream, [
+    [-0.079, 0.033], [0.079, 0.033], [0.107, 0.065], [0.112, 0.152],
+    [0.096, 0.193], [0.040, 0.208], [-0.040, 0.208], [-0.096, 0.193],
+    [-0.112, 0.152], [-0.107, 0.065],
+  ], 0.096, 0.124, 0.005);
+  const cheek = [[-0.078, 0.079], [-0.032, 0.051], [0.033, 0.054], [0.068, 0.091],
+    [0.053, 0.139], [0.006, 0.179], [-0.038, 0.157], [-0.073, 0.112]];
+  for (const side of [-1, 1]) {
+    shellPanel(g, m.teal, cheek.map(([z, y]) => [-side * z, y]), 0.093, 0.138, 0.007)
+      .rotation.y = side * Math.PI / 2;
+    cylinder(g, m.charcoal, [side * 0.137, 0.120, 0], 0.020, 0.022, 'x');
+    for (const y of [0.078, 0.090, 0.102]) {
+      roundedBox(g, m.silver, [0.005, 0.005, 0.048], [side * 0.138, y, -0.028], 0.002);
+    }
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
@@ -237,9 +295,11 @@ const designs = [
   designCheekGuards,
   designRadio,
   designAsymmetric,
+  designKeystone,
+  designRidgeback,
 ];
 
-/** Build one of eight Pocket Pal head-shell silhouettes with shared face mounts. */
+/** Build a Pocket Pal head-shell silhouette with shared face mounts. */
 export function createHeadShellDesign(materials, variantIndex) {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= designs.length) {
     throw new RangeError(`Head shell variant index must be an integer from 0 to ${designs.length - 1}`);
