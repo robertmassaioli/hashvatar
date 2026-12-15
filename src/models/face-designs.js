@@ -74,12 +74,12 @@ function faceRoot(slotId, anchor, socketName) {
   return component(slotId, anchor, { [socketName]: mount('child') });
 }
 
-// The outer visor is intentionally identical in every eye option. Designs only
-// replace the lenses and illuminated details inside its fixed 218 × 74 mm frame.
+// Keep a shared, narrow capsule-shaped eye band so each eye design reads as a
+// face detail instead of a second square face shell.
 function makeEyes(materials, index) {
   const root = faceRoot('robot-eyes', [0, 0.875, 0.125], 'head.eyes');
-  box(root, 'Fixed charcoal faceplate', materials.charcoal, [0.218, 0.074, 0.030], [0, 0, 0.001]);
-  box(root, 'Fixed smoked-glass faceplate', materials.glass, [0.204, 0.062, 0.020], [0, 0, 0.009]);
+  box(root, 'Rounded charcoal eye band', materials.charcoal, [0.184, 0.058, 0.030], [0, 0, 0.001], 0.024);
+  box(root, 'Smoked-glass eye band', materials.glass, [0.168, 0.046, 0.020], [0, 0, 0.009], 0.020);
   const xs = [-0.052, 0.052];
   const glow = materials.cyan;
   const dark = materials.charcoal;

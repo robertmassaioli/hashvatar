@@ -80,20 +80,9 @@ function neckRing(group, materials, style = 0) {
   }
 }
 
-function frontFrame(group, materials, width = 0.270, height = 0.168, y = 0.132) {
-  // Four separate rails leave every eye, nose and mouth datum clear for its module.
-  const rail = 0.020;
-  roundedBox(group, materials.charcoal, [width, rail, 0.020], [0, y + height / 2, 0.104], 0.009);
-  roundedBox(group, materials.charcoal, [width, rail, 0.020], [0, y - height / 2, 0.104], 0.009);
-  for (const side of [-1, 1]) {
-    roundedBox(group, materials.charcoal, [rail, height, 0.020], [side * (width / 2 - rail / 2), y, 0.104], 0.009);
-  }
-}
-
 function designRoundHelmet(g, m) {
   orb(g, m.orange, [0, 0.132, -0.002], [0.146, 0.118, 0.112], 18);
-  roundedBox(g, m.cream, [0.246, 0.172, 0.034], [0, 0.130, 0.090], 0.046);
-  frontFrame(g, m, 0.278, 0.188, 0.132);
+  roundedBox(g, m.cream, [0.246, 0.158, 0.034], [0, 0.130, 0.090], 0.066);
   for (const side of [-1, 1]) {
     cylinder(g, m.teal, [side * 0.137, 0.128, 0], 0.038, 0.018, 'x', 12);
     cylinder(g, m.brass, [side * 0.148, 0.128, 0], 0.022, 0.005, 'x', 10);
@@ -103,8 +92,7 @@ function designRoundHelmet(g, m) {
 function designBucket(g, m) {
   roundedBox(g, m.orange, [0.294, 0.209, 0.218], [0, 0.132, -0.002], 0.018);
   roundedBox(g, m.teal, [0.288, 0.034, 0.219], [0, 0.229, 0], 0.014);
-  roundedBox(g, m.cream, [0.228, 0.166, 0.022], [0, 0.130, 0.108], 0.009);
-  frontFrame(g, m, 0.268, 0.184, 0.130);
+  roundedBox(g, m.cream, [0.228, 0.158, 0.022], [0, 0.130, 0.108], 0.056);
   for (const side of [-1, 1]) {
     roundedBox(g, m.charcoal, [0.030, 0.125, 0.150], [side * 0.132, 0.130, -0.004], 0.010);
     roundedBox(g, m.silver, [0.010, 0.064, 0.008], [side * 0.143, 0.132, 0.062], 0.004);
@@ -115,8 +103,7 @@ function designDome(g, m) {
   orb(g, m.cream, [0, 0.131, 0.003], [0.143, 0.119, 0.112], 20);
   orb(g, m.orange, [0, 0.154, -0.005], [0.145, 0.094, 0.116], 20);
   roundedBox(g, m.teal, [0.252, 0.024, 0.102], [0, 0.211, 0.070], 0.010);
-  roundedBox(g, m.cream, [0.230, 0.148, 0.027], [0, 0.127, 0.098], 0.036);
-  frontFrame(g, m, 0.276, 0.180, 0.131);
+  roundedBox(g, m.cream, [0.230, 0.148, 0.027], [0, 0.127, 0.098], 0.058);
   for (const side of [-1, 1]) {
     orb(g, m.charcoal, [side * 0.127, 0.070, 0.057], [0.019, 0.035, 0.025], 10);
     orb(g, m.brass, [side * 0.130, 0.069, 0.080], [0.006, 0.010, 0.006], 8);
@@ -142,19 +129,17 @@ function designSplitArmor(g, m) {
 function designTallCrown(g, m) {
   roundedBox(g, m.orange, [0.272, 0.184, 0.205], [0, 0.104, 0], 0.050);
   roundedBox(g, m.teal, [0.224, 0.044, 0.190], [0, 0.216, -0.003], 0.018);
-  roundedBox(g, m.cream, [0.250, 0.146, 0.028], [0, 0.113, 0.094], 0.033);
+  roundedBox(g, m.cream, [0.250, 0.146, 0.028], [0, 0.113, 0.094], 0.058);
   roundedBox(g, m.charcoal, [0.254, 0.024, 0.022], [0, 0.200, 0.095], 0.009);
   for (const side of [-1, 1]) {
     roundedBox(g, m.silver, [0.035, 0.121, 0.143], [side * 0.116, 0.092, -0.012], 0.014);
     roundedBox(g, m.orange, [0.010, 0.063, 0.008], [side * 0.117, 0.094, 0.064], 0.004);
   }
-  frontFrame(g, m, 0.276, 0.171, 0.116);
 }
 
 function designCheekGuards(g, m) {
   roundedBox(g, m.charcoal, [0.272, 0.198, 0.210], [0, 0.128, -0.004], 0.048);
-  roundedBox(g, m.orange, [0.206, 0.166, 0.025], [0, 0.132, 0.096], 0.031);
-  frontFrame(g, m, 0.280, 0.185, 0.130);
+  roundedBox(g, m.orange, [0.206, 0.158, 0.025], [0, 0.132, 0.096], 0.058);
   for (const side of [-1, 1]) {
     const cheek = roundedBox(g, m.teal, [0.052, 0.156, 0.158], [side * 0.118, 0.101, 0.008], 0.018);
     cheek.rotation.z = side * -0.08;
@@ -166,8 +151,8 @@ function designCheekGuards(g, m) {
 function designRadio(g, m) {
   roundedBox(g, m.cream, [0.264, 0.211, 0.214], [0, 0.130, -0.003], 0.019);
   roundedBox(g, m.orange, [0.294, 0.056, 0.218], [0, 0.214, -0.001], 0.024);
-  roundedBox(g, m.charcoal, [0.226, 0.157, 0.020], [0, 0.121, 0.108], 0.008);
-  frontFrame(g, m, 0.278, 0.182, 0.131);
+  // Keep only the narrow eye module dark; a broad black shell panel reads as
+  // a second visor and competes with the interchangeable facial features.
   for (const side of [-1, 1]) {
     cylinder(g, m.teal, [side * 0.138, 0.119, -0.004], 0.036, 0.014, 'x', 10);
     cylinder(g, m.cream, [side * 0.148, 0.119, -0.004], 0.022, 0.005, 'x', 10);
@@ -177,8 +162,7 @@ function designRadio(g, m) {
 
 function designAsymmetric(g, m) {
   roundedBox(g, m.orange, [0.282, 0.219, 0.214], [0, 0.130, -0.002], 0.052);
-  roundedBox(g, m.cream, [0.230, 0.158, 0.027], [0, 0.132, 0.095], 0.030);
-  frontFrame(g, m, 0.274, 0.178, 0.131);
+  roundedBox(g, m.cream, [0.230, 0.158, 0.027], [0, 0.132, 0.095], 0.056);
   // Offset maintenance pod and opposite sculpted fin make the profile read differently.
   roundedBox(g, m.teal, [0.083, 0.131, 0.154], [-0.098, 0.142, -0.003], 0.022);
   roundedBox(g, m.charcoal, [0.064, 0.164, 0.152], [0.102, 0.112, -0.008], 0.021);
