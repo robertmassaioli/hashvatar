@@ -323,6 +323,43 @@ function designCrossbrace(g, m) {
   rib(g, m.cyan, 0, 0.176, 0.147, 0.047, 0.010, 0.006);
 }
 
+function designGyroscope(g, m) {
+  castPlate(g, m.charcoal, [
+    [-0.154, 0.268], [-0.145, 0.289], [-0.050, 0.309], [0.050, 0.309],
+    [0.145, 0.289], [0.154, 0.268], [0.096, 0.256], [-0.096, 0.256],
+  ], -0.055, 0.050, 0.007);
+  roundedCase(g, m.charcoal, [0, 0.059, 0.001], [0.149, 0.053, 0.122], 0.021, 0.007);
+  roundedCase(g, m.silver, [0, 0.054, 0.059], [0.103, 0.025, 0.024], 0.011, 0.005);
+
+  // The outer gimbal tilts across the chassis and leaves space around the rotor.
+  const gimbal = new THREE.Group();
+  gimbal.position.set(0, 0.174, 0.003);
+  gimbal.rotation.set(0.10, -0.48, -0.36);
+  gimbal.scale.set(1.17, 0.93, 1);
+  g.add(gimbal);
+  mesh(gimbal, new THREE.TorusGeometry(0.125, 0.019, 12, 48), m.teal, [0, 0, 0]);
+  const accent = new THREE.TorusGeometry(0.125, 0.008, 8, 16, Math.PI / 2);
+  mesh(gimbal, accent, m.cream, [0, 0, 0.014]).rotation.z = 0.24;
+  mesh(gimbal, accent, m.cream, [0, 0, 0.014]).rotation.z = Math.PI + 0.24;
+
+  for (const side of [-1, 1]) {
+    const trunnion = cylinderY(gimbal, m.charcoal, [side * 0.087, 0, 0], 0.014, 0.076);
+    trunnion.rotation.z = Math.PI / 2;
+    const bearing = cylinderY(gimbal, m.brass, [side * 0.126, 0, 0], 0.024, 0.021);
+    bearing.rotation.z = Math.PI / 2;
+  }
+
+  const innerRing = mesh(g, new THREE.TorusGeometry(0.069, 0.009, 10, 32), m.silver, [0, 0.174, 0.002]);
+  innerRing.rotation.set(-0.20, 1.03, -0.31);
+  ball(g, m.orange, [0, 0.174, 0.003], [0.062, 0.055, 0.088]);
+  cylinderZ(g, m.charcoal, [0, 0.174, -0.098], 0.043, 0.049, 20);
+  cylinderZ(g, m.silver, [0, 0.174, -0.122], 0.027, 0.012, 20);
+  frontPanel(g, m.glass, 0, 0.174, 0.098, 0.091, 0.039, 0.028, 0.016);
+  for (const x of [-0.023, 0, 0.023]) {
+    frontPanel(g, m.cyan, x, 0.174, 0.114, 0.010, 0.021, 0.006, 0.004);
+  }
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -334,6 +371,7 @@ const designs = [
   designTwinModule,
   designBellows,
   designCrossbrace,
+  designGyroscope,
 ];
 
 /** Create a Pocket Pal torso silhouette. */
