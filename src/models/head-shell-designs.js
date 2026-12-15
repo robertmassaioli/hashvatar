@@ -74,6 +74,10 @@ function cylinder(parent, material, position, radius, height, axis = 'y', segmen
 function shellPanel(parent, material, outline, back, front, bevel) {
   const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
   shape.closePath();
+  return beveledShell(parent, material, shape, back, front, bevel);
+}
+
+function beveledShell(parent, material, shape, back, front, bevel) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: front - back - 2 * bevel,
     bevelEnabled: true,
@@ -164,14 +168,38 @@ function designSplitArmor(g, m) {
   }
 }
 
-function designTallCrown(g, m) {
-  roundedBox(g, m.orange, [0.272, 0.184, 0.205], [0, 0.104, 0], 0.050);
-  roundedBox(g, m.teal, [0.224, 0.044, 0.190], [0, 0.216, -0.003], 0.018);
-  roundedBox(g, m.cream, [0.250, 0.146, 0.028], [0, 0.113, 0.094], 0.058);
-  roundedBox(g, m.charcoal, [0.254, 0.024, 0.022], [0, 0.200, 0.095], 0.009);
+function designCrescent(g, m) {
+  // The paired brow tips sweep up around a lowered, central crown mount.
+  const housing = new THREE.Shape();
+  housing.moveTo(-0.071, 0.033);
+  housing.bezierCurveTo(-0.122, 0.037, -0.137, 0.075, -0.137, 0.126);
+  housing.bezierCurveTo(-0.137, 0.191, -0.092, 0.225, 0, 0.225);
+  housing.bezierCurveTo(0.092, 0.225, 0.137, 0.191, 0.137, 0.126);
+  housing.bezierCurveTo(0.137, 0.075, 0.122, 0.037, 0.071, 0.033);
+  housing.closePath();
+  beveledShell(g, m.charcoal, housing, -0.116, 0.111, 0.009);
+  roundedBox(g, m.cream, [0.235, 0.167, 0.034], [0, 0.111, 0.111], 0.044);
+
+  const crescent = new THREE.Shape();
+  crescent.moveTo(-0.140, 0.235);
+  crescent.bezierCurveTo(-0.139, 0.250, -0.108, 0.241, -0.078, 0.230);
+  crescent.bezierCurveTo(-0.049, 0.218, -0.021, 0.219, 0, 0.219);
+  crescent.bezierCurveTo(0.021, 0.219, 0.049, 0.218, 0.078, 0.230);
+  crescent.bezierCurveTo(0.108, 0.241, 0.139, 0.250, 0.140, 0.235);
+  crescent.bezierCurveTo(0.141, 0.209, 0.118, 0.183, 0.088, 0.181);
+  crescent.bezierCurveTo(0.052, 0.175, 0.033, 0.193, 0, 0.193);
+  crescent.bezierCurveTo(-0.033, 0.193, -0.052, 0.175, -0.088, 0.181);
+  crescent.bezierCurveTo(-0.118, 0.183, -0.141, 0.209, -0.140, 0.235);
+  crescent.closePath();
+  beveledShell(g, m.teal, crescent, -0.101, 0.118, 0.006);
+  roundedBox(g, m.charcoal, [0.062, 0.013, 0.073], [0, 0.225, 0], 0.006);
+
   for (const side of [-1, 1]) {
-    roundedBox(g, m.silver, [0.035, 0.121, 0.143], [side * 0.116, 0.092, -0.012], 0.014);
-    roundedBox(g, m.orange, [0.010, 0.063, 0.008], [side * 0.117, 0.094, 0.064], 0.004);
+    shellPanel(g, m.brass, [
+      [side * 0.134, 0.229], [side * 0.122, 0.215], [side * 0.104, 0.206],
+      [side * 0.086, 0.206], [side * 0.104, 0.217], [side * 0.120, 0.228],
+    ], 0.114, 0.124, 0.002);
+    cylinder(g, m.silver, [side * 0.134, 0.120, 0], 0.024, 0.030, 'x');
   }
 }
 
@@ -215,17 +243,30 @@ function designRadio(g, m) {
   }
 }
 
-function designAsymmetric(g, m) {
-  roundedBox(g, m.orange, [0.282, 0.219, 0.214], [0, 0.130, -0.002], 0.052);
-  roundedBox(g, m.cream, [0.230, 0.158, 0.027], [0, 0.132, 0.095], 0.056);
-  // Offset maintenance pod and opposite sculpted fin make the profile read differently.
-  roundedBox(g, m.teal, [0.083, 0.131, 0.154], [-0.098, 0.142, -0.003], 0.022);
-  roundedBox(g, m.charcoal, [0.064, 0.164, 0.152], [0.102, 0.112, -0.008], 0.021);
-  for (let y = 0.064; y < 0.200; y += 0.032) {
-    roundedBox(g, m.silver, [0.028, 0.008, 0.012], [0.102, y, 0.072], 0.003);
+function designSlantRoof(g, m) {
+  // A single folded cowl slopes across the head above the level face mounts.
+  shellPanel(g, m.teal, [
+    [-0.083, 0.035], [0.077, 0.035], [0.122, 0.060], [0.138, 0.102],
+    [0.134, 0.154], [0.115, 0.162], [0.018, 0.194], [-0.088, 0.227],
+    [-0.112, 0.220], [-0.135, 0.202], [-0.139, 0.078],
+  ], -0.112, 0.108, 0.007);
+  shellPanel(g, m.orange, [
+    [-0.131, 0.215], [-0.110, 0.237], [-0.089, 0.242], [0.118, 0.174],
+    [0.135, 0.159], [0.121, 0.154], [0.017, 0.181], [-0.098, 0.209], [-0.133, 0.198],
+  ], -0.108, 0.117, 0.006);
+  shellPanel(g, m.cream, [
+    [-0.072, 0.027], [0.072, 0.027], [0.104, 0.052], [0.107, 0.132],
+    [0.096, 0.170], [0.035, 0.181], [-0.087, 0.174], [-0.108, 0.147], [-0.109, 0.054],
+  ], 0.099, 0.124, 0.004);
+  roundedBox(g, m.charcoal, [0.066, 0.022, 0.066], [0, 0.220, -0.006], 0.009);
+
+  for (const [x, y] of [[-0.087, 0.221], [-0.053, 0.210], [-0.019, 0.199]]) {
+    const vent = roundedBox(g, m.charcoal, [0.018, 0.010, 0.007], [x, y, 0.119], 0.004);
+    vent.rotation.z = -0.30;
   }
-  cylinder(g, m.brass, [-0.139, 0.203, 0], 0.018, 0.020, 'x', 10);
-  orb(g, m.cyan, [-0.146, 0.203, 0], [0.004, 0.011, 0.011], 8);
+  for (const side of [-1, 1]) {
+    cylinder(g, m.brass, [side * 0.138, 0.120, 0], 0.019, 0.022, 'x');
+  }
 }
 
 function designKeystone(g, m) {
@@ -286,17 +327,59 @@ function designRidgeback(g, m) {
   }
 }
 
+function designSpool(g, m) {
+  // A cylindrical drum and two flared end caps give the shell a pinched profile.
+  const drumProfile = [
+    [0, -0.111], [0.100, -0.111], [0.103, -0.100], [0.090, -0.076],
+    [0.085, -0.049], [0.085, 0.049], [0.090, 0.076], [0.103, 0.100],
+    [0.100, 0.111], [0, 0.111],
+  ];
+  const drum = new THREE.Mesh(new THREE.LatheGeometry(
+    drumProfile.map(([radius, x]) => new THREE.Vector2(radius, x)), 32,
+  ), m.teal);
+  drum.rotation.z = Math.PI / 2;
+  drum.position.y = 0.123;
+  drum.scale.z = 0.89;
+  g.add(drum);
+
+  const flangeProfile = [
+    [0, 0.088], [0.093, 0.088], [0.108, 0.096], [0.120, 0.108],
+    [0.121, 0.119], [0.116, 0.128], [0.102, 0.137], [0, 0.137],
+  ];
+  const flangeGeometry = new THREE.LatheGeometry(
+    flangeProfile.map(([radius, x]) => new THREE.Vector2(radius, x)), 32,
+  );
+  for (const side of [-1, 1]) {
+    const flange = new THREE.Mesh(flangeGeometry, m.orange);
+    flange.rotation.z = side * -Math.PI / 2;
+    flange.position.y = drum.position.y;
+    flange.scale.z = drum.scale.z;
+    g.add(flange);
+
+    cylinder(g, m.silver, [side * 0.139, 0.120, 0], 0.048, 0.012, 'x', 24);
+    cylinder(g, m.charcoal, [side * 0.145, 0.120, 0], 0.023, 0.008, 'x');
+  }
+
+  roundedBox(g, m.cream, [0.210, 0.163, 0.058], [0, 0.110, 0.099], 0.040);
+  roundedBox(g, m.teal, [0.100, 0.042, 0.121], [0, 0.211, -0.007], 0.017);
+  roundedBox(g, m.charcoal, [0.065, 0.011, 0.073], [0, 0.232, -0.005], 0.005);
+  for (const x of [-0.044, -0.022, 0, 0.022, 0.044]) {
+    roundedBox(g, m.silver, [0.009, 0.043, 0.010], [x, 0.124, -0.076], 0.004);
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
   designDome,
   designSplitArmor,
-  designTallCrown,
+  designCrescent,
   designCheekGuards,
   designRadio,
-  designAsymmetric,
+  designSlantRoof,
   designKeystone,
   designRidgeback,
+  designSpool,
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */

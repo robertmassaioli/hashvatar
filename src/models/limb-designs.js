@@ -92,16 +92,19 @@ function turnedProfile(parent, material, section, position) {
   return mesh;
 }
 
+function rod(parent, material, radius, start, end) {
+  const from = new THREE.Vector3(...start);
+  const to = new THREE.Vector3(...end);
+  const axis = to.clone().sub(from);
+  const mesh = cyl(parent, material, radius, axis.length(), from.lerp(to, 0.5).toArray(), 10);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
+}
+
 function receiver(parent, materials, profile, side) {
   const x = 0;
   cyl(parent, materials.charcoal, profile.opening * 0.54, 0.020, [x, 0, 0], 12, 'x');
   cyl(parent, materials.silver, profile.opening * 0.46, 0.004, [side * 0.010, 0, 0], 12, 'x');
   ring(parent, materials.charcoal, profile.opening * 0.44, 0.003, [side * 0.013, 0, 0]);
-}
-
-function armJoint(parent, materials, side, y) {
-  ball(parent, materials.charcoal, [side * 0.002, y, 0], [0.033, 0.032, 0.034]);
-  cyl(parent, materials.brass, 0.013, 0.006, [side * 0.035, y, 0], 10, 'x');
 }
 
 function armShell(parent, materials, side, kind, y) {
@@ -114,11 +117,7 @@ function armShell(parent, materials, side, kind, y) {
 
 function addHand(parent, materials, side, style, y = -0.261) {
   const cx = side * 0.012;
-  if (style === 'mitten') {
-    cyl(parent, materials.charcoal, 0.032, 0.022, [cx, y + 0.010, 0.008]);
-    box(parent, materials.cream, [0.071, 0.062, 0.063], [cx, y - 0.018, 0.018], 0.015);
-    ball(parent, materials.cream, [cx - side * 0.044, y - 0.020, 0.024], [0.020, 0.031, 0.025]);
-  } else if (style === 'pincer') {
+  if (style === 'pincer') {
     cyl(parent, materials.charcoal, 0.028, 0.020, [cx, y + 0.015, 0.008]);
     box(parent, materials.cream, [0.048, 0.032, 0.050], [cx, y - 0.010, 0.020], 0.010);
     for (const s of [-1, 1]) {
@@ -133,11 +132,111 @@ function addHand(parent, materials, side, style, y = -0.261) {
       ball(parent, materials.charcoal, [cx + s * 0.021, y - 0.084, 0.025], [0.011, 0.010, 0.016]);
     }
     box(parent, materials.cream, [0.019, 0.052, 0.027], [cx - side * 0.043, y - 0.022, 0.027], 0.007).rotation.z = side * 0.38;
-  } else if (style === 'paddle') {
-    box(parent, materials.charcoal, [0.052, 0.038, 0.049], [cx, y + 0.004, 0.014], 0.010);
-    box(parent, materials.cream, [0.096, 0.074, 0.027], [cx + side * 0.006, y - 0.050, 0.026], 0.015);
-    box(parent, materials.orange, [0.060, 0.009, 0.006], [cx + side * 0.006, y - 0.050, 0.042], 0.003);
   }
+}
+
+function beaconLantern(parent, materials, side) {
+  const boom = outline(THREE.Shape, [
+    [0.018, -0.015], [0.024, 0.008], [0.060, 0.004], [0.096, -0.034],
+    [0.102, -0.075], [0.074, -0.084], [0.065, -0.049], [0.044, -0.035], [0.023, -0.034],
+  ]);
+  cyl(parent, materials.silver, 0.016, 0.026, [side * 0.019, 0, 0], 12, 'x');
+  const hanger = extrudeProfile(parent, materials.teal, boom, 0.060, 0.005);
+  hanger.scale.x = side;
+  hanger.position.z = -0.010;
+  box(parent, materials.charcoal, [0.032, 0.043, 0.074], [side * 0.073, -0.050, -0.075], 0.008);
+  cyl(parent, materials.brass, 0.013, 0.010, [side * 0.063, -0.029, 0.023], 8, 'z');
+
+  const x = side * 0.085;
+  const z = 0.016;
+  cyl(parent, materials.silver, 0.019, 0.042, [x, -0.079, -0.006], 12).rotation.x = -0.50;
+  turnedProfile(parent, materials.cream, [
+    [0, -0.124], [0.043, -0.124], [0.043, -0.114], [0.032, -0.098],
+    [0.018, -0.091], [0, -0.091],
+  ], [x, 0, z]);
+  turnedProfile(parent, materials.cyan, [
+    [0, -0.239], [0.027, -0.239], [0.031, -0.221], [0.030, -0.143],
+    [0.025, -0.122], [0, -0.122],
+  ], [x, 0, z]);
+  for (const offset of [-1, 1]) {
+    for (const depth of [-1, 1]) {
+      rod(parent, materials.orange, 0.006, [x + offset * 0.025, -0.115, z + depth * 0.025],
+        [x + offset * 0.029, -0.235, z + depth * 0.029]);
+    }
+  }
+  turnedProfile(parent, materials.charcoal, [
+    [0, -0.274], [0.021, -0.274], [0.036, -0.263], [0.046, -0.244],
+    [0.046, -0.231], [0, -0.231],
+  ], [x, 0, z]);
+  ring(parent, materials.brass, 0.041, 0.004, [x, -0.248, z], 'y');
+}
+
+function sweeperBrush(parent, materials, side) {
+  const x = side * 0.080;
+  const neck = outline(THREE.Shape, [
+    [-0.034, -0.024], [-0.070, -0.042], [-0.079, -0.097], [-0.058, -0.128],
+    [-0.028, -0.164], [0.006, -0.206], [0.050, -0.206], [0.043, -0.177],
+    [-0.018, -0.105], [-0.031, -0.079], [-0.021, -0.040],
+  ]);
+  rod(parent, materials.charcoal, 0.016, [0.006 * side, -0.004, -0.005], [x, -0.049, -0.054]);
+  const housing = extrudeProfile(parent, materials.orange, neck, 0.071, 0.006);
+  housing.rotation.y = -Math.PI / 2;
+  housing.position.x = x;
+  cyl(parent, materials.charcoal, 0.021, 0.079, [x, -0.087, -0.051], 12, 'x');
+  cyl(parent, materials.brass, 0.014, 0.011, [x + side * 0.040, -0.087, -0.051], 8, 'x');
+
+  box(parent, materials.teal, [0.096, 0.036, 0.148], [x, -0.211, 0.033], 0.012);
+  box(parent, materials.charcoal, [0.088, 0.017, 0.133], [x, -0.232, 0.033], 0.006);
+  for (const dx of [-0.031, 0, 0.031]) {
+    for (const dz of [-0.045, 0, 0.045]) {
+      const tuft = box(parent, materials.cream, [0.026, 0.046, 0.038],
+        [x + dx, -0.259, 0.033 + dz], 0.006);
+      tuft.rotation.z = dx * 3;
+      tuft.rotation.x = -dz * 4;
+    }
+  }
+  for (const dx of [-0.020, 0.020]) {
+    box(parent, materials.cream, [0.008, 0.011, 0.068], [x + dx, -0.192, 0.057], 0.003);
+  }
+}
+
+function cargoBasket(parent, materials, side) {
+  const x = side * 0.088;
+  const hanger = outline(THREE.Shape, [
+    [0.004, -0.008], [0.027, 0.007], [0.071, -0.013], [0.106, -0.051],
+    [0.107, -0.154], [0.076, -0.169], [0.070, -0.068], [0.046, -0.046], [0.011, -0.032],
+  ]);
+  const handle = extrudeProfile(parent, materials.cream, hanger, 0.077, 0.005);
+  handle.scale.x = side;
+  handle.position.z = -0.049;
+  cyl(parent, materials.teal, 0.015, 0.012, [x, -0.069, -0.008], 10, 'z');
+  cyl(parent, materials.brass, 0.008, 0.006, [x, -0.069, 0], 8, 'z');
+
+  const rail = outline(THREE.Shape, [
+    [-0.088, -0.136], [-0.061, -0.127], [0.087, -0.166], [0.098, -0.188],
+    [0.080, -0.259], [0.058, -0.279], [-0.052, -0.279], [-0.075, -0.255],
+  ]);
+  rail.holes.push(outline(THREE.Path, [
+    [-0.067, -0.156], [-0.054, -0.235], [-0.040, -0.249], [0.052, -0.249],
+    [0.066, -0.229], [0.077, -0.184],
+  ]));
+  for (const dx of [-0.037, 0.037]) {
+    const sidewall = extrudeProfile(parent, materials.orange, rail, 0.011, 0.003);
+    sidewall.rotation.y = -Math.PI / 2;
+    sidewall.position.x = x + dx;
+    for (const z of [-0.032, 0.024]) {
+      rod(parent, materials.charcoal, 0.004, [x + dx, -0.140 - z * 0.27, z],
+        [x + dx, -0.259, z + 0.014]);
+    }
+  }
+  box(parent, materials.charcoal, [0.078, 0.024, 0.135], [x, -0.272, 0.008], 0.006);
+  box(parent, materials.orange, [0.083, 0.017, 0.014], [x, -0.186, 0.095], 0.004);
+  box(parent, materials.orange, [0.083, 0.018, 0.014], [x, -0.144, -0.082], 0.004);
+  for (const dx of [-0.022, 0, 0.022]) {
+    rod(parent, materials.charcoal, 0.004, [x + dx, -0.187, 0.093], [x + dx, -0.265, 0.067]);
+    rod(parent, materials.charcoal, 0.004, [x + dx, -0.145, -0.084], [x + dx, -0.265, -0.057]);
+  }
+  box(parent, materials.teal, [0.046, 0.019, 0.008], [x, -0.186, 0.103], 0.003);
 }
 
 function rescueJaws(parent, materials, side) {
@@ -287,13 +386,9 @@ function vacuumBell(parent, materials, side) {
 function armVariant(parent, materials, side, index) {
   receiver(parent, materials, shoulder, side);
   switch (index) {
-    case 0: // Classic segmented helper arm and broad mitten.
-      armShell(parent, materials, side, [0.075, 0.104, 0.115], -0.074);
-      box(parent, materials.cream, [0.057, 0.055, 0.079], [side * 0.014, -0.145, 0.006], 0.012);
-      armJoint(parent, materials, side, -0.176);
-      armShell(parent, materials, side, [0.098, 0.112, 0.137], -0.218);
-      addHand(parent, materials, side, 'mitten', -0.239);
-      break;
+    case 0:
+      beaconLantern(parent, materials, side);
+      return;
     case 1: // Exposed two-stage telescoping arm with compact pincer.
       cyl(parent, materials.cream, 0.025, 0.080, [side * 0.009, -0.062, 0], 10);
       cyl(parent, materials.charcoal, 0.030, 0.014, [side * 0.009, -0.095, 0], 10);
@@ -310,14 +405,9 @@ function armVariant(parent, materials, side, index) {
       box(parent, materials.teal, [0.048, 0.046, 0.010], [side * 0.009, -0.201, 0.060], 0.004);
       addHand(parent, materials, side, 'fork', -0.188);
       break;
-    case 3: // Short, heavy gauntlet ending in a broad paddle mitten.
-      armShell(parent, materials, side, [0.106, 0.092, 0.132], -0.055);
-      armJoint(parent, materials, side, -0.115);
-      armShell(parent, materials, side, [0.132, 0.130, 0.165], -0.174);
-      box(parent, materials.cream, [0.077, 0.073, 0.012], [0, -0.170, 0.091], 0.012);
-      cyl(parent, materials.charcoal, 0.034, 0.020, [0, -0.242, 0.012]);
-      addHand(parent, materials, side, 'paddle', -0.190);
-      break;
+    case 3:
+      sweeperBrush(parent, materials, side);
+      return;
     case 4:
       rescueJaws(parent, materials, side);
       return;
@@ -340,6 +430,9 @@ function armVariant(parent, materials, side, index) {
     case 9:
       vacuumBell(parent, materials, side);
       return;
+    case 10:
+      cargoBasket(parent, materials, side);
+      return;
     default: // Long tapered shell and an open forked explorer hand.
       armShell(parent, materials, side, [0.070, 0.120, 0.097], -0.075);
       cyl(parent, materials.charcoal, 0.022, 0.035, [0, -0.156, 0], 10);
@@ -353,7 +446,7 @@ function armVariant(parent, materials, side, index) {
 }
 
 export function createArmDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) throw new RangeError('Arm variantIndex must be 0–9');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Arm variantIndex must be 0–10');
   const group = root('arms', [0, 0.685, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]]) {
     socket(group, `arm.${sideName}`, [side * 0.165, 0, 0], shoulder);
@@ -366,12 +459,128 @@ export function createArmDesign(materials, variantIndex) {
   return group;
 }
 
-function foot(parent, materials, width, length, y, style) {
-  const z = style === 'toe-forward' ? 0.057 : 0.028;
-  box(parent, materials.charcoal, [width + 0.010, 0.020, length + 0.010], [0, y - 0.010, z], 0.008);
-  box(parent, materials.cream, [width, 0.030, length], [0, y + 0.009, z], 0.010);
-  if (style === 'boot' || style === 'toe-forward') {
-    box(parent, materials.orange, [width * 0.90, 0.048, length * 0.53], [0, y + 0.032, z + length * 0.19], 0.012);
+function foot(parent, materials, width, length, y) {
+  box(parent, materials.charcoal, [width + 0.010, 0.020, length + 0.010], [0, y - 0.010, 0.028], 0.008);
+  box(parent, materials.cream, [width, 0.030, length], [0, y + 0.009, 0.028], 0.010);
+}
+
+function magnetWalker(leg, materials, side) {
+  const housing = outline(THREE.Shape, [
+    [-0.027, -0.029], [0.023, -0.029], [0.054, -0.060], [0.056, -0.109],
+    [0.021, -0.166], [-0.003, -0.233], [-0.015, -0.322], [-0.003, -0.350],
+    [-0.075, -0.350], [-0.084, -0.318], [-0.077, -0.223], [-0.058, -0.123],
+  ]);
+  extrudeProfile(leg, materials.teal, housing, 0.092, 0.008).rotation.y = -Math.PI / 2;
+  cyl(leg, materials.charcoal, 0.026, 0.010, [side * 0.045, -0.090, 0.014], 14, 'x');
+  cyl(leg, materials.brass, 0.018, 0.006, [side * 0.051, -0.090, 0.014], 8, 'x');
+  for (const [y, z] of [[-0.157, 0.027], [-0.179, 0.018], [-0.201, 0.011]]) {
+    const bar = box(leg, materials.cream, [0.053, 0.010, 0.016], [0, y, z], 0.003);
+    bar.rotation.x = -0.47;
+  }
+
+  // The open sole gives each foot two separate forward contact poles.
+  const magnet = outline(THREE.Shape, [
+    [-0.059, -0.090], [-0.040, -0.110], [0.040, -0.110], [0.059, -0.090],
+    [0.062, 0.130], [0.052, 0.157], [0.023, 0.157], [0.023, 0.029],
+    [0.012, 0.011], [-0.012, 0.011], [-0.023, 0.029], [-0.023, 0.157],
+    [-0.052, 0.157], [-0.062, 0.130],
+  ]);
+  const sole = extrudeProfile(leg, materials.charcoal, magnet, 0.024, 0.004);
+  sole.rotation.x = Math.PI / 2;
+  sole.position.y = -0.393;
+  const casing = extrudeProfile(leg, materials.orange, magnet, 0.048, 0.006);
+  casing.rotation.x = Math.PI / 2;
+  casing.position.y = -0.364;
+  for (const x of [-0.042, 0.042]) {
+    box(leg, materials.silver, [0.039, 0.039, 0.050], [x, -0.358, 0.133], 0.005);
+    box(leg, materials.cream, [0.025, 0.008, 0.015], [x, -0.334, 0.092], 0.002);
+  }
+}
+
+function tripodTalons(leg, materials, side) {
+  turnedProfile(leg, materials.orange, [
+    [0, -0.159], [0.022, -0.159], [0.046, -0.126], [0.047, -0.103],
+    [0.037, -0.062], [0.020, -0.013], [0, -0.013],
+  ], [0, 0, 0.004]).scale.z = 1.37;
+  cyl(leg, materials.charcoal, 0.026, 0.101, [0, -0.137, 0.012], 12, 'x');
+  cyl(leg, materials.silver, 0.018, 0.010, [side * 0.052, -0.137, 0.012], 10, 'x');
+
+  const hubZ = -0.017;
+  const ankle = outline(THREE.Shape, [
+    [-0.009, -0.128], [0.020, -0.124], [0.037, -0.149], [0.008, -0.208],
+    [-0.035, -0.262], [-0.014, -0.300], [-0.022, -0.328], [-0.060, -0.324],
+    [-0.078, -0.265], [-0.051, -0.211],
+  ]);
+  extrudeProfile(leg, materials.teal, ankle, 0.045, 0.006).rotation.y = -Math.PI / 2;
+  rod(leg, materials.silver, 0.008, [0, -0.147, 0.039], [0, -0.309, hubZ]);
+  turnedProfile(leg, materials.charcoal, [
+    [0, -0.356], [0.033, -0.356], [0.040, -0.342], [0.040, -0.320],
+    [0.025, -0.301], [0, -0.301],
+  ], [0, 0, hubZ]);
+  cyl(leg, materials.brass, 0.017, 0.011, [0, -0.307, hubZ + 0.021], 10, 'z');
+
+  for (const [x, z] of [[-0.046 * side, 0.111], [0.048 * side, 0.129], [0, -0.111]]) {
+    const distance = Math.hypot(x, z - hubZ);
+    const toe = new THREE.Group();
+    toe.position.z = hubZ;
+    toe.rotation.y = Math.atan2(x, z - hubZ);
+    leg.add(toe);
+    const link = outline(THREE.Shape, [
+      [0.018, -0.323], [distance * 0.59, -0.322], [distance - 0.004, -0.351],
+      [distance + 0.012, -0.378], [distance - 0.007, -0.388], [distance - 0.022, -0.372],
+      [distance * 0.51, -0.351], [0.018, -0.348],
+    ]);
+    extrudeProfile(toe, materials.cream, link, 0.031, 0.004).rotation.y = -Math.PI / 2;
+    box(toe, materials.charcoal, [0.034, 0.022, 0.047], [0, -0.394, distance - 0.002], 0.006);
+    box(toe, materials.orange, [0.025, 0.011, 0.023], [0, -0.365, distance - 0.003], 0.003).rotation.x = 0.62;
+  }
+}
+
+function crankstep(leg, materials, side) {
+  const link = outline(THREE.Shape, [
+    [-0.039, -0.029], [0.008, -0.027], [0.024, -0.064], [0.048, -0.141],
+    [0.036, -0.178], [-0.005, -0.188], [-0.046, -0.160], [-0.063, -0.097],
+    [-0.054, -0.045],
+  ]);
+  extrudeProfile(leg, materials.cream, link, 0.079, 0.008).rotation.y = -Math.PI / 2;
+  for (const [y, z] of [[-0.077, 0.033], [-0.097, 0.039]]) {
+    box(leg, materials.charcoal, [0.051, 0.009, 0.010], [0, y, z], 0.002).rotation.x = -0.31;
+  }
+
+  const kneeY = -0.173;
+  const wheel = Array.from({ length: 12 }, (_, tooth) => (
+    [[0, 0.052], [0.20, 0.063], [0.56, 0.063], [0.76, 0.052]].map(([offset, radius]) => {
+      const angle = (tooth + offset) * Math.PI / 6;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    })
+  )).flat();
+  cyl(leg, materials.charcoal, 0.056, 0.064, [0, kneeY, 0.012], 24, 'z');
+  extrudeProfile(leg, materials.brass, outline(THREE.Shape, wheel), 0.025, 0.002)
+    .position.set(0, kneeY, 0.044);
+  cyl(leg, materials.charcoal, 0.043, 0.012, [0, kneeY, 0.060], 20, 'z');
+  for (const angle of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+    box(leg, materials.brass, [0.033, 0.012, 0.010],
+      [Math.cos(angle) * 0.026, kneeY + Math.sin(angle) * 0.026, 0.066], 0.003).rotation.z = angle;
+  }
+  cyl(leg, materials.silver, 0.016, 0.012, [0, kneeY, 0.074], 10, 'z');
+
+  const crank = outline(THREE.Shape, [
+    [0.031, -0.183], [0.037, -0.214], [-0.014, -0.260], [-0.045, -0.316],
+    [-0.050, -0.352], [-0.089, -0.351], [-0.082, -0.301], [-0.063, -0.242],
+    [-0.027, -0.193],
+  ]);
+  extrudeProfile(leg, materials.teal, crank, 0.073, 0.006).rotation.y = -Math.PI / 2;
+  rod(leg, materials.silver, 0.008, [0, -0.203, -0.009], [0, -0.325, -0.094]);
+  cyl(leg, materials.orange, 0.019, 0.014, [side * 0.037, -0.308, -0.062], 10, 'x');
+
+  const pedal = outline(THREE.Shape, [
+    [-0.130, -0.384], [-0.125, -0.358], [-0.090, -0.331], [-0.043, -0.332],
+    [-0.022, -0.351], [0.094, -0.351], [0.123, -0.363], [0.127, -0.384],
+  ]);
+  extrudeProfile(leg, materials.orange, pedal, 0.109, 0.007).rotation.y = -Math.PI / 2;
+  box(leg, materials.charcoal, [0.119, 0.023, 0.266], [0, -0.3935, -0.001], 0.006);
+  for (const z of [0.017, 0.049, 0.081]) {
+    box(leg, materials.teal, [0.092, 0.010, 0.014], [0, -0.343, z], 0.003);
   }
 }
 
@@ -513,12 +722,8 @@ function tandemRollers(leg, materials, side) {
 function legVariant(leg, materials, side, index) {
   receiver(leg, materials, hip, side);
   switch (index) {
-    case 0: // Classic two-piece scout boot.
-      box(leg, materials.cream, [0.082, 0.132, 0.103], [0, -0.094, -0.006], 0.014);
-      cyl(leg, materials.charcoal, 0.032, 0.018, [0, -0.176, 0], 10);
-      box(leg, materials.teal, [0.106, 0.136, 0.123], [0, -0.246, -0.010], 0.016);
-      box(leg, materials.cream, [0.044, 0.040, 0.009], [0, -0.244, 0.054], 0.004);
-      foot(leg, materials, 0.118, 0.219, -0.385, 'boot');
+    case 0:
+      magnetWalker(leg, materials, side);
       break;
     case 1: // Low crawler tread legs with broad, ribbed tracks.
       box(leg, materials.orange, [0.073, 0.120, 0.088], [0, -0.083, -0.005], 0.012);
@@ -526,14 +731,10 @@ function legVariant(leg, materials, side, index) {
       box(leg, materials.charcoal, [0.128, 0.156, 0.216], [0, -0.275, 0.026], 0.025);
       box(leg, materials.teal, [0.102, 0.115, 0.190], [0, -0.273, 0.030], 0.020);
       for (const y of [-0.327, -0.301, -0.275, -0.249, -0.223]) box(leg, materials.cream, [0.109, 0.009, 0.014], [0, y, 0.128], 0.003);
-      foot(leg, materials, 0.128, 0.226, -0.385, 'plain');
+      foot(leg, materials, 0.128, 0.226, -0.385);
       break;
-    case 2: // Slim piston limb with a small forward toe.
-      cyl(leg, materials.cream, 0.034, 0.101, [0, -0.071, 0], 10);
-      ring(leg, materials.brass, 0.035, 0.005, [0, -0.123, 0], 'y');
-      cyl(leg, materials.silver, 0.021, 0.122, [0, -0.196, 0.006], 10);
-      box(leg, materials.teal, [0.075, 0.100, 0.086], [0, -0.268, -0.008], 0.012);
-      foot(leg, materials, 0.097, 0.218, -0.385, 'toe-forward');
+    case 2:
+      tripodTalons(leg, materials, side);
       break;
     case 3: // Split shin with two parallel armored rails and visible center piston.
       box(leg, materials.orange, [0.093, 0.111, 0.098], [0, -0.077, 0], 0.014);
@@ -542,7 +743,7 @@ function legVariant(leg, materials, side, index) {
         box(leg, materials.teal, [0.036, 0.190, 0.108], [s * 0.030, -0.241, -0.002], 0.008);
         box(leg, materials.cream, [0.020, 0.080, 0.009], [s * 0.030, -0.247, 0.056], 0.004);
       }
-      foot(leg, materials, 0.123, 0.220, -0.385, 'plain');
+      foot(leg, materials, 0.123, 0.220, -0.385);
       break;
     case 4:
       harborBoot(leg, materials, side);
@@ -552,7 +753,7 @@ function legVariant(leg, materials, side, index) {
       cyl(leg, materials.cream, 0.023, 0.164, [0, -0.130, 0], 10);
       for (let n = 0; n < 5; n += 1) ring(leg, materials.teal, 0.033, 0.006, [0, -0.091 - n * 0.022, 0], 'y');
       box(leg, materials.orange, [0.089, 0.086, 0.105], [0, -0.262, -0.002], 0.013);
-      foot(leg, materials, 0.112, 0.205, -0.385, 'plain');
+      foot(leg, materials, 0.112, 0.205, -0.385);
       break;
     case 6:
       stabilizer(leg, materials, side);
@@ -562,6 +763,9 @@ function legVariant(leg, materials, side, index) {
       break;
     case 9:
       tandemRollers(leg, materials, side);
+      break;
+    case 10:
+      crankstep(leg, materials, side);
       break;
     default: // Digitigrade explorer leg with a raised heel and long toe.
       box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
@@ -574,7 +778,7 @@ function legVariant(leg, materials, side, index) {
 }
 
 export function createLegDesign(materials, variantIndex) {
-  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 9) throw new RangeError('Leg variantIndex must be 0–9');
+  if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Leg variantIndex must be 0–10');
   const group = root('legs', [0, 0.405, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]]) {
     socket(group, `leg.${sideName}`, [side * 0.075, 0, 0], hip);
