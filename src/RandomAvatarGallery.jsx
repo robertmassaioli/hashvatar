@@ -130,9 +130,15 @@ export default function RandomAvatarGallery({ onSelect }) {
   const [avatars, setAvatars] = useState([]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
+  const [isGenerating, setIsGenerating] = useState(true);
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setAvatars([]);
+    setProgress(0);
+    setError('');
+    setIsGenerating(true);
     async function generate() {
       try {
         const hashes = await makeRandomHashes();
@@ -140,11 +146,21 @@ export default function RandomAvatarGallery({ onSelect }) {
         if (!cancelled) setAvatars(previews);
       } catch (renderError) {
         if (!cancelled) setError(`Could not generate the avatar gallery: ${renderError.message}`);
+      } finally {
+        if (!cancelled) setIsGenerating(false);
       }
     }
     generate();
     return () => { cancelled = true; };
-  }, []);
+  }, [generation]);
+
+  function regenerate() {
+    setAvatars([]);
+    setProgress(0);
+    setError('');
+    setIsGenerating(true);
+    setGeneration((value) => value + 1);
+  }
 
   return (
     <div className="random-gallery-panel">
@@ -154,7 +170,12 @@ export default function RandomAvatarGallery({ onSelect }) {
           <h2>One hundred little robots.</h2>
           <p>Each avatar has its own SHA-256 hash. Select a card to open that exact design in the builder.</p>
         </div>
-        <span className="random-gallery-count">{avatars.length || (error ? '—' : `${progress} / 100`)} AVATARS</span>
+        <div className="random-gallery-actions">
+          <span className="random-gallery-count">{avatars.length || (error ? '—' : `${progress} / 100`)} AVATARS</span>
+          <button className="random-gallery-regenerate" type="button" onClick={regenerate} disabled={isGenerating}>
+            {isGenerating ? 'Generating…' : 'Regenerate 100 avatars'}
+          </button>
+        </div>
       </header>
 
       {error ? <p className="random-gallery-status is-error">{error}</p> : avatars.length < AVATAR_COUNT && <p className="random-gallery-status">Building lightweight 3D previews in your browser… {progress} / {AVATAR_COUNT}</p>}
