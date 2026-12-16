@@ -53,7 +53,7 @@ Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-styl
 | Legs | 11 |
 | Torso | 14 |
 | Arms | 11 |
-| Head shells | 14 |
+| Head shells | 15 |
 | Antenna sets | 11 |
 | Hairstyles | 15 |
 | Robot-eye designs | 11 |
@@ -62,11 +62,11 @@ Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-styl
 | Ears | 11 |
 | Color palettes | 8 |
 
-The current expanded catalog produces **375,004,032,480** selection tuples before considering camera angle or any additional color variation:
+The current expanded catalog produces **401,790,034,800** selection tuples before considering camera angle or any additional color variation:
 
-`11 × 14 × 11 × 14 × 11 × 15 × 11 × 9 × 11 × 11 × 8 = 375,004,032,480`
+`11 × 14 × 11 × 15 × 11 × 15 × 11 × 9 × 11 × 11 × 8 = 401,790,034,800`
 
-Excluding palettes, the current 118-choice catalog yields 46,875,504,060 geometry tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The catalog includes fourteen head shells and eleven separate antenna sets, while keeping their shared attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
+Excluding palettes, the current 119-choice catalog yields 50,223,754,350 theoretical geometry tuples. The fifteen head shells and eleven antenna sets share attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible. Q9 defines the visual coverage review.
 
 Each part should include a stable identifier, geometry/material reference, attachment transform or named socket, bounds, and any compatibility constraints. The initial scope should prefer parts that follow Proposal 002's common attachment and proportion conventions and can be freely combined, to avoid multiplying asset counts for special-case matches. A shared animation rig is not required for static assembly. For the paired groups named in Q3, one selection describes both sides for the first POC; this can be revisited before the full catalog. Count only valid, reachable recipes toward the million-combination goal.
 
@@ -115,7 +115,7 @@ Use that baseline to decide whether users need an optimization pass. If improvem
 
 1. **Lock the visual and technical direction:** Q1–Q3 and Q5–Q13 are resolved for the POC; use Proposal 002 for Q4's dimensional and compatibility contract.
 2. **Prove assembly:** create a small representative set of body and face parts, verify attachment rules, deterministic selection, desktop/mobile touch camera controls, and PNG capture in a browser spike.
-3. **Build the complete POC asset set:** create the agreed components and palettes, then validate every asset and manifest reference automatically. Review the reproducible visual coverage agreed under Q9. Exhaustive visual inspection of over 113 million tuples is not a practical exit criterion; sampling leaves residual combination risk.
+3. **Build the complete POC asset set:** create the agreed components and palettes, then validate every asset and manifest reference automatically. Use the reproducible visual sample defined in Q9 to review the catalog's geometry tuples.
 4. **Implement the frontend generator:** connect hash-to-recipe selection, asset loading, scene assembly, camera controls, and screenshot download.
 5. **Benchmark and tune:** measure deterministic selection, warm assembly, cold loading, frame rate, and screenshot output on desktop and mobile; decide from the baseline whether an optimization pass is needed.
 

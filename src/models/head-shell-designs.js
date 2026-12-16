@@ -470,6 +470,30 @@ function designGantry(g, m) {
   }
 }
 
+function designHexagon(g, m) {
+  // A lowered rear casting leaves the shared crown accessories behind the tall front rim.
+  shellPanel(g, m.teal, [
+    [-0.084, 0.027], [0.084, 0.027], [0.136, 0.127],
+    [0.082, 0.207], [-0.082, 0.207], [-0.136, 0.127],
+  ], -0.120, 0.107, 0.006);
+  roundedBox(g, m.charcoal, [0.052, 0.017, 0.054], [0, 0.219, 0], 0.005);
+
+  shellPanel(g, m.orange, [
+    [-0.082, 0.025], [0.082, 0.025], [0.140, 0.124],
+    [0.082, 0.223], [-0.082, 0.223], [-0.140, 0.124],
+  ], 0.085, 0.116, 0.006);
+  shellPanel(g, m.cream, [
+    [-0.067, 0.039], [0.067, 0.039], [0.116, 0.123],
+    [0.067, 0.207], [-0.067, 0.207], [-0.116, 0.123],
+  ], 0.111, 0.125, 0.003);
+
+  for (const side of [-1, 1]) {
+    cylinder(g, m.silver, [side * 0.136, 0.120, 0], 0.022, 0.023, 'x', 16);
+    cylinder(g, m.charcoal, [side * 0.145, 0.120, 0], 0.015, 0.009, 'x');
+    cylinder(g, m.brass, [side * 0.118, 0.149, 0.116], 0.005, 0.004, 'z', 10);
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
@@ -485,6 +509,7 @@ const designs = [
   designPorthole,
   designAnvil,
   designGantry,
+  designHexagon,
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */
