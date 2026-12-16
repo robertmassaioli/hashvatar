@@ -440,6 +440,40 @@ function designKeel(g, m) {
   frontPanel(g, m.cyan, 0, 0.279, 0.048, 0.040, 0.008, 0.004, 0.003);
 }
 
+function designConduit(g, m) {
+  roundedCase(g, m.charcoal, [0, 0.291, -0.046], [0.110, 0.037, 0.181], 0.016, 0.007);
+  for (const side of [-1, 1]) {
+    const brace = cylinderY(g, m.silver, [side * 0.092, 0.287, 0], 0.010, 0.135);
+    brace.rotation.z = side * -1.49;
+  }
+  roundedCase(g, m.teal, [0, 0.053, -0.025], [0.121, 0.035, 0.109], 0.016, 0.006);
+
+  // The manifold sweeps out from the rear yoke, across the chest, and back to the waist.
+  const path = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.020, 0.281, -0.088),
+    new THREE.Vector3(0.072, 0.246, -0.030),
+    new THREE.Vector3(0.077, 0.215, 0.050),
+    new THREE.Vector3(0.028, 0.177, 0.093),
+    new THREE.Vector3(-0.063, 0.131, 0.085),
+    new THREE.Vector3(-0.073, 0.089, 0.029),
+    new THREE.Vector3(-0.017, 0.060, -0.034),
+  ]);
+  mesh(g, new THREE.TubeGeometry(path, 44, 0.034, 14), m.orange, [0, 0, 0]);
+
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const [at, radius, length, material] of [
+    [0, 0.038, 0.021, m.charcoal],
+    [0.186, 0.040, 0.016, m.brass],
+    [0.480, 0.041, 0.021, m.charcoal],
+    [0.480, 0.043, 0.005, m.cyan],
+    [0.810, 0.039, 0.015, m.cream],
+    [1, 0.037, 0.017, m.charcoal],
+  ]) {
+    const cuff = cylinderY(g, material, path.getPointAt(at).toArray(), radius, length);
+    cuff.quaternion.setFromUnitVectors(up, path.getTangentAt(at));
+  }
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -454,6 +488,7 @@ const designs = [
   designGyroscope,
   designMantle,
   designKeel,
+  designConduit,
 ];
 
 /** Create a Pocket Pal torso silhouette. */
