@@ -35,14 +35,6 @@ export interface ComponentUserData {
 
 export type ComponentGroup = THREE.Group & { userData: ComponentUserData };
 
-/** Module-owned geometry is shared by component instances and must outlive them. */
-export const SHARED_GEOMETRIES = new WeakSet<THREE.BufferGeometry>();
-
-export function markSharedGeometry<T extends THREE.BufferGeometry>(geometry: T): T {
-  SHARED_GEOMETRIES.add(geometry);
-  return geometry;
-}
-
 export function isError(error: unknown): error is Error {
   return error instanceof Error;
 }

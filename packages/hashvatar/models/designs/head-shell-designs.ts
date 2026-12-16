@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { markSharedGeometry, type ComponentGroup, type MaterialSlot, type PocketPalMaterials, type Vec2, type Vec3 } from './types.js';
+import type { ComponentGroup, MaterialSlot, PocketPalMaterials, Vec2, Vec3 } from './types.js';
 
 const FACE_MOUNT = 'face-mount-v1';
-const sphere = markSharedGeometry(new THREE.SphereGeometry(1, 14, 10));
+const sphere = new THREE.SphereGeometry(1, 14, 10);
 
 function createRoot(): ComponentGroup {
   const group = new THREE.Group();

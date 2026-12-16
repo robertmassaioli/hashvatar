@@ -98,9 +98,10 @@ dist/
     index.js
     catalog.js
     load-models.js
-    shared/
-      geometry.js
-      materials.js
+    runtime.js
+    generated/
+      legs-01.js
+      ...
     parts/
       legs/legs-01.js
       legs/legs-02.js
@@ -136,11 +137,11 @@ For simpler integrations, `createHashvatarAvatar(selection)` wraps that same loa
 
 ## Granularity and shared code
 
-Split the current multi-variant factory files so each public component ID has one importable implementation module. Keep common geometry constructors, socket helpers, and material types in shared modules. Every selected component module imports the helpers it needs; the browser module loader or bundler resolves shared dependencies once.
+Give each public component ID one importable implementation module and one serialized geometry payload. Keep the canonical procedural design source in the repository and generate payloads at package build time. A small runtime helper reconstructs the selected payload and applies palette materials; it is shared across component modules. This avoids bundling the whole design family when only one ID is selected.
 
 Avoid a runtime expression such as `import('./parts/' + id)`: bundlers cannot reliably enumerate arbitrary paths, and it can create a large context chunk. Use explicit, generated loader entries or a generated manifest with literal `import()` targets. A build-time generator may write the repetitive ID map, but generated source must be deterministic, reviewable, and checked against the component manifest.
 
-The expected cold request set is the model loader/manifest, shared helpers, Three.js if not already present, and the ten selected component modules. A subsequent hash that reuses some of those IDs should fetch only previously unused component modules. A full catalog view is an intentional exception: opening it can request each model module as the viewer needs it.
+The expected cold request set is the model loader/manifest, shared helper, Three.js if not already present, and the ten selected component payloads. A subsequent hash that reuses some of those IDs should fetch only previously unused payloads. A full catalog view is an intentional exception: opening it requests every model as the viewer needs it.
 
 ## Demo behavior
 
@@ -153,9 +154,9 @@ The expected cold request set is the model loader/manifest, shared helpers, Thre
 
 ## Build and package changes
 
-1. Move the typed model primitives, component metadata, and factories from `src/models` into `packages/hashvatar/src/models` without changing geometry.
-2. Split each variant into a per-ID module and extract shared helpers. Generate the static loader map and manifest from one source of component IDs.
-3. Build the package with preserved ESM module files and declarations. Ensure dynamic imports remain separate package files in both local output and the packed tarball.
+1. Keep `src/models` as the canonical editable procedural design source and synchronize it into the package build input.
+2. Instantiate each factory during the package build and serialize each component ID's geometry to its own payload. Convert geometry to buffer geometry before serialization so custom vertex edits survive `ObjectLoader` reconstruction.
+3. Generate the static per-ID loader map and manifest from the same catalog, then build the package with preserved ESM files and declarations.
 4. Add `./models` conditional exports while keeping the existing `.` selector export independent. Keep React out of the package; make Three.js an optional peer dependency for the models subpath.
 5. Update the demo imports so its main avatar flow uses the lazy loader. Move full catalog imports behind the parts-tab boundary.
 6. Document browser bundler support, peer dependency installation, both factory and convenience-helper result types, and that a build may publish all chunks while the browser fetches only requested chunks.
@@ -172,9 +173,11 @@ Do not set a transfer-size budget before measuring. Record separately:
 
 Use a production build and a browser network trace with cache disabled, then repeat with a warm cache. Record compressed bytes, request count, module evaluation time, model construction time, and the number of component factories requested for representative hashes. Confirm a normal avatar loads ten selected model modules rather than all 119. Use the results to decide whether module consolidation or a GLB pipeline is warranted.
 
-### Initial production-build measurements
+### Production-build measurements (2026-12-17)
 
-The first production build reports an 856.01 kB JavaScript entry (230.77 kB gzip), which includes the demo and Three.js. Each selected per-ID wrapper is about 0.08–0.09 kB gzip. The five shared procedural family modules total about 27.92 kB gzip. The npm tarball dry run reports 51.1 kB compressed and 220.8 kB unpacked across 260 files. These are build artifact sizes; a browser network trace and module evaluation timings have not yet been captured.
+The production JavaScript entry is 944.80 kB minified (251.38 kB gzip), including the demo and shared runtime. Each component ID has its own dynamically imported geometry payload. Across the full library, individual component payloads range from 3.32 kB to 265.18 kB gzip. For one representative hash, the ten selected payloads total about 581.84 kB gzip. These are Vite build-artifact compressed sizes, not a captured browser transfer trace.
+
+`npm pack --dry-run` reports about 7.2 MB compressed and 106.0 MB unpacked across 490 files. The npm archive includes all built-in models; browser loading remains selection-based. Browser network transfer and module-evaluation timings have not yet been captured, so real-world request and startup measurements remain follow-up work.
 
 ## Migration sequence
 
@@ -188,9 +191,7 @@ The first production build reports an 856.01 kB JavaScript entry (230.77 kB gzip
 
 ## Implementation record
 
-The package now publishes a selector-only root and an optional `./models` entry with typed ID metadata, literal per-ID dynamic imports, a factory loader, and the assembled-avatar helper. The demo consumes the local package for its main avatar and defers the parts catalog, icon, pose, and random-avatar views until their tabs are opened. Three.js remains an optional model-subpath peer dependency. `npm test`, the production build, browser tab checks, and an npm pack dry run pass. Production-build sizes are recorded above; browser network and timing measurements remain to be captured.
-
-The current procedural geometry code is grouped into shared design modules by component family. Loading a selected part imports its ID wrapper and the shared family module; a future measurement can determine whether splitting individual design functions into smaller geometry chunks is worth the added source complexity.
+The package now publishes a selector-only root and an optional `./models` entry with typed ID metadata, literal per-ID dynamic imports, a factory loader, and the assembled-avatar helper. The demo consumes the package for its main avatar and defers the parts catalog, icon, pose, and random-avatar views until their tabs are opened. Three.js remains an optional model-subpath peer dependency. Build-time generation turns canonical design sources into distinct per-ID geometry payloads, so importing one ID does not import its sibling designs. `npm test`, the production build, browser tab checks, and an npm pack dry run pass. Build artifact sizes are recorded above; browser network and timing measurements remain to be captured.
 
 ## Validation and exit criteria
 

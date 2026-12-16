@@ -66,6 +66,10 @@ test('convenience helper assembles a full avatar and rejects unsupported IDs', a
   const avatar = await createHashvatarAvatar(selection);
   assert.equal(avatar.group.children.length, 10);
   assert.equal(avatar.group.children.find((part) => part.userData.slotId === 'head-shell').userData.variantIndex, 14);
+  const bounds = new THREE.Box3().setFromObject(avatar.group);
+  const size = bounds.getSize(new THREE.Vector3());
+  assert.ok(size.x < 0.8 && size.y < 1.1 && size.z < 0.8, 'serialized geometry should preserve authored component scales');
+  assert.ok(bounds.min.y > -0.03 && bounds.max.y < 1.1, 'the full avatar should remain within its one-metre design envelope');
   avatar.dispose();
 
   await assert.rejects(

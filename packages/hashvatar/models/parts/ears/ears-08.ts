@@ -1,2 +1,5 @@
-import { createEarDesign } from '../../designs/antenna-ear-designs.js';
-export const create = (materials: import('../../designs/types.js').PocketPalMaterials) => createEarDesign(materials, 7);
+import asset from '../../generated/ears-08.js';
+import { createComponentFromAsset } from '../../runtime.js';
+import type { PocketPalMaterials } from '../../types.js';
+
+export const create = (materials: PocketPalMaterials) => createComponentFromAsset(asset, materials, 'ears-08', 7);

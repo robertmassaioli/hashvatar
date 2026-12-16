@@ -1,4 +1,6 @@
 node_modules/
 dist/
+packages/hashvatar/build-assets/
+packages/hashvatar/models/generated/
 .dev-environment/
 .DS_Store

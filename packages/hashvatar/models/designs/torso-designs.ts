@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { markSharedGeometry, type ComponentGroup, type PocketPalMaterials, type Vec2, type Vec3 } from './types.js';
+import type { ComponentGroup, PocketPalMaterials, Vec2, Vec3 } from './types.js';
 
 const rootAnchor: Vec3 = [0, 0.405, 0];
 const sockets = {
@@ -10,8 +10,8 @@ const sockets = {
   neck: { position: [0, 0.330, 0], profile: 'joint-small-v1', role: 'parent' },
 };
 
-const sphere = markSharedGeometry(new THREE.SphereGeometry(1, 14, 10));
-const cylinder = markSharedGeometry(new THREE.CylinderGeometry(1, 1, 1, 16));
+const sphere = new THREE.SphereGeometry(1, 14, 10);
+const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
 
 function mesh(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, position: Vec3, scale?: Vec3): THREE.Mesh {
   const result = new THREE.Mesh(geometry, material);

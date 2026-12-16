@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { markSharedGeometry, type ComponentGroup, type PocketPalMaterials, type SocketProfile, type Vec2, type Vec3 } from './types.js';
+import type { ComponentGroup, PocketPalMaterials, SocketProfile, Vec2, Vec3 } from './types.js';
 
 const shoulder = { id: 'joint-medium-v1' as const, opening: 0.043, depth: 0.015 };
 const hip = { id: 'joint-large-v1' as const, opening: 0.052, depth: 0.018 };
-const sphere = markSharedGeometry(new THREE.SphereGeometry(1, 12, 8));
+const sphere = new THREE.SphereGeometry(1, 12, 8);
 
 function root(slotId: string, anchor: Vec3): ComponentGroup {
   const group = new THREE.Group();

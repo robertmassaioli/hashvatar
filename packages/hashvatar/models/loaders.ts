@@ -1,5 +1,5 @@
 import type { HashvatarSelection } from '../index.js';
-import type { ComponentGroup, PocketPalMaterials } from './designs/types.js';
+import type { ComponentGroup, PocketPalMaterials } from './types.js';
 
 export type ModelSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 export type HashvatarModelFactory = (materials: PocketPalMaterials) => ComponentGroup;

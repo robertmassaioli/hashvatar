@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import type { HashvatarSelection } from '../index.js';
-import { SHARED_GEOMETRIES, type ComponentGroup, type PocketPalMaterials } from './designs/types.js';
+import type { ComponentGroup, PocketPalMaterials } from './types.js';
+import { disposeComponentGeometry } from './runtime.js';
 import { POCKET_PAL_PALETTE_IDS } from './catalog.js';
 import { loadHashvatarModels } from './loaders.js';
 
 export { POCKET_PAL_MODEL_CATALOG, POCKET_PAL_PALETTE_IDS } from './catalog.js';
 export { loadHashvatarModels } from './loaders.js';
 export type { HashvatarModelFactory, LoadedHashvatarModels, ModelSlotId } from './loaders.js';
-export type { ComponentGroup, PocketPalMaterials } from './designs/types.js';
+export type { ComponentGroup, PocketPalMaterials } from './types.js';
 
 const palettes = [
   ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'],
@@ -45,9 +46,7 @@ export interface HashvatarAvatarInstance {
 
 /** Dispose component-owned geometries while keeping shared module geometries alive. */
 export function disposeHashvatarGroup(group: THREE.Object3D): void {
-  group.traverse((object) => {
-    if (object instanceof THREE.Mesh && !SHARED_GEOMETRIES.has(object.geometry)) object.geometry.dispose();
-  });
+  disposeComponentGeometry(group);
 }
 
 /** Load the selected models and assemble them using the selected bundled palette. */
