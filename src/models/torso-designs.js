@@ -375,18 +375,18 @@ function designMantle(g, m) {
 
   // A broad cowl puts the mass high and tapers into the exposed pistons.
   const cowl = new THREE.Shape();
-  cowl.moveTo(-0.143, 0.293);
-  cowl.quadraticCurveTo(-0.153, 0.291, -0.145, 0.268);
-  cowl.quadraticCurveTo(-0.137, 0.242, -0.106, 0.224);
-  cowl.quadraticCurveTo(-0.075, 0.209, -0.063, 0.183);
+  cowl.moveTo(-0.143, 0.301);
+  cowl.quadraticCurveTo(-0.158, 0.298, -0.142, 0.285);
+  cowl.quadraticCurveTo(-0.100, 0.266, -0.090, 0.230);
+  cowl.quadraticCurveTo(-0.080, 0.206, -0.063, 0.183);
   cowl.quadraticCurveTo(0, 0.169, 0.063, 0.183);
-  cowl.quadraticCurveTo(0.075, 0.209, 0.106, 0.224);
-  cowl.quadraticCurveTo(0.137, 0.242, 0.145, 0.268);
-  cowl.quadraticCurveTo(0.153, 0.291, 0.143, 0.293);
-  cowl.quadraticCurveTo(0.074, 0.307, 0, 0.294);
-  cowl.quadraticCurveTo(-0.074, 0.307, -0.143, 0.293);
+  cowl.quadraticCurveTo(0.080, 0.206, 0.090, 0.230);
+  cowl.quadraticCurveTo(0.100, 0.266, 0.142, 0.285);
+  cowl.quadraticCurveTo(0.158, 0.298, 0.143, 0.301);
+  cowl.quadraticCurveTo(0.074, 0.308, 0, 0.294);
+  cowl.quadraticCurveTo(-0.074, 0.308, -0.143, 0.301);
   cowl.closePath();
-  extrudePlate(g, m.cream, cowl, -0.124, 0.119, 0.016);
+  extrudePlate(g, m.cream, cowl, -0.124, 0.119, 0.014);
 
   castPlate(g, m.teal, [
     [-0.121, 0.277], [-0.075, 0.277], [-0.044, 0.245], [0.044, 0.245],
