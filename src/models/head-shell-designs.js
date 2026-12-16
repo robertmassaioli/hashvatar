@@ -368,6 +368,32 @@ function designSpool(g, m) {
   }
 }
 
+function designPorthole(g, m) {
+  const ring = new THREE.Shape();
+  ring.absellipse(0, 0.127, 0.144, 0.118, 0, 2 * Math.PI, false);
+  ring.closePath();
+  const aperture = new THREE.Path();
+  aperture.absellipse(0, 0.127, 0.122, 0.103, 0, 2 * Math.PI, true);
+  aperture.closePath();
+  ring.holes.push(aperture);
+
+  beveledShell(g, m.teal, ring, -0.116, 0.105, 0.004);
+  beveledShell(g, m.orange, ring, 0.100, 0.117, 0.003);
+
+  // Recessed spokes suspend the inner cabin and leave an opening around its face.
+  roundedBox(g, m.charcoal, [0.197, 0.153, 0.217], [0, 0.116, 0.004], 0.035);
+  roundedBox(g, m.cream, [0.200, 0.155, 0.026], [0, 0.116, 0.112], 0.032);
+  for (const side of [-1, 1]) {
+    for (const y of [0.087, 0.157]) {
+      roundedBox(g, m.silver, [0.053, 0.018, 0.049], [side * 0.111, y, -0.008], 0.006);
+    }
+    cylinder(g, m.silver, [side * 0.139, 0.120, 0], 0.026, 0.020, 'x', 16);
+    cylinder(g, m.brass, [side * 0.132, 0.108, 0.117], 0.006, 0.005, 'z', 10);
+    cylinder(g, m.glass, [side * 0.132, 0.151, 0.117], 0.007, 0.005, 'z', 12);
+    cylinder(g, m.cyan, [side * 0.132, 0.151, 0.120], 0.0035, 0.004, 'z', 10);
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
@@ -380,6 +406,7 @@ const designs = [
   designKeystone,
   designRidgeback,
   designSpool,
+  designPorthole,
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */
