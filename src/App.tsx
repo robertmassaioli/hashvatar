@@ -10,8 +10,9 @@ import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
 import ComponentCatalog from './ComponentCatalog';
 import AvatarIconStudy from './AvatarIconStudy';
+import PoseStudy from './PoseStudy';
 import RandomAvatarGallery from './RandomAvatarGallery';
-import { cameraPresets } from './poses/index';
+import { cameraPresets, poses } from './poses/index';
 import './styles.css';
 import type { AvatarRecipe, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
 import { errorMessage } from './models/types';
@@ -74,7 +75,7 @@ export default function App() {
   const [cameraView, setCameraView] = useState('three-quarter');
   const [interfacesAligned, setInterfacesAligned] = useState(0);
   const [generating, setGenerating] = useState(false);
-  const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'gallery'>('avatar');
+  const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'poses' | 'gallery'>('avatar');
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityMap>(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])) as VisibilityMap);
   const canvasRef = useRef<AvatarCanvasHandle | null>(null);
@@ -171,6 +172,7 @@ export default function App() {
           <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => setActiveTab('avatar')}>Avatar</button>
           <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>{MODEL_CHOICE_COUNT}</span></button>
           <button id="icons-tab" role="tab" aria-selected={activeTab === 'icons'} aria-controls="icons-panel" className={activeTab === 'icons' ? 'is-active' : ''} onClick={() => setActiveTab('icons')}>Avatar icons</button>
+          <button id="poses-tab" role="tab" aria-selected={activeTab === 'poses'} aria-controls="poses-panel" className={activeTab === 'poses' ? 'is-active' : ''} onClick={() => setActiveTab('poses')}>Poses <span>{Object.keys(poses).length}</span></button>
           <button id="gallery-tab" role="tab" aria-selected={activeTab === 'gallery'} aria-controls="gallery-panel" className={activeTab === 'gallery' ? 'is-active' : ''} onClick={() => { setGalleryOpened(true); setActiveTab('gallery'); }}>Random avatars <span>100</span></button>
         </nav>
 
@@ -279,6 +281,7 @@ export default function App() {
         </section>}
         {activeTab === 'parts' && <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><ComponentCatalog /></section>}
         {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><AvatarIconStudy recipe={recipe} paletteId={paletteId} /></section>}
+        {activeTab === 'poses' && <section id="poses-panel" role="tabpanel" aria-labelledby="poses-tab"><PoseStudy recipe={recipe} paletteId={paletteId} /></section>}
         <section id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" hidden={activeTab !== 'gallery'}>
           {galleryOpened && <RandomAvatarGallery onSelect={handleGallerySelect} />}
         </section>

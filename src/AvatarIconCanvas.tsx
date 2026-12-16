@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
 import { cameraPresets } from './poses/index';
-import type { CameraPreset } from './poses/index';
+import { poses } from './poses/index';
+import type { CameraPreset, RobotPose } from './poses/index';
 import type { HashvatarSelection } from '../packages/hashvatar/index';
 import type { AnimationMode, CameraView, IconShape } from './ui-types';
 import type { PocketPalMaterials } from './models/types';
@@ -24,8 +25,71 @@ function createBaseMaterials(): PocketPalMaterials {
   };
 }
 
-function createAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials): THREE.Group {
+function offsetTransform(parent: THREE.Object3D, child: THREE.Group, transform: RobotPose['pivots'][keyof RobotPose['pivots']]): void {
+  const pivot = new THREE.Group();
+  pivot.position.copy(child.position);
+  child.position.set(0, 0, 0);
+  pivot.add(child);
+  pivot.rotation.set(...transform.rotation);
+  pivot.position.add(new THREE.Vector3(...transform.translation));
+  parent.add(pivot);
+}
+
+function applyPose(avatar: THREE.Group, parts: Map<string, THREE.Group>, pose: RobotPose): void {
+  const torso = parts.get('torso');
+  if (torso) {
+    avatar.remove(torso);
+    offsetTransform(avatar, torso, pose.pivots.torso);
+  }
+
+  const arms = parts.get('arms');
+  if (arms) {
+    for (const side of ['left', 'right'] as const) {
+      const arm = arms.children.find((child) => child.name.startsWith(`${side} arm design`));
+      if (!(arm instanceof THREE.Group)) continue;
+      const upper = pose.pivots[`${side}UpperArm`];
+      const lower = pose.pivots[`${side}LowerArm`];
+      offsetTransform(arms, arm, {
+        rotation: upper.rotation.map((value, index) => value + lower.rotation[index]!) as [number, number, number],
+        translation: upper.translation.map((value, index) => value + lower.translation[index]!) as [number, number, number],
+      });
+    }
+  }
+
+  const legs = parts.get('legs');
+  if (legs) {
+    for (const side of ['left', 'right'] as const) {
+      const leg = legs.children.find((child) => child.name.startsWith(`${side} leg design`));
+      if (!(leg instanceof THREE.Group)) continue;
+      const upper = pose.pivots[`${side}UpperLeg`];
+      const lower = pose.pivots[`${side}LowerLeg`];
+      offsetTransform(legs, leg, {
+        rotation: upper.rotation.map((value, index) => value + lower.rotation[index]!) as [number, number, number],
+        translation: upper.translation.map((value, index) => value + lower.translation[index]!) as [number, number, number],
+      });
+    }
+  }
+
+  const headShell = parts.get('head-shell');
+  if (headShell) {
+    const headPivot = new THREE.Group();
+    headPivot.position.copy(headShell.position);
+    for (const slot of ['head-shell', 'antennae', 'hairstyle', 'robot-eyes', 'nose', 'mouth', 'ears']) {
+      const part = parts.get(slot);
+      if (!part) continue;
+      avatar.remove(part);
+      part.position.sub(headPivot.position);
+      headPivot.add(part);
+    }
+    headPivot.rotation.set(...pose.pivots.head.rotation);
+    headPivot.position.add(new THREE.Vector3(...pose.pivots.head.translation));
+    avatar.add(headPivot);
+  }
+}
+
+function createAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials, pose?: RobotPose): THREE.Group {
   const avatar = new THREE.Group();
+  const parts = new Map<string, THREE.Group>();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
     const option = POCKET_PAL_CATALOG[slot.catalogSlot].find((item) => item.id === componentId);
@@ -33,7 +97,9 @@ function createAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials)
     const part = option.create(materials);
     part.position.fromArray(part.userData.rootAnchor ?? [0, 0, 0]);
     avatar.add(part);
+    parts.set(slot.id, part);
   }
+  if (pose) applyPose(avatar, parts, pose);
   return avatar;
 }
 
@@ -88,10 +154,10 @@ interface AvatarIconCanvasProps {
   cameraView: CameraView;
   animationMode: AnimationMode;
   animationStart: number;
-  shouldAnimate?: boolean;
+  poseId?: string;
 }
 
-export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart }: AvatarIconCanvasProps) {
+export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart, poseId }: AvatarIconCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -139,7 +205,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     let extent: number;
     let cameraDirection: THREE.Vector3;
     try {
-      avatar = createAvatar(recipe, materials);
+      avatar = createAvatar(recipe, materials, poseId ? poses[poseId] : undefined);
       scene.add(avatar);
       const bounds = new THREE.Box3().setFromObject(avatar);
       boundsSize = bounds.getSize(new THREE.Vector3());
@@ -220,7 +286,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
       Object.values(materials).forEach((material) => material.dispose());
       renderer.dispose();
     };
-  }, [recipe, paletteId, cameraView, animationMode, animationStart]);
+  }, [recipe, paletteId, cameraView, animationMode, animationStart, poseId]);
 
   return (
     <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` } as CSSProperties}>

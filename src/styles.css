@@ -203,6 +203,21 @@ h1 em { color: #628278; font-weight: 500; }
 .icon-study-footnote { color: #89948d; font-family: var(--mono); font-size: 8px; }
 .icon-study-footnote { margin: 12px 0 0; text-align: center; }
 
+.pose-study { padding: 22px; border: 1px solid #d4ddd5; border-radius: 12px; background: #f4f7f1; box-shadow: 0 8px 30px #344c3e0a; }
+.pose-study-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding-bottom: 17px; border-bottom: 1px solid #dce3dc; }
+.pose-study-heading .eyebrow { margin-bottom: 7px; font-size: 9px; }
+.pose-study-heading h2 { margin: 0; font-size: 25px; font-weight: 650; letter-spacing: -.045em; }
+.pose-study-heading p:not(.eyebrow) { margin: 7px 0 0; color: #78847e; font-size: 11px; line-height: 1.5; }
+.pose-study-hash { color: #87938b; font-family: var(--mono); font-size: 9px; }
+.pose-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 17px; }
+.pose-card { min-width: 0; overflow: hidden; border: 1px solid #dce3dc; border-radius: 9px; background: #fbfcf8; }
+.pose-card .live-avatar-icon { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; background: radial-gradient(ellipse at 50% 44%, #f5f7f1 0, #e8eee8 78%, #e3eae3 100%); box-shadow: none; }
+.pose-card-copy { position: relative; min-height: 91px; padding: 10px 11px 12px; border-top: 1px solid #e3e8e1; }
+.pose-card-copy h3 { margin: 0; color: #35443d; font-size: 13px; font-weight: 650; }
+.pose-card-copy p { min-height: 27px; margin: 5px 0 9px; color: #78847e; font-size: 9px; line-height: 1.45; }
+.pose-card-copy code { color: #819087; font-family: var(--mono); font-size: 8px; }
+.pose-study-note { margin: 13px 0 0; color: #89948d; font-family: var(--mono); font-size: 8px; line-height: 1.5; }
+
 .build-notes { display: flex; align-items: center; gap: 25px; padding: 16px 3px 24px; color: #78847e; font-size: 8px; letter-spacing: .06em; }
 .build-notes > div { display: flex; align-items: center; gap: 7px; }
 .build-number { color: #b6c0b8; }
@@ -244,6 +259,9 @@ footer { min-height: 45px; display: flex; justify-content: space-between; align-
   .catalog-panel { padding: 14px; }
   .catalog-heading { align-items: stretch; flex-direction: column; gap: 12px; }
   .icon-study { padding: 14px; }
+  .pose-study { padding: 14px; }
+  .pose-study-heading { align-items: start; flex-direction: column; gap: 8px; }
+  .pose-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .icon-study-heading { align-items: start; flex-direction: column; gap: 12px; }
   .icon-study-controls { flex-wrap: wrap; }
   .icon-study-controls > span { width: 100%; margin: 0 0 3px; }
