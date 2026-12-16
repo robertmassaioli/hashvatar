@@ -12,7 +12,7 @@ None currently identified. Q1 and Q2 recommendations are accepted. Q3's staged s
 
 ## Status and scope
 
-**Status:** Decisions recorded; ready for implementation planning
+**Status:** Implemented
 **Date:** 2026-12-16  
 **Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Pocket Pal component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
 

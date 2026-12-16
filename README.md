@@ -3,13 +3,14 @@
 Hashvatar is a client-side project for deterministic, modular 3D avatars. It
 keeps the reusable hash-selection library separate from its browser demo:
 
-- [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free JavaScript
-  library that maps a SHA-256 digest to component and palette IDs.
+- [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free TypeScript
+  library that maps a SHA-256 digest to component and palette IDs. Its build
+  publishes ESM JavaScript and generated TypeScript declarations.
 - The repository root is a React and Vite demo app that builds the selected Pocket Pal
   from 119 component choices and eight color palettes. The catalog has
   401,790,034,800 possible component-and-palette recipes.
 
-The geometry is authored in JavaScript with Three.js primitives and shared
+The geometry is authored in TypeScript with Three.js primitives and shared
 materials. Named sockets follow [Proposal 002](./ai/proposals/002-component-interfaces.md).
 Enter a 64-character hexadecimal SHA-256 digest to choose an avatar. The demo
 also offers camera presets, part visibility, free orbit/zoom, and PNG capture.

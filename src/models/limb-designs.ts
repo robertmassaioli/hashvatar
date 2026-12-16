@@ -1,22 +1,23 @@
 import * as THREE from 'three';
+import type { ComponentGroup, PocketPalMaterials, SocketProfile, Vec2, Vec3 } from './types';
 
-const shoulder = { id: 'joint-medium-v1', opening: 0.043, depth: 0.015 };
-const hip = { id: 'joint-large-v1', opening: 0.052, depth: 0.018 };
+const shoulder = { id: 'joint-medium-v1' as const, opening: 0.043, depth: 0.015 };
+const hip = { id: 'joint-large-v1' as const, opening: 0.052, depth: 0.018 };
 const sphere = new THREE.SphereGeometry(1, 12, 8);
 
-function root(slotId, anchor) {
+function root(slotId: string, anchor: Vec3): ComponentGroup {
   const group = new THREE.Group();
   group.name = `Pocket Pal ${slotId}`;
   group.userData = { slotId, rootAnchor: anchor, sockets: {} };
-  return group;
+  return group as ComponentGroup;
 }
 
-function socket(group, id, position, profile) {
+function socket(group: THREE.Group, id: string, position: Vec3, profile: SocketProfile): void {
   group.userData.sockets[id] = { position, profile: profile.id, role: 'child' };
 }
 
-function box(parent, material, size, position, bevel = 0) {
-  let geometry = new THREE.BoxGeometry(...size);
+function box(parent: THREE.Object3D, material: THREE.Material, size: Vec3, position: Vec3, bevel = 0): THREE.Mesh {
+  let geometry: THREE.BufferGeometry = new THREE.BoxGeometry(...size);
   if (bevel > 0) {
     const shape = new THREE.Shape();
     const b = Math.min(bevel, size[0] / 4, size[1] / 4, size[2] / 4);
@@ -40,7 +41,7 @@ function box(parent, material, size, position, bevel = 0) {
   return mesh;
 }
 
-function ball(parent, material, position, scale) {
+function ball(parent: THREE.Object3D, material: THREE.Material, position: Vec3, scale: Vec3): THREE.Mesh {
   const mesh = new THREE.Mesh(sphere, material);
   mesh.position.set(...position);
   mesh.scale.set(...scale);
@@ -48,7 +49,7 @@ function ball(parent, material, position, scale) {
   return mesh;
 }
 
-function cyl(parent, material, radius, height, position, radial = 10, axis = 'y') {
+function cyl(parent: THREE.Object3D, material: THREE.Material, radius: number, height: number, position: Vec3, radial = 10, axis: 'x' | 'y' | 'z' = 'y'): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, radial), material);
   mesh.position.set(...position);
   if (axis === 'x') mesh.rotation.z = Math.PI / 2;
@@ -57,7 +58,7 @@ function cyl(parent, material, radius, height, position, radial = 10, axis = 'y'
   return mesh;
 }
 
-function ring(parent, material, radius, tube, position, axis = 'x') {
+function ring(parent: THREE.Object3D, material: THREE.Material, radius: number, tube: number, position: Vec3, axis: 'x' | 'y' | 'z' = 'x'): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, 12), material);
   mesh.position.set(...position);
   if (axis === 'x') mesh.rotation.y = Math.PI / 2;
@@ -66,13 +67,15 @@ function ring(parent, material, radius, tube, position, axis = 'x') {
   return mesh;
 }
 
-function outline(PathType, points) {
+function outline(PathType: typeof THREE.Shape, points: readonly Vec2[]): THREE.Shape;
+function outline(PathType: typeof THREE.Path, points: readonly Vec2[]): THREE.Path;
+function outline(PathType: typeof THREE.Shape | typeof THREE.Path, points: readonly Vec2[]): THREE.Shape | THREE.Path {
   const path = new PathType(points.map(([x, y]) => new THREE.Vector2(x, y)));
   path.closePath();
   return path;
 }
 
-function extrudeProfile(parent, material, shape, depth, bevel) {
+function extrudeProfile(parent: THREE.Object3D, material: THREE.Material, shape: THREE.Shape, depth: number, bevel: number): THREE.Mesh {
   const coreDepth = depth - 2 * bevel;
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: coreDepth, bevelSize: bevel, bevelThickness: bevel,
@@ -84,7 +87,7 @@ function extrudeProfile(parent, material, shape, depth, bevel) {
   return mesh;
 }
 
-function turnedProfile(parent, material, section, position) {
+function turnedProfile(parent: THREE.Object3D, material: THREE.Material, section: readonly Vec2[], position: Vec3): THREE.Mesh {
   const points = section.map(([radius, height]) => new THREE.Vector2(radius, height));
   const mesh = new THREE.Mesh(new THREE.LatheGeometry(points, 24), material);
   mesh.position.set(...position);
@@ -92,30 +95,33 @@ function turnedProfile(parent, material, section, position) {
   return mesh;
 }
 
-function rod(parent, material, radius, start, end) {
+function rod(parent: THREE.Object3D, material: THREE.Material, radius: number, start: Vec3, end: Vec3): THREE.Mesh {
   const from = new THREE.Vector3(...start);
   const to = new THREE.Vector3(...end);
   const axis = to.clone().sub(from);
   const mesh = cyl(parent, material, radius, axis.length(), from.lerp(to, 0.5).toArray(), 10);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize());
+  return mesh;
 }
 
-function receiver(parent, materials, profile, side) {
+function receiver(parent: THREE.Object3D, materials: PocketPalMaterials, profile: SocketProfile & { opening: number; depth: number }, side: number): void {
   const x = 0;
   cyl(parent, materials.charcoal, profile.opening * 0.54, 0.020, [x, 0, 0], 12, 'x');
   cyl(parent, materials.silver, profile.opening * 0.46, 0.004, [side * 0.010, 0, 0], 12, 'x');
   ring(parent, materials.charcoal, profile.opening * 0.44, 0.003, [side * 0.013, 0, 0]);
 }
 
-function armShell(parent, materials, side, kind, y) {
+function armShell(parent: THREE.Object3D, materials: PocketPalMaterials | THREE.Material, side: number, kind: Vec3, y: number): THREE.Mesh {
   const [w, h, d] = kind;
-  const shell = box(parent, materials.orange, [w, h, d], [side * 0.012, y, 0.005], 0.012);
+  const shellMaterial = materials instanceof THREE.Material ? materials : materials.orange;
+  const accentMaterial = materials instanceof THREE.Material ? materials : materials.teal;
+  const shell = box(parent, shellMaterial, [w, h, d], [side * 0.012, y, 0.005], 0.012);
   shell.rotation.z = side * -0.06;
-  box(parent, materials.teal, [w * 0.60, h * 0.19, 0.009], [side * 0.012, y, d * 0.50 + 0.004], 0.006);
+  box(parent, accentMaterial, [w * 0.60, h * 0.19, 0.009], [side * 0.012, y, d * 0.50 + 0.004], 0.006);
   return shell;
 }
 
-function addHand(parent, materials, side, style, y = -0.261) {
+function addHand(parent: THREE.Object3D, materials: PocketPalMaterials, side: number, style: string, y = -0.261): void {
   const cx = side * 0.012;
   if (style === 'pincer') {
     cyl(parent, materials.charcoal, 0.028, 0.020, [cx, y + 0.015, 0.008]);
@@ -135,7 +141,7 @@ function addHand(parent, materials, side, style, y = -0.261) {
   }
 }
 
-function beaconLantern(parent, materials, side) {
+function beaconLantern(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const boom = outline(THREE.Shape, [
     [0.018, -0.015], [0.024, 0.008], [0.060, 0.004], [0.096, -0.034],
     [0.102, -0.075], [0.074, -0.084], [0.065, -0.049], [0.044, -0.035], [0.023, -0.034],
@@ -171,7 +177,7 @@ function beaconLantern(parent, materials, side) {
   ring(parent, materials.brass, 0.041, 0.004, [x, -0.248, z], 'y');
 }
 
-function sweeperBrush(parent, materials, side) {
+function sweeperBrush(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const x = side * 0.080;
   const neck = outline(THREE.Shape, [
     [-0.034, -0.024], [-0.070, -0.042], [-0.079, -0.097], [-0.058, -0.128],
@@ -200,7 +206,7 @@ function sweeperBrush(parent, materials, side) {
   }
 }
 
-function cargoBasket(parent, materials, side) {
+function cargoBasket(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const x = side * 0.088;
   const hanger = outline(THREE.Shape, [
     [0.004, -0.008], [0.027, 0.007], [0.071, -0.013], [0.106, -0.051],
@@ -239,7 +245,7 @@ function cargoBasket(parent, materials, side) {
   box(parent, materials.teal, [0.046, 0.019, 0.008], [x, -0.186, 0.103], 0.003);
 }
 
-function rescueJaws(parent, materials, side) {
+function rescueJaws(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const yoke = extrudeProfile(parent, materials.teal, outline(THREE.Shape, [
     [0.006, -0.014], [0.032, -0.014], [0.064, -0.060], [0.056, -0.101],
     [0.074, -0.149], [0.061, -0.182], [0.028, -0.183], [0.014, -0.142],
@@ -265,7 +271,7 @@ function rescueJaws(parent, materials, side) {
     part.scale.x = side;
     part.position.z = 0.047;
   }
-  for (const [x, y, angle] of [[0.098, -0.233, -0.30], [0.090, -0.248, -0.70], [0.078, -0.262, -0.90]]) {
+  for (const [x, y, angle] of ([[0.098, -0.233, -0.30], [0.090, -0.248, -0.70], [0.078, -0.262, -0.90]] as [number, number, number][])) {
     const tooth = box(parent, materials.charcoal, [0.013, 0.009, 0.054],
       [side * x, y, 0.047], 0.002);
     tooth.rotation.z = side * angle;
@@ -275,7 +281,7 @@ function rescueJaws(parent, materials, side) {
   box(parent, materials.charcoal, [0.019, 0.004, 0.004], [side * 0.049, -0.174, 0.093]);
 }
 
-function shieldedPaddle(parent, materials, side) {
+function shieldedPaddle(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const x = side * 0.061;
   box(parent, materials.charcoal, [0.047, 0.037, 0.045], [side * 0.020, -0.019, 0], 0.008);
   const carrier = extrudeProfile(parent, materials.charcoal, outline(THREE.Shape, [
@@ -295,7 +301,7 @@ function shieldedPaddle(parent, materials, side) {
   ring(parent, materials.cream, 0.066, 0.004, [x, -0.144, 0.129], 'z');
   cyl(parent, materials.charcoal, 0.032, 0.012, [x, -0.144, 0.140], 16, 'z');
   cyl(parent, materials.brass, 0.020, 0.010, [x, -0.144, 0.148], 8, 'z');
-  for (const [dx, dy] of [[0, 0.050], [0.050, 0], [0, -0.050], [-0.050, 0]]) {
+  for (const [dx, dy] of ([[0, 0.050], [0.050, 0], [0, -0.050], [-0.050, 0]] as Vec2[])) {
     cyl(parent, materials.silver, 0.005, 0.006, [x + dx, -0.144 + dy, 0.137], 8, 'z');
   }
   cyl(parent, materials.silver, 0.024, 0.114, [x, -0.190, 0.064], 12, 'z');
@@ -315,7 +321,7 @@ function shieldedPaddle(parent, materials, side) {
   }
 }
 
-function gimbalScanner(parent, materials, side) {
+function gimbalScanner(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const frame = outline(THREE.Shape, [
     [-0.004, -0.007], [0.017, -0.005], [0.048, -0.038], [0.060, -0.098],
     [0.104, -0.136], [0.124, -0.178], [0.125, -0.231], [0.092, -0.271],
@@ -349,11 +355,11 @@ function gimbalScanner(parent, materials, side) {
   cyl(parent, materials.brass, 0.006, 0.006, [x, -0.226, 0.085], 10, 'z');
 }
 
-function vacuumBell(parent, materials, side) {
-  const hosePath = new THREE.CatmullRomCurve3([
+function vacuumBell(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+  const hosePath = new THREE.CatmullRomCurve3(([
     [0.006, -0.006, 0], [0.025, -0.026, -0.012], [0.046, -0.053, -0.034],
     [0.065, -0.082, -0.040], [0.074, -0.121, -0.023],
-  ].map(([x, y, z]) => new THREE.Vector3(side * x, y, z)));
+  ] as Vec3[]).map(([x, y, z]) => new THREE.Vector3(side * x, y, z)));
   parent.add(new THREE.Mesh(new THREE.TubeGeometry(hosePath, 16, 0.016, 10), materials.charcoal));
   const x = side * 0.074;
   const inlet = cyl(parent, materials.brass, 0.023, 0.019, [x, -0.110, -0.029], 12);
@@ -383,7 +389,7 @@ function vacuumBell(parent, materials, side) {
   cuff.scale.y = 1.42;
 }
 
-function armVariant(parent, materials, side, index) {
+function armVariant(parent: THREE.Object3D, materials: PocketPalMaterials, side: number, index: number): void {
   receiver(parent, materials, shoulder, side);
   switch (index) {
     case 0:
@@ -445,10 +451,10 @@ function armVariant(parent, materials, side, index) {
   box(parent, materials.silver, [0.023, 0.076, 0.006], [0, -0.149, -0.114], 0.002);
 }
 
-export function createArmDesign(materials, variantIndex) {
+export function createArmDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Arm variantIndex must be 0–10');
   const group = root('arms', [0, 0.685, 0]);
-  for (const [sideName, side] of [['left', 1], ['right', -1]]) {
+  for (const [sideName, side] of [['left', 1], ['right', -1]] as const) {
     socket(group, `arm.${sideName}`, [side * 0.165, 0, 0], shoulder);
     const arm = new THREE.Group();
     arm.name = `${sideName} arm design ${variantIndex + 1}`;
@@ -459,12 +465,12 @@ export function createArmDesign(materials, variantIndex) {
   return group;
 }
 
-function foot(parent, materials, width, length, y) {
+function foot(parent: THREE.Object3D, materials: PocketPalMaterials, width: number, length: number, y: number): void {
   box(parent, materials.charcoal, [width + 0.010, 0.020, length + 0.010], [0, y - 0.010, 0.028], 0.008);
   box(parent, materials.cream, [width, 0.030, length], [0, y + 0.009, 0.028], 0.010);
 }
 
-function magnetWalker(leg, materials, side) {
+function magnetWalker(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const housing = outline(THREE.Shape, [
     [-0.027, -0.029], [0.023, -0.029], [0.054, -0.060], [0.056, -0.109],
     [0.021, -0.166], [-0.003, -0.233], [-0.015, -0.322], [-0.003, -0.350],
@@ -473,7 +479,7 @@ function magnetWalker(leg, materials, side) {
   extrudeProfile(leg, materials.teal, housing, 0.092, 0.008).rotation.y = -Math.PI / 2;
   cyl(leg, materials.charcoal, 0.026, 0.010, [side * 0.045, -0.090, 0.014], 14, 'x');
   cyl(leg, materials.brass, 0.018, 0.006, [side * 0.051, -0.090, 0.014], 8, 'x');
-  for (const [y, z] of [[-0.157, 0.027], [-0.179, 0.018], [-0.201, 0.011]]) {
+  for (const [y, z] of ([[-0.157, 0.027], [-0.179, 0.018], [-0.201, 0.011]] as Vec2[])) {
     const bar = box(leg, materials.cream, [0.053, 0.010, 0.016], [0, y, z], 0.003);
     bar.rotation.x = -0.47;
   }
@@ -497,7 +503,7 @@ function magnetWalker(leg, materials, side) {
   }
 }
 
-function tripodTalons(leg, materials, side) {
+function tripodTalons(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   turnedProfile(leg, materials.orange, [
     [0, -0.159], [0.022, -0.159], [0.046, -0.126], [0.047, -0.103],
     [0.037, -0.062], [0.020, -0.013], [0, -0.013],
@@ -519,7 +525,7 @@ function tripodTalons(leg, materials, side) {
   ], [0, 0, hubZ]);
   cyl(leg, materials.brass, 0.017, 0.011, [0, -0.307, hubZ + 0.021], 10, 'z');
 
-  for (const [x, z] of [[-0.046 * side, 0.111], [0.048 * side, 0.129], [0, -0.111]]) {
+  for (const [x, z] of ([[-0.046 * side, 0.111], [0.048 * side, 0.129], [0, -0.111]] as Vec2[])) {
     const distance = Math.hypot(x, z - hubZ);
     const toe = new THREE.Group();
     toe.position.z = hubZ;
@@ -536,22 +542,22 @@ function tripodTalons(leg, materials, side) {
   }
 }
 
-function crankstep(leg, materials, side) {
+function crankstep(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   const link = outline(THREE.Shape, [
     [-0.039, -0.029], [0.008, -0.027], [0.024, -0.064], [0.048, -0.141],
     [0.036, -0.178], [-0.005, -0.188], [-0.046, -0.160], [-0.063, -0.097],
     [-0.054, -0.045],
   ]);
   extrudeProfile(leg, materials.cream, link, 0.079, 0.008).rotation.y = -Math.PI / 2;
-  for (const [y, z] of [[-0.077, 0.033], [-0.097, 0.039]]) {
+  for (const [y, z] of ([[-0.077, 0.033], [-0.097, 0.039]] as Vec2[])) {
     box(leg, materials.charcoal, [0.051, 0.009, 0.010], [0, y, z], 0.002).rotation.x = -0.31;
   }
 
   const kneeY = -0.173;
-  const wheel = Array.from({ length: 12 }, (_, tooth) => (
-    [[0, 0.052], [0.20, 0.063], [0.56, 0.063], [0.76, 0.052]].map(([offset, radius]) => {
+  const wheel: Vec2[] = Array.from({ length: 12 }, (_, tooth) => (
+    ([[0, 0.052], [0.20, 0.063], [0.56, 0.063], [0.76, 0.052]] as [number, number][]).map(([offset, radius]) => {
       const angle = (tooth + offset) * Math.PI / 6;
-      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius] as Vec2;
     })
   )).flat();
   cyl(leg, materials.charcoal, 0.056, 0.064, [0, kneeY, 0.012], 24, 'z');
@@ -584,7 +590,7 @@ function crankstep(leg, materials, side) {
   }
 }
 
-function harborBoot(leg, materials, side) {
+function harborBoot(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   cyl(leg, materials.charcoal, 0.028, 0.107, [0, -0.056, -0.006], 12);
   turnedProfile(leg, materials.teal, [
     [0.027, -0.304], [0.039, -0.290], [0.040, -0.248], [0.034, -0.190],
@@ -620,7 +626,7 @@ function harborBoot(leg, materials, side) {
   }
 }
 
-function stabilizer(leg, materials, side) {
+function stabilizer(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   cyl(leg, materials.charcoal, 0.027, 0.098, [0, -0.052, 0], 12);
   const frame = outline(THREE.Shape, [
     [-0.017, -0.088], [0.014, -0.075], [0.030, -0.109], [0.059, -0.316],
@@ -637,7 +643,7 @@ function stabilizer(leg, materials, side) {
   // Stagger the pads fore and aft so the rocker sits over two distinct contact patches.
   const rocker = box(leg, materials.silver, [0.045, 0.021, 0.166], [0, -0.357, 0], 0.008);
   rocker.rotation.y = side * -0.34;
-  for (const [x, z] of [[side * -0.025, 0.066], [side * 0.025, -0.066]]) {
+  for (const [x, z] of ([[side * -0.025, 0.066], [side * 0.025, -0.066]] as Vec2[])) {
     turnedProfile(leg, materials.charcoal, [
       [0, -0.405], [0.035, -0.405], [0.042, -0.397], [0.042, -0.389], [0.036, -0.382], [0, -0.382],
     ], [x, 0, z]).scale.z = 1.27;
@@ -647,7 +653,7 @@ function stabilizer(leg, materials, side) {
   }
 }
 
-function digitigrade(leg, materials) {
+function digitigrade(leg: THREE.Object3D, materials: PocketPalMaterials): void {
   box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
   rod(leg, materials.charcoal, 0.017, [0, -0.110, 0], [0, -0.163, 0]);
   cyl(leg, materials.charcoal, 0.027, 0.018, [0, -0.135, 0], 10);
@@ -666,7 +672,7 @@ function digitigrade(leg, materials) {
   box(leg, materials.charcoal, [0.105, 0.018, 0.178], [0, -0.396, 0.047], 0.006);
 }
 
-function flexureRunner(leg, materials) {
+function flexureRunner(leg: THREE.Object3D, materials: PocketPalMaterials): void {
   turnedProfile(leg, materials.teal, [
     [0, -0.136], [0.029, -0.136], [0.035, -0.122], [0.038, -0.076],
     [0.025, -0.035], [0.019, -0.014], [0, -0.014],
@@ -702,7 +708,7 @@ function flexureRunner(leg, materials) {
   }
 }
 
-function tandemRollers(leg, materials, side) {
+function tandemRollers(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
   turnedProfile(leg, materials.cream, [
     [0, -0.169], [0.025, -0.169], [0.039, -0.149], [0.042, -0.094],
     [0.034, -0.055], [0.024, -0.017], [0, -0.017],
@@ -721,7 +727,7 @@ function tandemRollers(leg, materials, side) {
   cyl(leg, materials.silver, 0.017, 0.099, [0, -0.209, -0.007], 12, 'x');
   cyl(leg, materials.brass, 0.012, 0.012, [side * 0.052, -0.209, -0.007], 10, 'x');
 
-  for (const [z, radius] of [[0.076, 0.049], [-0.075, 0.063]]) {
+  for (const [z, radius] of ([[0.076, 0.049], [-0.075, 0.063]] as Vec2[])) {
     const y = -0.405 + radius;
     const tire = turnedProfile(leg, materials.charcoal, [
       [0, -0.037], [radius - 0.011, -0.037], [radius, -0.030], [radius, 0.030],
@@ -738,7 +744,7 @@ function tandemRollers(leg, materials, side) {
   }
 }
 
-function legVariant(leg, materials, side, index) {
+function legVariant(leg: THREE.Object3D, materials: PocketPalMaterials, side: number, index: number): void {
   receiver(leg, materials, hip, side);
   switch (index) {
     case 0:
@@ -800,10 +806,10 @@ function legVariant(leg, materials, side, index) {
   }
 }
 
-export function createLegDesign(materials, variantIndex) {
+export function createLegDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Leg variantIndex must be 0–10');
   const group = root('legs', [0, 0.405, 0]);
-  for (const [sideName, side] of [['left', 1], ['right', -1]]) {
+  for (const [sideName, side] of [['left', 1], ['right', -1]] as const) {
     socket(group, `leg.${sideName}`, [side * 0.075, 0, 0], hip);
     const leg = new THREE.Group();
     leg.name = `${sideName} leg design ${variantIndex + 1}`;

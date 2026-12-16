@@ -1,20 +1,21 @@
 import * as THREE from 'three';
+import type { ComponentGroup, ComponentSocket, MaterialSlot, PocketPalMaterials, SocketRole, Vec2, Vec3 } from './types';
 
 const FACE_MOUNT = 'face-mount-v1';
 const sphere = new THREE.SphereGeometry(1, 12, 8);
 
-function component(slotId, rootAnchor, sockets) {
+function component(slotId: string, rootAnchor: Vec3, sockets: Record<string, ComponentSocket>): ComponentGroup {
   const group = new THREE.Group();
   group.name = `Pocket Pal ${slotId}`;
   group.userData = { slotId, rootAnchor, sockets };
-  return group;
+  return group as ComponentGroup;
 }
 
-function faceSocket(role, position = [0, 0, 0]) {
+function faceSocket(role: SocketRole, position: Vec3 = [0, 0, 0]): ComponentSocket {
   return { position, profile: FACE_MOUNT, role };
 }
 
-function box(parent, material, size, position) {
+function box(parent: THREE.Object3D, material: THREE.Material, size: Vec3, position: Vec3, _bevel = 0): THREE.Mesh {
   const geometry = new THREE.BoxGeometry(...size);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...position);
@@ -22,12 +23,12 @@ function box(parent, material, size, position) {
   return mesh;
 }
 
-function plate(parent, material, profile, depth, position, bevel = 0.001) {
+function plate(parent: THREE.Object3D, material: THREE.Material, profile: readonly Vec2[], depth: number, position: Vec3, bevel = 0.001): THREE.Mesh {
   const shape = new THREE.Shape(profile.map(([x, y]) => new THREE.Vector2(x, y)));
   return shapedPlate(parent, material, shape, depth, position, bevel);
 }
 
-function shapedPlate(parent, material, shape, depth, position, bevel) {
+function shapedPlate(parent: THREE.Object3D, material: THREE.Material, shape: THREE.Shape, depth: number, position: Vec3, bevel: number): THREE.Mesh {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelSize: bevel,
@@ -41,7 +42,7 @@ function shapedPlate(parent, material, shape, depth, position, bevel) {
   return mesh;
 }
 
-function ball(parent, material, position, scale) {
+function ball(parent: THREE.Object3D, material: THREE.Material, position: Vec3, scale: Vec3): THREE.Mesh {
   const mesh = new THREE.Mesh(sphere, material);
   mesh.position.set(...position);
   mesh.scale.set(...scale);
@@ -49,7 +50,7 @@ function ball(parent, material, position, scale) {
   return mesh;
 }
 
-function rod(parent, material, start, end, radius = 0.004, radialSegments = 8) {
+function rod(parent: THREE.Object3D, material: THREE.Material, start: Vec3, end: Vec3, radius = 0.004, radialSegments = 8): THREE.Mesh {
   const a = new THREE.Vector3(...start);
   const b = new THREE.Vector3(...end);
   const direction = b.clone().sub(a);
@@ -63,7 +64,7 @@ function rod(parent, material, start, end, radius = 0.004, radialSegments = 8) {
   return mesh;
 }
 
-function ring(parent, material, radius, tube, position, rotation = [0, 0, 0]) {
+function ring(parent: THREE.Object3D, material: THREE.Material, radius: number, tube: number, position: Vec3, rotation: Vec3 = [0, 0, 0]): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 6, 14), material);
   mesh.position.set(...position);
   mesh.rotation.set(...rotation);
@@ -71,7 +72,7 @@ function ring(parent, material, radius, tube, position, rotation = [0, 0, 0]) {
   return mesh;
 }
 
-function cylinderX(parent, material, radius, depth, position, segments = 12) {
+function cylinderX(parent: THREE.Object3D, material: THREE.Material, radius: number, depth: number, position: Vec3, segments = 12): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, depth, segments), material);
   mesh.rotation.z = Math.PI / 2;
   mesh.position.set(...position);
@@ -79,7 +80,7 @@ function cylinderX(parent, material, radius, depth, position, segments = 12) {
   return mesh;
 }
 
-function antennaRoot(materials) {
+function antennaRoot(materials: PocketPalMaterials): ComponentGroup {
   const group = component('antennae', [0, 0.985, 0], {
     'head.hair': faceSocket('child'),
   });
@@ -87,10 +88,10 @@ function antennaRoot(materials) {
   // avatar Y = 1.000 m (the canonical top of the one-metre Pocket Pal).
   box(group, materials.orange, [0.050, 0.012, 0.050], [0, -0.018, 0]);
   box(group, materials.charcoal, [0.036, 0.008, 0.036], [0, -0.008, 0]);
-  return group;
+  return group as ComponentGroup;
 }
 
-function makeAntennaVariant(group, materials, index) {
+function makeAntennaVariant(group: THREE.Group, materials: PocketPalMaterials, index: number): void {
   const dark = materials.charcoal;
   const accent = materials.orange;
   const light = materials.cream;
@@ -141,13 +142,13 @@ function makeAntennaVariant(group, materials, index) {
       // The raised bridge clears the horizontal crown hoop while keeping the
       // comb inside the antenna depth envelope.
       box(group, dark, [0.035, 0.008, 0.050], [0, -0.0068, 0.021]);
-      const comb = [
+      const comb: Vec2[] = [
         [-0.036, -0.009], [-0.036, 0.008], [-0.020, 0.008], [-0.020, -0.003],
         [-0.009, -0.003], [-0.009, 0.013], [0.009, 0.013], [0.009, -0.003],
         [0.020, -0.003], [0.020, 0.008], [0.036, 0.008], [0.036, -0.009],
       ];
       plate(group, metal, comb, 0.011, [0, 0, 0.045], 0.0012);
-      for (const [x, y, material] of [[-0.028, 0.003, accent], [0, 0.005, signal], [0.028, 0.003, accent]]) {
+      for (const [x, y, material] of [[-0.028, 0.003, accent], [0, 0.005, signal], [0.028, 0.003, accent]] as [number, number, THREE.Material][]) {
         box(group, material, [0.010, 0.005, 0.003], [x, y, 0.0525]);
       }
       break;
@@ -171,7 +172,7 @@ function makeAntennaVariant(group, materials, index) {
       vane.rotation.y = -0.24;
       group.add(vane);
       box(group, dark, [0.029, 0.007, 0.030], [0, -0.009, 0.018]);
-      const fin = [
+      const fin: Vec2[] = [
         [-0.022, -0.009], [-0.018, -0.004], [0.012, 0.011], [0.055, 0.013],
         [0.041, 0.000], [0.024, -0.003], [0.014, -0.009],
       ];
@@ -203,15 +204,15 @@ function makeAntennaVariant(group, materials, index) {
     }
     case 9: { // A flat rectangular spiral with a contrasting terminal.
       box(group, dark, [0.022, 0.006, 0.028], [0, -0.007, 0.016]);
-      const spiral = [
+      const spiral: Vec3[] = [
         [0, -0.006, 0.019], [0, 0.010, 0.031], [-0.029, 0.010, 0.031],
         [-0.029, 0.010, -0.014], [0.030, 0.010, -0.014],
         [0.030, 0.010, 0.020], [0.010, 0.010, 0.020], [0.010, 0.010, -0.002],
         [0.021, 0.010, -0.002],
       ];
       for (let step = 1; step < spiral.length; step += 1) {
-        rod(group, metal, spiral[step - 1], spiral[step], 0.0025);
-        ball(group, step === spiral.length - 1 ? signal : accent, spiral[step], [0.003, 0.003, 0.003]);
+        rod(group, metal, spiral[step - 1]!, spiral[step]!, 0.0025);
+        ball(group, step === spiral.length - 1 ? signal : accent, spiral[step]!, [0.003, 0.003, 0.003]);
       }
       break;
     }
@@ -241,8 +242,8 @@ function makeAntennaVariant(group, materials, index) {
       frame.holes.push(opening);
       shapedPlate(panel, dark, frame, 0.013, [0, 0, 0], 0.0014);
 
-      const louver = [[-0.007, -0.007], [0.002, -0.007], [0.007, 0.006], [-0.002, 0.006]];
-      for (const [x, material] of [[-0.018, metal], [0, light], [0.018, accent]]) {
+      const louver: Vec2[] = [[-0.007, -0.007], [0.002, -0.007], [0.007, 0.006], [-0.002, 0.006]];
+      for (const [x, material] of [[-0.018, metal], [0, light], [0.018, accent]] as [number, THREE.Material][]) {
         plate(panel, material, louver, 0.008, [x, 0, 0.004], 0.0008);
       }
       ball(panel, signal, [0.026, -0.0085, 0.0075], [0.0025, 0.0012, 0.0015]);
@@ -252,7 +253,7 @@ function makeAntennaVariant(group, materials, index) {
 }
 
 /** Create a small, individually shaped crown antenna. */
-export function createAntennaDesign(materials, variantIndex) {
+export function createAntennaDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) {
     throw new RangeError('Antenna variantIndex must be 0–10');
   }
@@ -265,14 +266,14 @@ export function createAntennaDesign(materials, variantIndex) {
   return group;
 }
 
-function earRoot() {
+function earRoot(): ComponentGroup {
   return component('ears', [0, 0.855, 0], {
     'head.ear.left': faceSocket('child', [0.150, 0, 0]),
     'head.ear.right': faceSocket('child', [-0.150, 0, 0]),
   });
 }
 
-function earPod(parent, materials, side, style, y = 0, z = 0.005) {
+function earPod(parent: THREE.Object3D, materials: PocketPalMaterials, side: number, style: string, y = 0, z = 0.005): void {
   const pod = new THREE.Group();
   pod.position.set(side * 0.018, y, z);
   parent.add(pod);
@@ -306,14 +307,14 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
     speaker.scale.x = side;
     speaker.rotation.y = side * 0.26;
     pod.add(speaker);
-    const housing = [[-0.021, 0.009], [-0.007, 0.023], [0.028, 0.014], [0.046, -0.009],
+    const housing: Vec2[] = [[-0.021, 0.009], [-0.007, 0.023], [0.028, 0.014], [0.046, -0.009],
       [0.035, -0.053], [0.018, -0.073], [0.001, -0.066], [-0.015, -0.037]];
     plate(speaker, materials.teal, housing, 0.046, [0, 0, 0.006], 0.003);
-    const grille = [[-0.007, 0.005], [0.021, 0.003], [0.033, -0.013], [0.025, -0.044],
+    const grille: Vec2[] = [[-0.007, 0.005], [0.021, 0.003], [0.033, -0.013], [0.025, -0.044],
       [0.013, -0.060], [0.002, -0.050], [-0.009, -0.026]];
     plate(speaker, materials.charcoal, grille, 0.008, [0, 0, 0.033], 0.0015);
-    for (const [x, y, height] of [[0, -0.023, 0.043], [0.008, -0.026, 0.052],
-      [0.016, -0.027, 0.052], [0.024, -0.023, 0.034]]) {
+  for (const [x, y, height] of ([[0, -0.023, 0.043], [0.008, -0.026, 0.052],
+      [0.016, -0.027, 0.052], [0.024, -0.023, 0.034]] as [number, number, number][])) {
       box(speaker, materials.cream, [0.003, height, 0.004], [x, y, 0.039]);
     }
   } else if (style === 'fin') {
@@ -345,7 +346,7 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
     fan.scale.x = side;
     pod.add(fan);
     ball(fan, materials.charcoal, [-0.006, 0, 0.006], [0.025, 0.024, 0.023]);
-    const blades = [
+    const blades: { tip: Vec2; profile: Vec2[]; z: number; material: THREE.Material }[] = [
       { tip: [0.050, 0.062], profile: [[-0.012, 0.005], [0.004, 0.039], [0.050, 0.062], [0.043, 0.036], [0.006, 0.001]], z: -0.006, material: materials.orange },
       { tip: [0.059, 0.027], profile: [[-0.009, -0.006], [0.014, 0.019], [0.059, 0.027], [0.051, 0.006], [0.006, -0.014]], z: 0.010, material: materials.teal },
       { tip: [0.051, -0.011], profile: [[-0.010, -0.012], [0.014, -0.004], [0.051, -0.011], [0.039, -0.030], [0.004, -0.027]], z: 0.024, material: materials.orange },
@@ -380,7 +381,7 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
     }
   } else if (style === 'bellows') {
     box(pod, materials.charcoal, [0.076, 0.042, 0.034], [-side * 0.008, 0, 0]);
-    const fold = [[-0.023, -0.012], [-0.013, -0.024], [0.014, -0.024], [0.023, -0.013],
+    const fold: Vec2[] = [[-0.023, -0.012], [-0.013, -0.024], [0.014, -0.024], [0.023, -0.013],
       [0.023, 0.013], [0.014, 0.024], [-0.013, 0.024], [-0.023, 0.012]];
     for (const offset of [-0.012, 0.004, 0.020, 0.036]) {
       const lip = plate(pod, materials.orange, fold, 0.007, [side * offset, 0, 0]);
@@ -391,15 +392,15 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
       ball(pod, materials.cyan, [side * 0.046, y, 0.014], [0.003, 0.003, 0.003]);
     }
   } else if (style === 'pendulum') {
-    const pivot = [side * 0.026, 0.030, 0.008];
+    const pivot: Vec3 = [side * 0.026, 0.030, 0.008];
     cylinderX(pod, materials.charcoal, 0.017, 0.062, [-side * 0.017, 0, 0]);
     for (const z of [-0.011, 0.017]) {
       rod(pod, materials.teal, [-side * 0.005, 0.005, z], [pivot[0], pivot[1], z], 0.005);
     }
     ball(pod, materials.silver, pivot, [0.008, 0.008, 0.018]);
     rod(pod, materials.cream, pivot, [side * 0.039, -0.022, 0.008], 0.003);
-    const weight = [side * 0.039, -0.035, 0.008];
-    const drop = [[0, -0.017], [-0.015, 0.003], [-0.011, 0.013], [0.011, 0.013], [0.015, 0.003]];
+    const weight: Vec3 = [side * 0.039, -0.035, 0.008];
+    const drop: Vec2[] = [[0, -0.017], [-0.015, 0.003], [-0.011, 0.013], [0.011, 0.013], [0.015, 0.003]];
     plate(pod, materials.orange, drop, 0.026, weight, 0.002);
     ball(pod, materials.cyan, [weight[0], weight[1], 0.023], [0.006, 0.006, 0.004]);
   } else if (style === 'kite') {
@@ -439,8 +440,8 @@ function earPod(parent, materials, side, style, y = 0, z = 0.005) {
   }
 }
 
-function makeEars(group, materials, index) {
-  const styles = ['clamp', 'fin', 'dish', 'stalk', 'cup', 'horn', 'flare', 'piston', 'bellows', 'pendulum', 'kite'];
+function makeEars(group: THREE.Group, materials: PocketPalMaterials, index: number): void {
+  const styles: readonly string[] = ['clamp', 'fin', 'dish', 'stalk', 'cup', 'horn', 'flare', 'piston', 'bellows', 'pendulum', 'kite'];
   for (const side of [-1, 1]) {
     const ear = new THREE.Group();
     ear.name = `${side < 0 ? 'right' : 'left'} ${styles[index]} ear`;
@@ -453,7 +454,7 @@ function makeEars(group, materials, index) {
 
     // The comms horn set pairs one horn with a disc on the opposite mount.
     if (index === 5 && side > 0) earPod(ear, materials, side, 'disc', 0.002, 0.004);
-    else earPod(ear, materials, side, styles[index], 0, 0.005);
+    else earPod(ear, materials, side, styles[index]!, 0, 0.005);
 
     if (index === 2 && side < 0) {
       rod(ear, materials.charcoal, [0, 0, 0], [side * 0.014, -0.024, 0.012], 0.004);
@@ -466,11 +467,12 @@ function makeEars(group, materials, index) {
 }
 
 /** Create a paired, silhouette-first Pocket Pal ear set. */
-export function createEarDesign(materials, variantIndex) {
+export function createEarDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) {
     throw new RangeError('Ear variantIndex must be 0–10');
   }
-  for (const key of ['orange', 'teal', 'cream', 'charcoal', 'silver', 'cyan']) {
+  const materialSlots: readonly MaterialSlot[] = ['orange', 'teal', 'cream', 'charcoal', 'silver', 'cyan'];
+  for (const key of materialSlots) {
     if (!materials?.[key]) throw new Error(`Ear design is missing material slot: ${key}`);
   }
   const group = earRoot();

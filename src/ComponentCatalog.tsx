@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog.js';
+import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog';
+import type { CatalogSlotId } from './models/component-catalog';
+import type { ComponentGroup, PocketPalMaterials } from './models/types';
+import { errorMessage } from './models/types';
 
 const GROUPS = [
   ['legs', 'Leg sets'],
@@ -13,10 +16,10 @@ const GROUPS = [
   ['nose', 'Noses'],
   ['mouth', 'Mouths'],
   ['ears', 'Ear sets'],
-];
+] as const satisfies readonly (readonly [CatalogSlotId, string])[];
 const TOTAL_COMPONENTS = Object.values(POCKET_PAL_CATALOG).reduce((sum, items) => sum + items.length, 0);
 
-function makeMaterials() {
+function makeMaterials(): PocketPalMaterials {
   const base = {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -32,13 +35,13 @@ function makeMaterials() {
   return materials;
 }
 
-function disposeGeometry(object) {
+function disposeGeometry(object: THREE.Object3D): void {
   object.traverse((child) => {
-    if (child.isMesh) child.geometry.dispose();
+    if (child instanceof THREE.Mesh) child.geometry.dispose();
   });
 }
 
-function renderCatalogImages(onProgress, shouldStop) {
+function renderCatalogImages(onProgress: (current: number, total: number) => void, shouldStop: () => boolean): Promise<Map<string, string> | null> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(1);
   renderer.setSize(280, 220, false);
@@ -62,15 +65,16 @@ function renderCatalogImages(onProgress, shouldStop) {
   const camera = new THREE.PerspectiveCamera(34, 280 / 220, 0.01, 20);
   const materials = makeMaterials();
   const total = Object.values(POCKET_PAL_CATALOG).reduce((sum, items) => sum + items.length, 0);
-  const images = new Map();
+  const images = new Map<string, string>();
   let rendered = 0;
 
-  const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+  const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
   const draw = async () => {
-    for (const [slotId, items] of Object.entries(POCKET_PAL_CATALOG)) {
+    for (const [slotId] of GROUPS) {
+      const items = POCKET_PAL_CATALOG[slotId];
       for (const item of items) {
         if (shouldStop()) return null;
-        const model = item.create(materials);
+        const model: ComponentGroup = item.create(materials);
         model.position.fromArray(model.userData.rootAnchor ?? [0, 0, 0]);
         scene.add(model);
 
@@ -103,7 +107,7 @@ function renderCatalogImages(onProgress, shouldStop) {
 }
 
 export default function ComponentCatalog() {
-  const [images, setImages] = useState(null);
+  const [images, setImages] = useState<Map<string, string> | null>(null);
   const [progress, setProgress] = useState({ current: 0, total: TOTAL_COMPONENTS });
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
@@ -117,7 +121,7 @@ export default function ComponentCatalog() {
     ).then((rendered) => {
       if (!cancelled && rendered) setImages(rendered);
     }).catch((renderError) => {
-      if (!cancelled) setError(`Could not draw the component catalog: ${renderError.message}`);
+      if (!cancelled) setError(`Could not draw the component catalog: ${errorMessage(renderError)}`);
     });
     return () => { cancelled = true; };
   }, []);

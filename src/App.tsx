@@ -1,16 +1,20 @@
 import { useCallback, useRef, useState } from 'react';
-import { selectHashvatar } from '../packages/hashvatar/index.js';
+import type { FormEvent, CSSProperties } from 'react';
+import { selectHashvatar } from '../packages/hashvatar/index';
 import {
   POCKET_PAL_CATALOG,
   POCKET_PAL_PALETTE_IDS,
   auditPocketPalCatalog,
-} from './models/component-catalog.js';
-import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas.jsx';
-import ComponentCatalog from './ComponentCatalog.jsx';
-import AvatarIconStudy from './AvatarIconStudy.jsx';
-import RandomAvatarGallery from './RandomAvatarGallery.jsx';
-import { cameraPresets } from './poses/index.js';
+} from './models/component-catalog';
+import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
+import type { AvatarCanvasHandle } from './AvatarCanvas';
+import ComponentCatalog from './ComponentCatalog';
+import AvatarIconStudy from './AvatarIconStudy';
+import RandomAvatarGallery from './RandomAvatarGallery';
+import { cameraPresets } from './poses/index';
 import './styles.css';
+import type { AvatarRecipe, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
+import { errorMessage } from './models/types';
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const CATALOG_STATS = auditPocketPalCatalog();
@@ -36,17 +40,23 @@ const SELECTION_CATALOG = {
   palettes: [...POCKET_PAL_PALETTE_IDS],
 };
 
-function readInitialSelection() {
+interface InitialSelection {
+  hash: string;
+  recipe: AvatarRecipe | null;
+  error: string;
+}
+
+function readInitialSelection(): InitialSelection {
   const hash = new URLSearchParams(window.location.search).get('hash') ?? SAMPLE_HASH;
   try {
     const selection = selectHashvatar(hash.trim(), SELECTION_CATALOG);
     return { hash: hash.toLowerCase(), recipe: { ...selection, hash: hash.toLowerCase() }, error: '' };
   } catch (error) {
-    return { hash, recipe: null, error: error.message };
+    return { hash, recipe: null, error: errorMessage(error) };
   }
 }
 
-function getChoiceLabel(slot, recipe) {
+function getChoiceLabel(slot: DisplaySlot, recipe: AvatarRecipe | null): string {
   if (!recipe || slot.fixed) return slot.fixed ? 'Shared' : '—';
   const choiceId = recipe.components[slot.selectionKey];
   const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
@@ -56,7 +66,7 @@ function getChoiceLabel(slot, recipe) {
 export default function App() {
   const [initial] = useState(readInitialSelection);
   const [hashInput, setHashInput] = useState(initial.hash);
-  const [recipe, setRecipe] = useState(initial.recipe);
+  const [recipe, setRecipe] = useState<AvatarRecipe | null>(initial.recipe);
   const [currentHash, setCurrentHash] = useState(initial.recipe?.hash ?? '');
   const [status, setStatus] = useState(initial.error || (initial.recipe ? 'Avatar selected locally from this SHA-256 digest.' : 'Enter a 64-character hexadecimal digest.'));
   const [statusIsError, setStatusIsError] = useState(Boolean(initial.error));
@@ -64,18 +74,18 @@ export default function App() {
   const [cameraView, setCameraView] = useState('three-quarter');
   const [interfacesAligned, setInterfacesAligned] = useState(0);
   const [generating, setGenerating] = useState(false);
-  const [activeTab, setActiveTab] = useState('avatar');
+  const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'gallery'>('avatar');
   const [galleryOpened, setGalleryOpened] = useState(false);
-  const [visibility, setVisibility] = useState(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])));
-  const canvasRef = useRef(null);
+  const [visibility, setVisibility] = useState<VisibilityMap>(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])) as VisibilityMap);
+  const canvasRef = useRef<AvatarCanvasHandle | null>(null);
 
-  const handleInterfacesValid = useCallback((count) => setInterfacesAligned(count), []);
-  const handleSceneError = useCallback((message) => {
+  const handleInterfacesValid = useCallback((count: number) => setInterfacesAligned(count), []);
+  const handleSceneError = useCallback((message: string) => {
     setStatus(message);
     setStatusIsError(true);
   }, []);
 
-  function buildFromHash(hash) {
+  function buildFromHash(hash: string): boolean {
     try {
       const normalizedHash = hash.trim().toLowerCase();
       const selection = selectHashvatar(normalizedHash, SELECTION_CATALOG);
@@ -92,18 +102,18 @@ export default function App() {
       window.history.replaceState({}, '', url);
       return true;
     } catch (error) {
-      setStatus(error.message);
+      setStatus(errorMessage(error));
       setStatusIsError(true);
       return false;
     }
   }
 
-  function handleSubmit(event) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     buildFromHash(hashInput);
   }
 
-  function handleGallerySelect(hash) {
+  function handleGallerySelect(hash: string): void {
     if (!buildFromHash(hash)) return;
     setActiveTab('avatar');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -119,18 +129,18 @@ export default function App() {
       const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
       buildFromHash(hash);
     } catch (error) {
-      setStatus(`Could not generate a hash: ${error.message}`);
+      setStatus(`Could not generate a hash: ${errorMessage(error)}`);
       setStatusIsError(true);
     } finally {
       setGenerating(false);
     }
   }
 
-  function toggleVisibility(slotId, visible) {
+  function toggleVisibility(slotId: DisplaySlotId, visible: boolean): void {
     setVisibility((current) => ({ ...current, [slotId]: visible }));
   }
 
-  function saveImage() {
+  function saveImage(): void {
     canvasRef.current?.saveScreenshot(currentHash);
   }
 
@@ -239,7 +249,7 @@ export default function App() {
               {DISPLAY_SLOTS.map((slot, index) => (
                 <label className="part-row" htmlFor={`show-${slot.id}`} key={slot.id}>
                   <span className="part-name">
-                    <i style={{ '--part-color': PALETTE_COLORS[index] }} />
+                    <i style={{ '--part-color': PALETTE_COLORS[index] } as CSSProperties} />
                     <span className="part-text"><span>{slot.title}</span><small className="part-choice">{getChoiceLabel(slot, recipe)}</small></span>
                   </span>
                   <span className="toggle-control">

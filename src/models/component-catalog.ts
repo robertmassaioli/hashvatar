@@ -1,8 +1,23 @@
-import { createTorsoDesign } from './torso-designs.js';
-import { createArmDesign, createLegDesign } from './limb-designs.js';
-import { createFaceDesign } from './face-designs.js';
-import { createHeadShellDesign } from './head-shell-designs.js';
-import { createAntennaDesign, createEarDesign } from './antenna-ear-designs.js';
+import { createTorsoDesign } from './torso-designs';
+import { createArmDesign, createLegDesign } from './limb-designs';
+import { createFaceDesign } from './face-designs';
+import { createHeadShellDesign } from './head-shell-designs';
+import { createAntennaDesign, createEarDesign } from './antenna-ear-designs';
+import type * as THREE from 'three';
+import type { ComponentGroup, MaterialSlot, PocketPalMaterials } from './types';
+
+export type CatalogSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
+
+export interface CatalogOption {
+  id: string;
+  slotId: CatalogSlotId;
+  name: string;
+  interfaceVersion: 'pocket-pal-v1';
+  variantIndex: number;
+  create(materials: PocketPalMaterials): ComponentGroup;
+}
+
+export type PocketPalCatalog = Readonly<Record<CatalogSlotId, readonly CatalogOption[]>>;
 
 const paletteSpecs = [
   { id: 'palette-01', name: 'Foundry', colors: ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'] },
@@ -15,23 +30,28 @@ const paletteSpecs = [
   { id: 'palette-08', name: 'Monochrome', colors: ['#d9d9d2', '#7d9999', '#f4f3e9', '#303638', '#b8a47c', '#1c292e', '#a5e7df', '#b9c4c2'] },
 ];
 
-const paletteKeys = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'];
+const paletteKeys: readonly MaterialSlot[] = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'];
 
 export const POCKET_PAL_PALETTE_IDS = Object.freeze(paletteSpecs.map(({ id }) => id));
 
 /** Build one shared material-slot map for a palette; slots are reused by every part. */
-export function createPaletteMaterials(baseMaterials, paletteId) {
+export function createPaletteMaterials(baseMaterials: PocketPalMaterials, paletteId: string): PocketPalMaterials {
   const spec = paletteSpecs.find(item => item.id === paletteId);
   if (!spec) throw new Error(`Unknown Pocket Pal palette: ${paletteId}`);
   return Object.fromEntries(paletteKeys.map((key, index) => {
     const source = baseMaterials[key];
     if (!source) throw new Error(`Missing base material slot: ${key}`);
     const material = source.clone();
-    material.color.set(spec.colors[index]);
-    if (key === 'cyan') material.emissive?.set(spec.colors[index]);
+    material.color.set(spec.colors[index]!);
+    if (key === 'cyan') material.emissive?.set(spec.colors[index]!);
     material.name = `${spec.name} · ${key}`;
     return [key, material];
-  }));
+  })) as PocketPalMaterials;
+}
+
+interface VariationDefinition {
+  count: number;
+  create(materials: PocketPalMaterials, index: number): ComponentGroup;
 }
 
 const variationCatalog = {
@@ -45,7 +65,7 @@ const variationCatalog = {
   nose: { count: 9, create: (materials, index) => createFaceDesign('nose', materials, index) },
   mouth: { count: 11, create: (materials, index) => createFaceDesign('mouth', materials, index) },
   ears: { count: 11, create: createEarDesign },
-};
+} satisfies Record<CatalogSlotId, VariationDefinition>;
 
 const labels = {
   legs: ['Magnet walker', 'Crawler tread', 'Tripod talons', 'Split rail', 'Harbor boot', 'Spring suspension', 'Stabilizer', 'Digitigrade', 'Flexure runner', 'Tandem rollers', 'Crankstep'],
@@ -58,35 +78,37 @@ const labels = {
   nose: ['Pull handle', 'Beacon', 'Button', 'Optic', 'Snout', 'Toggle', 'Split intake', 'Roller sensor', 'Bellows'],
   mouth: ['Moustache', 'Smile', 'Speech bubble', 'Chirp', 'Laugh', 'Radio', 'Pout', 'Whistle', 'Twin resonators', 'Zipper', 'Frown'],
   ears: ['Clamp receivers', 'Fins', 'Satellite dishes', 'Sensor stalks', 'Speaker pods', 'Comms horns', 'Flared plates', 'Piston receivers', 'Bellows', 'Pendulums', 'Kite frames'],
-};
+} satisfies Record<CatalogSlotId, readonly string[]>;
 
-export const POCKET_PAL_CATALOG = Object.freeze(Object.fromEntries(
-  Object.entries(variationCatalog).map(([slotId, definition]) => [slotId, Object.freeze(
-    Array.from({ length: definition.count }, (_, index) => Object.freeze({
+const generatedCatalog = Object.fromEntries(
+  (Object.entries(variationCatalog) as [CatalogSlotId, VariationDefinition][]).map(([slotId, definition]) => [
+    slotId,
+    Object.freeze(Array.from({ length: definition.count }, (_, index) => Object.freeze({
       id: `${slotId}-${String(index + 1).padStart(2, '0')}`,
       slotId,
       name: labels[slotId][index],
-      interfaceVersion: 'pocket-pal-v1',
+      interfaceVersion: 'pocket-pal-v1' as const,
       variantIndex: index,
-      create(materials) {
+      create(materials: PocketPalMaterials): ComponentGroup {
         const group = definition.create(materials, index);
         group.userData.componentId = `${slotId}-${String(index + 1).padStart(2, '0')}`;
         group.userData.variantIndex = index;
         return group;
       },
-    })),
-  )]),
-));
+    }))),
+  ]),
+);
 
-export function getPocketPalComponent(slotId, componentId) {
+export const POCKET_PAL_CATALOG: PocketPalCatalog = Object.freeze(generatedCatalog) as PocketPalCatalog;
+
+export function getPocketPalComponent(slotId: CatalogSlotId, componentId: string): CatalogOption {
   const option = POCKET_PAL_CATALOG[slotId]?.find(item => item.id === componentId);
   if (!option) throw new Error(`Unknown Pocket Pal component: ${slotId}/${componentId}`);
   return option;
 }
 
-export function auditPocketPalCatalog() {
-  const counts = Object.fromEntries(Object.entries(POCKET_PAL_CATALOG).map(([slot, items]) => [slot, items.length]));
-  counts.palette = paletteSpecs.length;
-  const recipes = Object.values(POCKET_PAL_CATALOG).reduce((total, items) => total * items.length, counts.palette);
-  return { counts, recipes };
+export function auditPocketPalCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
+  const counts = Object.fromEntries(Object.entries(POCKET_PAL_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
+  const recipes = Object.values(POCKET_PAL_CATALOG).reduce((total, items) => total * items.length, paletteSpecs.length);
+  return { counts: { ...counts, palette: paletteSpecs.length }, recipes };
 }

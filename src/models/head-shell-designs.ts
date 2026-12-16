@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import type { ComponentGroup, MaterialSlot, PocketPalMaterials, Vec2, Vec3 } from './types';
 
 const FACE_MOUNT = 'face-mount-v1';
 const sphere = new THREE.SphereGeometry(1, 14, 10);
 
-function createRoot() {
+function createRoot(): ComponentGroup {
   const group = new THREE.Group();
   group.name = 'Pocket Pal head shell';
   group.userData = {
@@ -19,10 +20,10 @@ function createRoot() {
       'head.ear.right': { position: [-0.150, 0.120, 0], profile: FACE_MOUNT, role: 'parent' },
     },
   };
-  return group;
+  return group as ComponentGroup;
 }
 
-function roundedBox(parent, material, [width, height, depth], [x, y, z], radius = 0.025) {
+function roundedBox(parent: THREE.Object3D, material: THREE.Material, [width, height, depth]: Vec3, [x, y, z]: Vec3, radius = 0.025): THREE.Mesh {
   const bevel = Math.min(0.004, depth * 0.16, width * 0.04, height * 0.04);
   const w = width - 2 * bevel;
   const h = height - 2 * bevel;
@@ -53,7 +54,7 @@ function roundedBox(parent, material, [width, height, depth], [x, y, z], radius 
   return mesh;
 }
 
-function orb(parent, material, position, scale, segments = 14) {
+function orb(parent: THREE.Object3D, material: THREE.Material, position: Vec3, scale: Vec3, segments = 14): THREE.Mesh {
   const geometry = segments === 14 ? sphere : new THREE.SphereGeometry(1, segments, 9);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.position.set(...position);
@@ -62,7 +63,7 @@ function orb(parent, material, position, scale, segments = 14) {
   return mesh;
 }
 
-function cylinder(parent, material, position, radius, height, axis = 'y', segments = 12) {
+function cylinder(parent: THREE.Object3D, material: THREE.Material, position: Vec3, radius: number, height: number, axis: 'x' | 'y' | 'z' = 'y', segments = 12): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, segments), material);
   mesh.position.set(...position);
   if (axis === 'z') mesh.rotation.x = Math.PI / 2;
@@ -71,13 +72,13 @@ function cylinder(parent, material, position, radius, height, axis = 'y', segmen
   return mesh;
 }
 
-function shellPanel(parent, material, outline, back, front, bevel) {
+function shellPanel(parent: THREE.Object3D, material: THREE.Material, outline: readonly Vec2[], back: number, front: number, bevel: number): THREE.Mesh {
   const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
   shape.closePath();
   return beveledShell(parent, material, shape, back, front, bevel);
 }
 
-function beveledShell(parent, material, shape, back, front, bevel) {
+function beveledShell(parent: THREE.Object3D, material: THREE.Material, shape: THREE.Shape, back: number, front: number, bevel: number): THREE.Mesh {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: front - back - 2 * bevel,
     bevelEnabled: true,
@@ -91,7 +92,7 @@ function beveledShell(parent, material, shape, back, front, bevel) {
   return mesh;
 }
 
-function neckRing(group, materials, style = 0) {
+function neckRing(group: THREE.Group, materials: PocketPalMaterials, style = 0): void {
   const width = style === 2 ? 0.214 : 0.194;
   roundedBox(group, materials.charcoal, [width, 0.035, 0.178], [0, 0.020, -0.004], 0.032);
   roundedBox(group, materials.silver, [width - 0.025, 0.018, 0.180], [0, 0.041, -0.003], 0.027);
@@ -100,7 +101,7 @@ function neckRing(group, materials, style = 0) {
   }
 }
 
-function designRoundHelmet(g, m) {
+function designRoundHelmet(g: THREE.Group, m: PocketPalMaterials): void {
   orb(g, m.orange, [0, 0.132, -0.002], [0.146, 0.118, 0.112], 18);
   roundedBox(g, m.cream, [0.246, 0.158, 0.034], [0, 0.130, 0.090], 0.066);
   for (const side of [-1, 1]) {
@@ -109,7 +110,7 @@ function designRoundHelmet(g, m) {
   }
 }
 
-function designBucket(g, m) {
+function designBucket(g: THREE.Group, m: PocketPalMaterials): void {
   roundedBox(g, m.orange, [0.294, 0.209, 0.218], [0, 0.132, -0.002], 0.018);
   roundedBox(g, m.teal, [0.288, 0.034, 0.219], [0, 0.229, 0], 0.014);
   roundedBox(g, m.cream, [0.228, 0.158, 0.022], [0, 0.130, 0.108], 0.056);
@@ -119,7 +120,7 @@ function designBucket(g, m) {
   }
 }
 
-function designDome(g, m) {
+function designDome(g: THREE.Group, m: PocketPalMaterials): void {
   shellPanel(g, m.orange, [
     [-0.069, 0.033], [0.069, 0.033], [0.104, 0.061], [0.123, 0.133], [0.106, 0.181],
     [-0.106, 0.181], [-0.123, 0.133], [-0.104, 0.061],
@@ -152,7 +153,7 @@ function designDome(g, m) {
   }
 }
 
-function designSplitArmor(g, m) {
+function designSplitArmor(g: THREE.Group, m: PocketPalMaterials): void {
   neckRing(g, m, 2);
   // Two independent cheek shells and a crown bridge create an open central face.
   roundedBox(g, m.orange, [0.086, 0.218, 0.184], [-0.099, 0.129, -0.005], 0.030);
@@ -168,7 +169,7 @@ function designSplitArmor(g, m) {
   }
 }
 
-function designCrescent(g, m) {
+function designCrescent(g: THREE.Group, m: PocketPalMaterials): void {
   // The paired brow tips sweep up around a lowered, central crown mount.
   const housing = new THREE.Shape();
   housing.moveTo(-0.071, 0.033);
@@ -203,7 +204,7 @@ function designCrescent(g, m) {
   }
 }
 
-function designCheekGuards(g, m) {
+function designCheekGuards(g: THREE.Group, m: PocketPalMaterials): void {
   roundedBox(g, m.charcoal, [0.272, 0.198, 0.210], [0, 0.128, -0.004], 0.048);
   roundedBox(g, m.orange, [0.206, 0.158, 0.025], [0, 0.132, 0.096], 0.058);
   for (const side of [-1, 1]) {
@@ -214,7 +215,7 @@ function designCheekGuards(g, m) {
   }
 }
 
-function designRadio(g, m) {
+function designRadio(g: THREE.Group, m: PocketPalMaterials): void {
   shellPanel(g, m.orange, [
     [-0.099, 0.033], [0.099, 0.033], [0.135, 0.077], [0.136, 0.133], [0.061, 0.237],
     [0.040, 0.243], [-0.040, 0.243], [-0.061, 0.237], [-0.136, 0.133], [-0.135, 0.077],
@@ -228,7 +229,7 @@ function designRadio(g, m) {
     roundedBox(g, m.brass, [0.013, 0.007, 0.004], [x, 0.213, 0.121], 0.002);
   }
 
-  const sidePanel = [
+  const sidePanel: Vec2[] = [
     [-0.113, 0.061], [-0.113, 0.108], [-0.074, 0.163], [-0.031, 0.168],
     [0.018, 0.114], [0.012, 0.069], [-0.013, 0.054],
   ];
@@ -243,7 +244,7 @@ function designRadio(g, m) {
   }
 }
 
-function designSlantRoof(g, m) {
+function designSlantRoof(g: THREE.Group, m: PocketPalMaterials): void {
   // A single folded cowl slopes across the head above the level face mounts.
   shellPanel(g, m.teal, [
     [-0.083, 0.035], [0.077, 0.035], [0.122, 0.060], [0.138, 0.102],
@@ -260,7 +261,7 @@ function designSlantRoof(g, m) {
   ], 0.099, 0.124, 0.004);
   roundedBox(g, m.charcoal, [0.066, 0.022, 0.066], [0, 0.220, -0.006], 0.009);
 
-  for (const [x, y] of [[-0.087, 0.221], [-0.053, 0.210], [-0.019, 0.199]]) {
+  for (const [x, y] of ([[-0.087, 0.221], [-0.053, 0.210], [-0.019, 0.199]] as Vec2[])) {
     const vent = roundedBox(g, m.charcoal, [0.018, 0.010, 0.007], [x, y, 0.119], 0.004);
     vent.rotation.z = -0.30;
   }
@@ -269,7 +270,7 @@ function designSlantRoof(g, m) {
   }
 }
 
-function designKeystone(g, m) {
+function designKeystone(g: THREE.Group, m: PocketPalMaterials): void {
   // A broad, overhanging brow tapers into a narrow angular jaw.
   shellPanel(g, m.teal, [
     [-0.062, 0.030], [0.062, 0.030], [0.092, 0.065], [0.128, 0.152],
@@ -296,7 +297,7 @@ function designKeystone(g, m) {
   }
 }
 
-function designRidgeback(g, m) {
+function designRidgeback(g: THREE.Group, m: PocketPalMaterials): void {
   // The crown sweeps back into a row of raised heat-sink ribs.
   shellPanel(g, m.orange, [
     [0.072, 0.030], [0.111, 0.064], [0.118, 0.120], [0.103, 0.175], [0.074, 0.211],
@@ -315,7 +316,7 @@ function designRidgeback(g, m) {
     [0.096, 0.193], [0.040, 0.208], [-0.040, 0.208], [-0.096, 0.193],
     [-0.112, 0.152], [-0.107, 0.065],
   ], 0.096, 0.124, 0.005);
-  const cheek = [[-0.078, 0.079], [-0.032, 0.051], [0.033, 0.054], [0.068, 0.091],
+  const cheek: Vec2[] = [[-0.078, 0.079], [-0.032, 0.051], [0.033, 0.054], [0.068, 0.091],
     [0.053, 0.139], [0.006, 0.179], [-0.038, 0.157], [-0.073, 0.112]];
   for (const side of [-1, 1]) {
     shellPanel(g, m.teal, cheek.map(([z, y]) => [-side * z, y]), 0.093, 0.138, 0.007)
@@ -327,7 +328,7 @@ function designRidgeback(g, m) {
   }
 }
 
-function designSpool(g, m) {
+function designSpool(g: THREE.Group, m: PocketPalMaterials): void {
   // A cylindrical drum and two flared end caps give the shell a pinched profile.
   const drumProfile = [
     [0, -0.111], [0.100, -0.111], [0.103, -0.100], [0.090, -0.076],
@@ -368,7 +369,7 @@ function designSpool(g, m) {
   }
 }
 
-function designPorthole(g, m) {
+function designPorthole(g: THREE.Group, m: PocketPalMaterials): void {
   const ring = new THREE.Shape();
   ring.absellipse(0, 0.127, 0.144, 0.118, 0, 2 * Math.PI, false);
   ring.closePath();
@@ -397,7 +398,7 @@ function designPorthole(g, m) {
   }
 }
 
-function designAnvil(g, m) {
+function designAnvil(g: THREE.Group, m: PocketPalMaterials): void {
   shellPanel(g, m.orange, [
     [-0.086, 0.044], [0.086, 0.044], [0.105, 0.077], [0.110, 0.154],
     [0.100, 0.178], [0.077, 0.188], [0.068, 0.206], [0.054, 0.212],
@@ -434,7 +435,7 @@ function designAnvil(g, m) {
   }
 }
 
-function designGantry(g, m) {
+function designGantry(g: THREE.Group, m: PocketPalMaterials): void {
   shellPanel(g, m.charcoal, [
     [-0.067, 0.035], [0.067, 0.035], [0.095, 0.064], [0.100, 0.085],
     [0.100, 0.184], [0.087, 0.203], [0.065, 0.210], [-0.065, 0.210],
@@ -470,7 +471,7 @@ function designGantry(g, m) {
   }
 }
 
-function designHexagon(g, m) {
+function designHexagon(g: THREE.Group, m: PocketPalMaterials): void {
   // A lowered rear casting leaves the shared crown accessories behind the tall front rim.
   shellPanel(g, m.teal, [
     [-0.084, 0.027], [0.084, 0.027], [0.136, 0.127],
@@ -513,17 +514,18 @@ const designs = [
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */
-export function createHeadShellDesign(materials, variantIndex) {
+export function createHeadShellDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= designs.length) {
     throw new RangeError(`Head shell variant index must be an integer from 0 to ${designs.length - 1}`);
   }
-  for (const key of ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver']) {
+  const materialSlots: readonly MaterialSlot[] = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'];
+  for (const key of materialSlots) {
     if (!materials?.[key]) throw new Error(`Missing head-shell material: ${key}`);
   }
   const group = createRoot();
   group.name = `Pocket Pal head shell ${String(variantIndex + 1).padStart(2, '0')}`;
   group.userData.variantIndex = variantIndex;
   neckRing(group, materials, variantIndex % 3);
-  designs[variantIndex](group, materials);
+  designs[variantIndex]!(group, materials);
   return group;
 }

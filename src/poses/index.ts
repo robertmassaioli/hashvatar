@@ -1,27 +1,31 @@
-/**
- * Declarative pose and camera presets.
- *
- * Convention: pose rotations are local XYZ Euler angles in radians relative to
- * a future rig adapter's neutral joint frames. Translation offsets are meters.
- * Camera positions and targets are meters in Proposal 002's +Y-up, +Z-forward
- * avatar frame. These records describe intent; they do not animate current
- * component groups, which have no complete articulated rig.
- *
- * @typedef {{ rotation: [number, number, number], translation: [number, number, number] }} JointTransform
- * @typedef {{ id: string, label: string, description: string, pivots: {
- *   head: JointTransform, torso: JointTransform,
- *   leftUpperArm: JointTransform, leftLowerArm: JointTransform,
- *   rightUpperArm: JointTransform, rightLowerArm: JointTransform,
- *   leftUpperLeg: JointTransform, leftLowerLeg: JointTransform,
- *   rightUpperLeg: JointTransform, rightLowerLeg: JointTransform
- * } }} RobotPose
- * @typedef {{ id: string, label: string, position: [number, number, number], target: [number, number, number], fovDegrees: number }} CameraPreset
- */
+import type { Vec3 } from '../models/types';
 
-const zero = () => ({ rotation: [0, 0, 0], translation: [0, 0, 0] });
+/** Declarative local joint transform in radians and meters. */
+export interface JointTransform {
+  rotation: Vec3;
+  translation: Vec3;
+}
 
-/** @param {Partial<RobotPose['pivots']>} overrides */
-function pose(id, label, description, overrides = {}) {
+export type PosePivot = 'head' | 'torso' | 'leftUpperArm' | 'leftLowerArm' | 'rightUpperArm' | 'rightLowerArm' | 'leftUpperLeg' | 'leftLowerLeg' | 'rightUpperLeg' | 'rightLowerLeg';
+
+export interface RobotPose {
+  id: string;
+  label: string;
+  description: string;
+  pivots: Record<PosePivot, JointTransform>;
+}
+
+export interface CameraPreset {
+  id: string;
+  label: string;
+  position: Vec3;
+  target: Vec3;
+  fovDegrees: number;
+}
+
+const zero = (): JointTransform => ({ rotation: [0, 0, 0], translation: [0, 0, 0] });
+
+function pose(id: string, label: string, description: string, overrides: Partial<RobotPose['pivots']> = {}): RobotPose {
   return {
     id,
     label,
@@ -42,8 +46,7 @@ function pose(id, label, description, overrides = {}) {
   };
 }
 
-/** @type {Readonly<Record<string, RobotPose>>} */
-export const poses = Object.freeze({
+export const poses: Readonly<Record<string, RobotPose>> = Object.freeze({
   neutral: pose('neutral', 'Neutral', 'Balanced standing pose with relaxed arms.'),
   wave: pose('wave', 'Wave', 'Friendly greeting with the avatar’s left hand raised.', {
     leftUpperArm: { rotation: [0, 0, -2.05], translation: [0, 0, 0] },
@@ -65,8 +68,7 @@ export const poses = Object.freeze({
   }),
 });
 
-/** @type {Readonly<Record<string, CameraPreset>>} */
-export const cameraPresets = Object.freeze({
+export const cameraPresets: Readonly<Record<string, CameraPreset>> = Object.freeze({
   front: { id: 'front', label: 'Front', position: [0, 0.52, 2.15], target: [0, 0.5, 0], fovDegrees: 35 },
   threeQuarter: { id: 'three-quarter', label: 'Three-quarter', position: [1.55, 0.62, 1.65], target: [0, 0.5, 0], fovDegrees: 35 },
   profile: { id: 'profile', label: 'Profile', position: [2.15, 0.52, 0], target: [0, 0.5, 0], fovDegrees: 35 },

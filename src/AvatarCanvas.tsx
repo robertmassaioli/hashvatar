@@ -1,13 +1,44 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import type { ForwardedRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   POCKET_PAL_CATALOG,
   createPaletteMaterials,
-} from './models/component-catalog.js';
-import { cameraPresets } from './poses/index.js';
+} from './models/component-catalog';
+import { cameraPresets } from './poses/index';
+import type { CameraPreset } from './poses/index';
+import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
+import type { ComponentGroup, PocketPalMaterials } from './models/types';
+import type { CatalogSlotId } from './models/component-catalog';
+import { errorMessage } from './models/types';
 
-function createBaseMaterials() {
+interface AvatarCanvasProps {
+  recipe: AvatarRecipe | null;
+  paletteId: string;
+  cameraView: CameraView;
+  visibility: VisibilityMap;
+  onReady?: () => void;
+  onError?: (message: string) => void;
+  onInterfacesValid?: (count: number) => void;
+}
+
+export interface AvatarCanvasHandle {
+  saveScreenshot(hash: string): void;
+}
+
+interface AvatarRuntime {
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  controls: OrbitControls;
+  renderer: THREE.WebGLRenderer;
+  baseMaterials: PocketPalMaterials;
+  avatar: THREE.Group | null;
+  paletteMaterials: PocketPalMaterials | null;
+  render(): void;
+}
+
+function createBaseMaterials(): PocketPalMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -33,7 +64,7 @@ const DISPLAY_SLOTS = [
   { id: 'nose', catalogSlot: 'nose', selectionKey: 'nose', title: 'Sensor nose' },
   { id: 'mouth', catalogSlot: 'mouth', selectionKey: 'mouth', title: 'Speaker mouth' },
   { id: 'ears', catalogSlot: 'ears', selectionKey: 'ears', title: 'Ear set' },
-];
+] as const satisfies readonly DisplaySlot[];
 
 const SOCKET_PAIRS = [
   ['torso', 'hip.left', 'legs', 'leg.left'],
@@ -48,23 +79,24 @@ const SOCKET_PAIRS = [
   ['head-shell', 'head.mouth', 'mouth', 'head.mouth'],
   ['head-shell', 'head.ear.left', 'ears', 'head.ear.left'],
   ['head-shell', 'head.ear.right', 'ears', 'head.ear.right'],
-];
+] as const satisfies readonly (readonly [DisplaySlotId, string, DisplaySlotId, string])[];
 
-const CAMERA_PRESETS_BY_ID = Object.fromEntries(
+const CAMERA_PRESETS_BY_ID: Record<string, CameraPreset> = Object.fromEntries(
   Object.values(cameraPresets).map((preset) => [preset.id, preset]),
 );
 
-function socketWorldPosition(parts, slotId, socketId) {
+function socketWorldPosition(parts: Map<DisplaySlotId, ComponentGroup>, slotId: DisplaySlotId, socketId: string): THREE.Vector3 {
   const part = parts.get(slotId);
-  const socket = part?.userData.sockets?.[socketId];
-  if (!socket) throw new Error(`Missing ${slotId}.${socketId} socket.`);
+  const socket = part?.userData.sockets[socketId];
+  if (!part || !socket) throw new Error(`Missing ${slotId}.${socketId} socket.`);
   return new THREE.Vector3(...part.userData.rootAnchor).add(new THREE.Vector3(...socket.position));
 }
 
-function validateInterfaces(parts) {
+function validateInterfaces(parts: Map<DisplaySlotId, ComponentGroup>): void {
   for (const [parentSlot, parentId, childSlot, childId] of SOCKET_PAIRS) {
-    const parent = parts.get(parentSlot).userData.sockets[parentId];
-    const child = parts.get(childSlot).userData.sockets[childId];
+    const parent = parts.get(parentSlot)?.userData.sockets[parentId];
+    const child = parts.get(childSlot)?.userData.sockets[childId];
+    if (!parent || !child) throw new Error(`Missing socket pair ${parentSlot}.${parentId} → ${childSlot}.${childId}.`);
     if (parent.role !== 'parent' || child.role !== 'child') {
       throw new Error(`Invalid socket roles: ${parentSlot}.${parentId} → ${childSlot}.${childId}`);
     }
@@ -78,14 +110,14 @@ function validateInterfaces(parts) {
   }
 }
 
-function disposeAvatar(group) {
+function disposeAvatar(group: THREE.Group | null): void {
   if (!group) return;
   group.traverse((object) => {
-    if (object.isMesh) object.geometry.dispose();
+    if (object instanceof THREE.Mesh) object.geometry.dispose();
   });
 }
 
-export const AvatarCanvas = forwardRef(function AvatarCanvas({
+export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(function AvatarCanvas({
   recipe,
   paletteId,
   cameraView,
@@ -93,10 +125,10 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
   onReady,
   onError,
   onInterfacesValid,
-}, ref) {
-  const canvasRef = useRef(null);
-  const stageRef = useRef(null);
-  const runtimeRef = useRef(null);
+}: AvatarCanvasProps, ref: ForwardedRef<AvatarCanvasHandle>) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const runtimeRef = useRef<AvatarRuntime | null>(null);
   const [ready, setReady] = useState(false);
   const callbacksRef = useRef({ onReady, onError, onInterfacesValid });
   callbacksRef.current = { onReady, onError, onInterfacesValid };
@@ -121,6 +153,7 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
+    if (!canvas || !stage) return undefined;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#e8eee8');
     const baseMaterials = createBaseMaterials();
@@ -186,7 +219,7 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
     };
     runtimeRef.current = runtime;
 
-    function applyCameraPreset(id) {
+    function applyCameraPreset(id: string): void {
       const preset = CAMERA_PRESETS_BY_ID[id];
       if (!preset) return;
       camera.position.fromArray(preset.position);
@@ -217,7 +250,7 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
       controls.removeEventListener('change', runtime.render);
       controls.dispose();
       disposeAvatar(runtime.avatar);
-      for (const material of Object.values(runtime.paletteMaterials ?? {})) material.dispose();
+      for (const material of Object.values(runtime.paletteMaterials ?? {}) as THREE.MeshStandardMaterial[]) material.dispose();
       scene.remove(floor, contactShadow);
       floor.geometry.dispose();
       floor.material.dispose();
@@ -235,11 +268,11 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
     const paletteMaterials = createPaletteMaterials(runtime.baseMaterials, paletteId);
     const nextAvatar = new THREE.Group();
     nextAvatar.name = `Pocket Pal · ${recipe.hash.slice(0, 8)}`;
-    const parts = new Map();
+    const parts = new Map<DisplaySlotId, ComponentGroup>();
 
     try {
       for (const slot of DISPLAY_SLOTS) {
-        let group;
+        let group: ComponentGroup;
         const choiceId = recipe.components[slot.selectionKey];
         const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
         if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
@@ -253,7 +286,7 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
         group.position.fromArray(anchor);
         group.visible = visibility[slot.id] ?? true;
         group.traverse((object) => {
-          if (!object.isMesh) return;
+          if (!(object instanceof THREE.Mesh)) return;
           object.castShadow = true;
           object.receiveShadow = true;
           object.frustumCulled = true;
@@ -267,13 +300,13 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
     } catch (error) {
       disposeAvatar(nextAvatar);
       for (const material of Object.values(paletteMaterials)) material.dispose();
-      callbacksRef.current.onError?.(error.message);
+      callbacksRef.current.onError?.(errorMessage(error));
       return;
     }
 
     disposeAvatar(runtime.avatar);
     if (runtime.avatar) runtime.scene.remove(runtime.avatar);
-    for (const material of Object.values(runtime.paletteMaterials ?? {})) material.dispose();
+    for (const material of Object.values(runtime.paletteMaterials ?? {}) as THREE.MeshStandardMaterial[]) material.dispose();
     runtime.avatar = nextAvatar;
     runtime.paletteMaterials = paletteMaterials;
     callbacksRef.current.onInterfacesValid?.(SOCKET_PAIRS.length);
@@ -284,7 +317,10 @@ export const AvatarCanvas = forwardRef(function AvatarCanvas({
     const runtime = runtimeRef.current;
     if (!runtime) return;
     for (const child of runtime.avatar?.children ?? []) {
-      child.visible = visibility[child.userData.slotId] ?? true;
+      const slotId = child.userData.slotId;
+      if (typeof slotId === 'string' && DISPLAY_SLOTS.some((slot) => slot.id === slotId)) {
+        child.visible = visibility[slotId as DisplaySlotId] ?? true;
+      }
     }
     runtime.render();
   }, [visibility, recipe]);

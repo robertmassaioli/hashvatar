@@ -1,20 +1,21 @@
 import * as THREE from 'three';
+import type { ComponentGroup, ComponentSocket, PocketPalMaterials, SocketRole, Vec2, Vec3 } from './types';
 
 const FACE_MOUNT_PROFILE = 'face-mount-v1';
 const EAR_MOUNT_X = 0.150;
 
-function createComponent(slotId, rootAnchor, sockets) {
+function createComponent(slotId: string, rootAnchor: Vec3, sockets: Record<string, ComponentSocket>): ComponentGroup {
   const group = new THREE.Group();
   group.name = slotId;
   group.userData = { slotId, rootAnchor, sockets };
-  return group;
+  return group as ComponentGroup;
 }
 
-function faceMount(role, position = [0, 0, 0]) {
+function faceMount(role: SocketRole, position: Vec3 = [0, 0, 0]): ComponentSocket {
   return { position, profile: FACE_MOUNT_PROFILE, role };
 }
 
-function addMesh(group, name, geometry, material, position = [0, 0, 0]) {
+function addMesh(group: THREE.Object3D, name: string, geometry: THREE.BufferGeometry, material: THREE.Material, position: Vec3 = [0, 0, 0]): THREE.Mesh {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = name;
   mesh.position.set(...position);
@@ -22,7 +23,7 @@ function addMesh(group, name, geometry, material, position = [0, 0, 0]) {
   return mesh;
 }
 
-function roundedBoxGeometry(size, radius, bevelSegments) {
+function roundedBoxGeometry(size: Vec3, radius: Vec3, bevelSegments: number): THREE.BufferGeometry {
   // Reserve the middle span of each axis for the flat part of the panel.
   // The other segments form ellipsoidal bevels with matching normals at the seams.
   const segments = bevelSegments * 2 + 1;
@@ -61,19 +62,19 @@ function roundedBoxGeometry(size, radius, bevelSegments) {
   return geometry;
 }
 
-function addRoundedBox(group, name, material, size, radius, position, bevelSegments = 3) {
+function addRoundedBox(group: THREE.Object3D, name: string, material: THREE.Material, size: Vec3, radius: Vec3, position: Vec3, bevelSegments = 3): void {
   const geometry = roundedBoxGeometry(size, radius, bevelSegments);
   addMesh(group, name, geometry, material, position);
 }
 
-function turnedGeometry(profile) {
+function turnedGeometry(profile: readonly Vec2[]): THREE.LatheGeometry {
   return new THREE.LatheGeometry(
     profile.map(([radius, height]) => new THREE.Vector2(radius, height)),
     24,
   );
 }
 
-export function createHeadBase(materials) {
+export function createHeadBase(materials: PocketPalMaterials): ComponentGroup {
   // The root is the neck seat. Cosmetic mounts are measured from that seat.
   const head = createComponent('head-base', [0, 0.735, 0], {
     'head.neck': { position: [0, 0, 0], profile: 'joint-small-v1', role: 'child' },
@@ -111,7 +112,7 @@ export function createHeadBase(materials) {
   return head;
 }
 
-export function createHairstyle(materials) {
+export function createHairstyle(materials: PocketPalMaterials): ComponentGroup {
   const hairstyle = createComponent('hairstyle', [0, 0.985, 0], {
     'head.hair': faceMount('child'),
   });
@@ -127,7 +128,7 @@ export function createHairstyle(materials) {
   return hairstyle;
 }
 
-export function createRobotEyes(materials) {
+export function createRobotEyes(materials: PocketPalMaterials): ComponentGroup {
   const eyes = createComponent('robot-eyes', [0, 0.875, 0.125], {
     'head.eyes': faceMount('child'),
   });
@@ -162,7 +163,7 @@ export function createRobotEyes(materials) {
   return eyes;
 }
 
-export function createNose(materials) {
+export function createNose(materials: PocketPalMaterials): ComponentGroup {
   const nose = createComponent('nose', [0, 0.835, 0.135], {
     'head.nose': faceMount('child'),
   });
@@ -180,7 +181,7 @@ export function createNose(materials) {
   return nose;
 }
 
-export function createMouth(materials) {
+export function createMouth(materials: PocketPalMaterials): ComponentGroup {
   const mouth = createComponent('mouth', [0, 0.785, 0.125], {
     'head.mouth': faceMount('child'),
   });
@@ -201,7 +202,7 @@ export function createMouth(materials) {
   return mouth;
 }
 
-export function createEars(materials) {
+export function createEars(materials: PocketPalMaterials): ComponentGroup {
   const ears = createComponent('ears', [0, 0.855, 0], {
     'head.ear.left': faceMount('child', [EAR_MOUNT_X, 0, 0]),
     'head.ear.right': faceMount('child', [-EAR_MOUNT_X, 0, 0]),
@@ -225,7 +226,7 @@ export function createEars(materials) {
   ]);
 
   // The sleeves meet the shell at the paired datums. Both faces point outwards.
-  for (const [side, name] of [[1, 'Left ear'], [-1, 'Right ear']]) {
+  for (const [side, name] of [[1, 'Left ear'], [-1, 'Right ear']] as const) {
     const ear = new THREE.Group();
     ear.name = name;
     ear.position.x = side * EAR_MOUNT_X;

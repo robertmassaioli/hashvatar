@@ -1,20 +1,27 @@
 import { useState } from 'react';
-import AvatarIconCanvas from './AvatarIconCanvas.jsx';
-import { cameraPresets } from './poses/index.js';
+import AvatarIconCanvas from './AvatarIconCanvas';
+import { cameraPresets } from './poses/index';
+import type { HashvatarSelection } from '../packages/hashvatar/index';
+import type { AnimationMode } from './ui-types';
 
 const ICON_SIZES = [32, 48, 64, 96];
 const SHAPES = [
   { id: 'circle', label: 'Circle' },
   { id: 'squircle', label: 'Rounded square' },
-];
+] as const;
 const CAMERA_VIEWS = Object.values(cameraPresets).filter((preset) => preset.id !== 'close-up');
 
-export default function AvatarIconStudy({ recipe, paletteId }) {
+interface AvatarIconStudyProps {
+  recipe: HashvatarSelection | null;
+  paletteId: string;
+}
+
+export default function AvatarIconStudy({ recipe, paletteId }: AvatarIconStudyProps) {
   const [size, setSize] = useState(96);
-  const [animationMode, setAnimationMode] = useState('face-zoom');
+  const [animationMode, setAnimationMode] = useState<AnimationMode>('face-zoom');
   const [animationStart, setAnimationStart] = useState(() => performance.now());
 
-  function changeAnimationMode(mode) {
+  function changeAnimationMode(mode: AnimationMode): void {
     setAnimationMode(mode);
     setAnimationStart(performance.now());
   }
@@ -30,7 +37,7 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
         <div className="icon-study-controls">
           <span>1 hash · 8 previews</span>
           <label htmlFor="icon-animation-mode">ANIMATION</label>
-          <select id="icon-animation-mode" aria-label="Avatar icon animation type" value={animationMode} onChange={(event) => changeAnimationMode(event.target.value)}>
+          <select id="icon-animation-mode" aria-label="Avatar icon animation type" value={animationMode} onChange={(event) => changeAnimationMode(event.target.value as AnimationMode)}>
             <option value="still">Still</option>
             <option value="face-zoom">Face zoom · 5s</option>
             <option value="orbit">Orbit · full body + face · 16s</option>

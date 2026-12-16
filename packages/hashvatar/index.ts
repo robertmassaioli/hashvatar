@@ -1,8 +1,4 @@
-/**
- * Deterministically select Hashvatar component IDs from a SHA-256 hex digest.
- * This module is synchronous, dependency-free, and has no DOM or Three.js imports.
- */
-
+/** Hashvatar component slots in their stable selection order. */
 export const HASHVATAR_SLOT_COUNTS = Object.freeze({
   legs: 11,
   torso: 14,
@@ -14,55 +10,77 @@ export const HASHVATAR_SLOT_COUNTS = Object.freeze({
   nose: 9,
   mouth: 11,
   ears: 11,
-});
+} as const);
+
+export type HashvatarSlot = keyof typeof HASHVATAR_SLOT_COUNTS;
+export type Sha256Hex = string & { readonly __sha256Hex: unique symbol };
+
+export type HashvatarCatalog = {
+  slots: { readonly [Slot in HashvatarSlot]: readonly string[] };
+  palettes: readonly string[];
+};
+
+export type HashvatarComponents = { [Slot in HashvatarSlot]: string };
+
+export interface HashvatarSelection {
+  components: HashvatarComponents;
+  palette: string;
+}
 
 const HASH_PATTERN = /^[0-9a-fA-F]{64}$/;
 
-/**
- * Select a complete component set from the supplied catalog.
- *
- * @param {string} sha256Hex Exactly 64 hexadecimal characters. Uppercase is accepted.
- * @param {{ slots: Record<string, readonly string[]>, palettes: readonly string[] }} catalog
- * @returns {{ components: Record<string, string>, palette: string }}
- * @throws {TypeError} If the hash is not a string or the catalog is malformed.
- * @throws {RangeError} If the hash is not exactly 64 hexadecimal characters.
- */
-export function selectHashvatar(sha256Hex, catalog) {
-  if (typeof sha256Hex !== 'string') {
+/** Validate a SHA-256 hex digest and normalize it to lowercase. */
+export function parseSha256Hex(value: string): Sha256Hex {
+  if (typeof value !== 'string') {
     throw new TypeError('Hashvatar input must be a 64-character SHA-256 hexadecimal string.');
   }
-  if (!HASH_PATTERN.test(sha256Hex)) {
+  if (!HASH_PATTERN.test(value)) {
     throw new RangeError('Hashvatar input must contain exactly 64 hexadecimal characters (SHA-256).');
   }
+  return value.toLowerCase() as Sha256Hex;
+}
 
+/**
+ * Deterministically select component IDs from a SHA-256 hex digest.
+ * This module has no browser APIs, DOM access, Three.js, or runtime dependencies.
+ */
+export function selectHashvatar(sha256Hex: string, catalog: HashvatarCatalog): HashvatarSelection {
+  const canonicalHash = parseSha256Hex(sha256Hex);
   validateCatalog(catalog);
-  const canonicalHash = sha256Hex.toLowerCase();
-  const components = {};
+  const components = {} as HashvatarComponents;
 
-  for (const [slot, expectedCount] of Object.entries(HASHVATAR_SLOT_COUNTS)) {
+  for (const [slot, expectedCount] of Object.entries(HASHVATAR_SLOT_COUNTS) as [HashvatarSlot, number][]) {
     const ids = catalog.slots[slot];
     if (!Array.isArray(ids) || ids.length !== expectedCount) {
       throw new TypeError(`Catalog slot "${slot}" must be an array of exactly ${expectedCount} IDs.`);
     }
     validateIds(ids, `slot "${slot}"`);
-    components[slot] = ids[selectIndex(canonicalHash, `slot:${slot}`, ids.length)];
+    const selectedId = ids[selectIndex(canonicalHash, `slot:${slot}`, ids.length)];
+    if (selectedId === undefined) {
+      throw new TypeError(`Catalog slot "${slot}" does not contain a selectable ID.`);
+    }
+    components[slot] = selectedId;
   }
 
   if (!Array.isArray(catalog.palettes) || catalog.palettes.length !== 8) {
     throw new TypeError('Catalog "palettes" must be an array of exactly 8 IDs.');
   }
   validateIds(catalog.palettes, 'palettes');
+  const palette = catalog.palettes[selectIndex(canonicalHash, 'palette', 8)];
+  if (palette === undefined) {
+    throw new TypeError('Catalog "palettes" does not contain a selectable ID.');
+  }
 
-  return { components, palette: catalog.palettes[selectIndex(canonicalHash, 'palette', 8)] };
+  return { components, palette };
 }
 
-function validateCatalog(catalog) {
+function validateCatalog(catalog: HashvatarCatalog): void {
   if (!catalog || typeof catalog !== 'object' || !catalog.slots || typeof catalog.slots !== 'object') {
     throw new TypeError('Catalog must provide "slots" and "palettes" ID arrays.');
   }
 }
 
-function validateIds(ids, label) {
+function validateIds(ids: readonly string[], label: string): void {
   if (ids.some((id) => typeof id !== 'string' || id.length === 0)) {
     throw new TypeError(`Catalog ${label} must contain non-empty string IDs.`);
   }
@@ -74,7 +92,7 @@ function validateIds(ids, label) {
 // FNV-1a over a domain-tagged canonical digest seeds a slot-local SplitMix32
 // stream. Each choice is derived independently, so another slot's catalog
 // ordering or count cannot affect this slot's selected index.
-function selectIndex(hash, domain, count) {
+function selectIndex(hash: Sha256Hex, domain: string, count: number): number {
   let state = 0x811c9dc5;
   const input = `${domain}\0${hash}`;
   for (let i = 0; i < input.length; i += 1) {

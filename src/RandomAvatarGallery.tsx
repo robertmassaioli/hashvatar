@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { selectHashvatar } from '../packages/hashvatar/index.js';
-import { POCKET_PAL_CATALOG, POCKET_PAL_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog.js';
-import { DISPLAY_SLOTS } from './AvatarCanvas.jsx';
+import { selectHashvatar } from '../packages/hashvatar/index';
+import { POCKET_PAL_CATALOG, POCKET_PAL_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
+import { DISPLAY_SLOTS } from './AvatarCanvas';
+import type { HashvatarSelection } from '../packages/hashvatar/index';
+import type { PocketPalMaterials } from './models/types';
+import { errorMessage } from './models/types';
 
 const AVATAR_COUNT = 100;
 const THUMBNAIL_SIZE = 176;
@@ -22,7 +25,7 @@ const SELECTION_CATALOG = {
   palettes: [...POCKET_PAL_PALETTE_IDS],
 };
 
-function makeBaseMaterials() {
+function makeBaseMaterials(): PocketPalMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -35,7 +38,7 @@ function makeBaseMaterials() {
   };
 }
 
-async function makeRandomHashes() {
+async function makeRandomHashes(): Promise<string[]> {
   const entropy = window.crypto.getRandomValues(new Uint8Array(AVATAR_COUNT * 32));
   const digests = await Promise.all(Array.from({ length: AVATAR_COUNT }, (_, index) => (
     window.crypto.subtle.digest('SHA-256', entropy.slice(index * 32, (index + 1) * 32))
@@ -43,7 +46,7 @@ async function makeRandomHashes() {
   return digests.map((digest) => Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(''));
 }
 
-function makeAvatar(recipe, materials) {
+function makeAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials): THREE.Group {
   const avatar = new THREE.Group();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
@@ -56,17 +59,22 @@ function makeAvatar(recipe, materials) {
   return avatar;
 }
 
-function disposeAvatar(avatar) {
+function disposeAvatar(avatar: THREE.Group): void {
   avatar.traverse((object) => {
-    if (object.isMesh) object.geometry.dispose();
+    if (object instanceof THREE.Mesh) object.geometry.dispose();
   });
 }
 
-function nextFrame() {
-  return new Promise((resolve) => requestAnimationFrame(resolve));
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
 }
 
-async function renderAvatars(hashes, onProgress, isCancelled) {
+interface AvatarPreview {
+  hash: string;
+  preview: string;
+}
+
+async function renderAvatars(hashes: readonly string[], onProgress: (count: number) => void, isCancelled: () => boolean): Promise<AvatarPreview[]> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(1);
   renderer.setSize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, false);
@@ -89,7 +97,7 @@ async function renderAvatars(hashes, onProgress, isCancelled) {
 
   const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
   const baseMaterials = makeBaseMaterials();
-  const avatars = [];
+  const avatars: AvatarPreview[] = [];
   const viewDirection = new THREE.Vector3(0.30, 0.13, 1).normalize();
 
   try {
@@ -126,8 +134,12 @@ async function renderAvatars(hashes, onProgress, isCancelled) {
   }
 }
 
-export default function RandomAvatarGallery({ onSelect }) {
-  const [avatars, setAvatars] = useState([]);
+interface RandomAvatarGalleryProps {
+  onSelect: (hash: string) => void;
+}
+
+export default function RandomAvatarGallery({ onSelect }: RandomAvatarGalleryProps) {
+  const [avatars, setAvatars] = useState<AvatarPreview[]>([]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [isGenerating, setIsGenerating] = useState(true);
@@ -145,7 +157,7 @@ export default function RandomAvatarGallery({ onSelect }) {
         const previews = await renderAvatars(hashes, setProgress, () => cancelled);
         if (!cancelled) setAvatars(previews);
       } catch (renderError) {
-        if (!cancelled) setError(`Could not generate the avatar gallery: ${renderError.message}`);
+        if (!cancelled) setError(`Could not generate the avatar gallery: ${errorMessage(renderError)}`);
       } finally {
         if (!cancelled) setIsGenerating(false);
       }

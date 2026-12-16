@@ -1,20 +1,23 @@
 import * as THREE from 'three';
+import type { ComponentGroup, ComponentSocket, MaterialSlot, PocketPalMaterials, SocketRole, Vec2, Vec3 } from './types';
+
+export type FaceDesignSlot = 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 
 const PROFILE = 'face-mount-v1';
 const EAR_X = 0.150;
 
-function component(slotId, rootAnchor, sockets) {
+function component(slotId: string, rootAnchor: Vec3, sockets: Record<string, ComponentSocket>): ComponentGroup {
   const root = new THREE.Group();
   root.name = slotId;
   root.userData = { slotId, rootAnchor, sockets };
-  return root;
+  return root as ComponentGroup;
 }
 
-function mount(role, position = [0, 0, 0]) {
+function mount(role: SocketRole, position: Vec3 = [0, 0, 0]): ComponentSocket {
   return { position, profile: PROFILE, role };
 }
 
-function mesh(parent, name, geometry, material, position = [0, 0, 0], scale, rotation) {
+function mesh(parent: THREE.Object3D, name: string, geometry: THREE.BufferGeometry, material: THREE.Material, position: Vec3 = [0, 0, 0], scale?: Vec3, rotation?: Vec3): THREE.Mesh {
   const object = new THREE.Mesh(geometry, material);
   object.name = name;
   object.position.set(...position);
@@ -24,7 +27,7 @@ function mesh(parent, name, geometry, material, position = [0, 0, 0], scale, rot
   return object;
 }
 
-function box(parent, name, material, size, position, radius = 0.002) {
+function box(parent: THREE.Object3D, name: string, material: THREE.Material, size: Vec3, position: Vec3, radius = 0.002): THREE.Mesh {
   const bevel = Math.min(radius, ...size.map(dimension => dimension * 0.42));
   const segments = 5;
   const geometry = new THREE.BoxGeometry(2, 2, 2, segments, segments, segments);
@@ -53,28 +56,28 @@ function box(parent, name, material, size, position, radius = 0.002) {
   return mesh(parent, name, geometry, material, position);
 }
 
-function ball(parent, name, material, position, size, segments = 12) {
+function ball(parent: THREE.Object3D, name: string, material: THREE.Material, position: Vec3, size: Vec3, segments = 12): THREE.Mesh {
   return mesh(parent, name, new THREE.SphereGeometry(1, segments, Math.max(6, Math.floor(segments * 0.65))), material, position, size);
 }
 
-function cone(parent, name, material, position, radius, height, radial = 8, rotation = [0, 0, 0]) {
+function cone(parent: THREE.Object3D, name: string, material: THREE.Material, position: Vec3, radius: number, height: number, radial = 8, rotation: Vec3 = [0, 0, 0]): THREE.Mesh {
   return mesh(parent, name, new THREE.ConeGeometry(radius, height, radial), material, position, undefined, rotation);
 }
 
-function tube(parent, name, material, points, radius, tubularSegments = 20) {
+function tube(parent: THREE.Object3D, name: string, material: THREE.Material, points: readonly Vec3[], radius: number, tubularSegments = 20): THREE.Mesh {
   const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
   return mesh(parent, name, new THREE.TubeGeometry(curve, tubularSegments, radius, 6, false), material);
 }
 
-function torus(parent, name, material, position, radius, tubeRadius, rotation = [0, 0, 0]) {
+function torus(parent: THREE.Object3D, name: string, material: THREE.Material, position: Vec3, radius: number, tubeRadius: number, rotation: Vec3 = [0, 0, 0]): THREE.Mesh {
   return mesh(parent, name, new THREE.TorusGeometry(radius, tubeRadius, 8, 20), material, position, undefined, rotation);
 }
 
-function outline(points) {
+function outline(points: readonly Vec2[]): THREE.Shape {
   return new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
 }
 
-function sculptedPlate(parent, name, material, shape, depth, position, bevel = .001) {
+function sculptedPlate(parent: THREE.Object3D, name: string, material: THREE.Material, shape: THREE.Shape, depth: number, position: Vec3, bevel = .001): THREE.Mesh {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelSize: bevel,
@@ -86,13 +89,13 @@ function sculptedPlate(parent, name, material, shape, depth, position, bevel = .
   return mesh(parent, name, geometry, material, position);
 }
 
-function faceRoot(slotId, anchor, socketName) {
+function faceRoot(slotId: FaceDesignSlot, anchor: Vec3, socketName: string): ComponentGroup {
   return component(slotId, anchor, { [socketName]: mount('child') });
 }
 
 // Keep a shared, narrow capsule-shaped eye band so each eye design reads as a
 // face detail instead of a second square face shell.
-function makeEyes(materials, index) {
+function makeEyes(materials: PocketPalMaterials, index: number): ComponentGroup {
   const root = faceRoot('robot-eyes', [0, 0.875, 0.125], 'head.eyes');
   box(root, 'Rounded charcoal eye band', materials.charcoal, [0.184, 0.058, 0.030], [0, 0, 0.001], 0.024);
   box(root, 'Smoked-glass eye band', materials.glass, [0.168, 0.046, 0.020], [0, 0, 0.009], 0.020);
@@ -173,7 +176,7 @@ function makeEyes(materials, index) {
       break;
     }
     case 7: // starfield constellation
-      for (const [x,y,r] of [[-.073,.010,.004],[-.050,-.009,.006],[-.027,.009,.003],[0,-.004,.007],[.027,.011,.004],[.051,-.010,.005],[.075,.005,.003]]) {
+      for (const [x,y,r] of ([[-.073,.010,.004],[-.050,-.009,.006],[-.027,.009,.003],[0,-.004,.007],[.027,.011,.004],[.051,-.010,.005],[.075,.005,.003]] as [number, number, number][])) {
         ball(root, 'Starfield light', glow, [x,y,.024], [r,r,.003], 8);
       }
       for (const x of [-.052,.052]) {
@@ -202,7 +205,7 @@ function makeEyes(materials, index) {
       break;
     }
     case 9: { // one continuous display with a luminous crossover
-      const trace = [
+      const trace: Vec3[] = [
         [0, 0, .026], [-.020, .015, .024], [-.042, .018, .023], [-.060, .010, .024],
         [-.066, 0, .024], [-.060, -.010, .024], [-.042, -.018, .023], [-.020, -.015, .024],
         [0, 0, .020], [.020, .015, .024], [.042, .018, .023], [.060, .010, .024],
@@ -210,7 +213,7 @@ function makeEyes(materials, index) {
         [0, 0, .026],
       ];
       tube(root, 'Infinity display', glow, trace, .0028, 72);
-      ball(root, 'Infinity crossover', glow, trace[0], [.0028, .0028, .0028]);
+      ball(root, 'Infinity crossover', glow, trace[0]!, [.0028, .0028, .0028]);
       for (const side of [-1, 1]) {
         box(root, 'Display retaining clip', brass, [.019, .008, .010], [side * .040, side * .027, .009]);
         ball(root, 'Display pupil', materials.cream, [side * .042, 0, .020], [.007, .005, .003]);
@@ -239,7 +242,7 @@ function makeEyes(materials, index) {
   return root;
 }
 
-function makeHair(materials, index) {
+function makeHair(materials: PocketPalMaterials, index: number): ComponentGroup {
   const root = faceRoot('hairstyle', [0, 0.985, 0], 'head.hair');
   const dark = materials.charcoal;
   const teal = materials.teal;
@@ -260,7 +263,7 @@ function makeHair(materials, index) {
       wing.closePath();
       const fold = outline([[.007, -.001], [.032, .009], [.029, -.002], [.034, -.007]]);
       for (const side of [-1, 1]) {
-        const position = [.038, -.007, .074];
+        const position: Vec3 = [.038, -.007, .074];
         const ribbon = sculptedPlate(root, 'Folded enamel ribbon', orange, wing, .012, position, .002);
         const inlay = sculptedPlate(root, 'Ribbon fold inlay', cream, fold, .002, [.038, -.007, .081], .0007);
         if (side === -1) {
@@ -283,13 +286,13 @@ function makeHair(materials, index) {
       break;
     case 2: {
       box(root, 'Spring cradle', brass, [.126,.012,.025], [0,-.035,-.053]);
-      const turns = Array.from({ length: 49 }, (_, step) => {
+      const turns: Vec3[] = Array.from({ length: 49 }, (_, step) => {
         const progress = step / 48;
         const angle = Math.PI * 6 * progress - Math.PI / 2;
         return [-.066 + .132 * progress, -.012 + .020 * Math.sin(angle), -.053 + .022 * Math.cos(angle)];
       });
       tube(root, 'Transverse crown spring', teal, turns, .005, 72);
-      for (const end of [turns[0], turns.at(-1)]) ball(root, 'Spring end cap', cream, end, [.007,.007,.007]);
+      for (const end of [turns[0]!, turns[turns.length - 1]!]) ball(root, 'Spring end cap', cream, end, [.007,.007,.007]);
       break;
     }
     case 3: // halo with side terminals
@@ -334,7 +337,7 @@ function makeHair(materials, index) {
       fan.lineTo(.008, -.036);
       fan.closePath();
       sculptedPlate(root, 'Lacquered folding fan', teal, fan, .020, [x, 0, z], .0012);
-      for (const [ribX, y] of [[-.045, -.008], [-.024, .003], [0, .008], [.025, .003], [.044, -.008]]) {
+      for (const [ribX, y] of ([[-.045, -.008], [-.024, .003], [0, .008], [.025, .003], [.044, -.008]] as Vec2[])) {
         tube(root, 'Raised fan rib', cream, [
           [x + ribX * .13, -.030, z + .011],
           [x + ribX * .60, -.016, z + .014],
@@ -352,7 +355,7 @@ function makeHair(materials, index) {
       lock.bezierCurveTo(.028, -.002, .021, -.023, .002, -.034);
       lock.quadraticCurveTo(-.011, -.039, -.036, -.035);
       // Stagger the swept locks behind the shared antenna seat.
-      for (const [x, y, z, material] of [[-.049,-.005,-.035,teal], [.003,-.0015,-.052,orange], [.051,-.003,-.076,teal]]) {
+      for (const [x, y, z, material] of [[-.049,-.005,-.035,teal], [.003,-.0015,-.052,orange], [.051,-.003,-.076,teal]] as [number, number, number, THREE.Material][]) {
         sculptedPlate(root, 'Swept tuft blade', material, lock, .032, [x,y,z], .0015);
         tube(root, 'Tuft ridge', cream, [[x-.025,y-.026,z+.016],[x-.007,y-.014,z+.018],[x+.017,y+.001,z+.016]], .0022, 12);
       }
@@ -366,8 +369,8 @@ function makeHair(materials, index) {
       break;
     case 12: { // a raised three-strand braid across the back of the crown
       ball(root, 'Braid seat', dark, [0, -.033, -.052], [.078, .010, .024]);
-      for (const [strand, material] of [[0, teal], [1, cream], [2, orange]]) {
-        const crossings = Array.from({ length: 25 }, (_, step) => {
+      for (const [strand, material] of [[0, teal], [1, cream], [2, orange]] as [number, THREE.Material][]) {
+        const crossings: Vec3[] = Array.from({ length: 25 }, (_, step) => {
           const progress = step / 24;
           const phase = progress * Math.PI * 4 + strand * Math.PI * 2 / 3;
           return [-.075 + .150 * progress, -.012 + .010 * Math.sin(phase), -.059 + .013 * Math.cos(phase)];
@@ -426,7 +429,7 @@ function makeHair(materials, index) {
   return root;
 }
 
-function makeNose(materials, index) {
+function makeNose(materials: PocketPalMaterials, index: number): ComponentGroup {
   const root = faceRoot('nose', [0, 0.835, 0.135], 'head.nose');
   switch (index) {
     case 0: { // a carry-handle sensor with a clear opening
@@ -507,7 +510,7 @@ function makeNose(materials, index) {
     }
     case 7: { // exposed grooved roller between two axle caps
       box(root, 'Roller mount', materials.charcoal, [.043, .025, .056], [0, -.010, -.012], .006);
-      const axleRotation = [0, 0, Math.PI / 2];
+      const axleRotation: Vec3 = [0, 0, Math.PI / 2];
       mesh(root, 'Sensor roller', new THREE.CylinderGeometry(.011, .011, .039, 14),
         materials.teal, [0, -.010, .018], undefined, axleRotation);
       for (const x of [-.019, -.006, .006, .019]) {
@@ -522,7 +525,7 @@ function makeNose(materials, index) {
     case 8: { // stacked bellows with visible dark folds
       box(root, 'Bellows anchor', materials.charcoal, [.040, .027, .054], [0, -.010, -.014], .006);
       box(root, 'Flexible bellows core', materials.charcoal, [.031, .019, .027], [0, -.010, .016], .004);
-      for (const [width, height, z] of [[.052, .033, .006], [.046, .029, .015], [.039, .025, .024]]) {
+      for (const [width, height, z] of ([[.052, .033, .006], [.046, .029, .015], [.039, .025, .024]] as [number, number, number][])) {
         box(root, 'Enameled bellows rib', materials.teal, [width, height, .005], [0, -.010, z], .002);
       }
       box(root, 'Bellows end plate', materials.brass, [.027, .015, .005], [0, -.010, .028], .003);
@@ -534,7 +537,7 @@ function makeNose(materials, index) {
   return root;
 }
 
-function makeMouth(materials, index) {
+function makeMouth(materials: PocketPalMaterials, index: number): ComponentGroup {
   const root = faceRoot('mouth', [0, 0.785, 0.125], 'head.mouth');
   switch (index) {
     case 0: { // sculpted two-piece moustache above a small mouth slit
@@ -598,7 +601,7 @@ function makeMouth(materials, index) {
       sculptedPlate(root, 'Asymmetric radio housing', materials.teal, radio, .021, [0,0,.002], .002);
       const screen = outline([[-.015,-.011],[-.011,.012],[.045,.007],[.049,.003],[.049,-.006],[.044,-.009]]);
       sculptedPlate(root, 'Tuner display glass', materials.glass, screen, .006, [0,0,.015]);
-      const trace = [[-.008,-.003],[.002,-.003],[.008,.006],[.021,-.005],[.029,.002],[.041,.002]];
+      const trace: Vec2[] = [[-.008,-.003],[.002,-.003],[.008,.006],[.021,-.005],[.029,.002],[.041,.002]];
       tube(root, 'Radio signal trace', materials.cyan, trace.map(([x,y]) => [x,y,.020]), .0024, 16);
       mesh(root, 'Knurled tuning dial', new THREE.CylinderGeometry(.016,.016,.012,16),
         materials.brass, [-.035,.001,.016], undefined, [Math.PI / 2,0,0]);
@@ -675,7 +678,7 @@ function makeMouth(materials, index) {
   return root;
 }
 
-function makeEars(materials, index) {
+function makeEars(materials: PocketPalMaterials, index: number): ComponentGroup {
   const root = component('ears', [0,0.855,0], {
     'head.ear.left': mount('child',[EAR_X,0,0]),
     'head.ear.right': mount('child',[-EAR_X,0,0]),
@@ -730,7 +733,8 @@ function makeEars(materials, index) {
   return root;
 }
 
-const factories = {
+type FaceFactory = (materials: PocketPalMaterials, index: number) => ComponentGroup;
+const factories: Record<FaceDesignSlot, readonly [number, FaceFactory]> = {
   hairstyle: [15, makeHair],
   'robot-eyes': [11, makeEyes],
   nose: [9, makeNose],
@@ -739,14 +743,15 @@ const factories = {
 };
 
 /** Create a face component with its canonical root datum and socket metadata. */
-export function createFaceDesign(slotId, materials, variantIndex) {
+export function createFaceDesign(slotId: FaceDesignSlot, materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   const definition = factories[slotId];
   if (!definition) throw new RangeError(`Unknown face design slot: ${slotId}`);
   const [count, factory] = definition;
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= count) {
     throw new RangeError(`Invalid ${slotId} variant index: ${variantIndex}`);
   }
-  for (const key of ['orange','teal','cream','charcoal','brass','glass','cyan','silver']) {
+  const materialSlots: readonly MaterialSlot[] = ['orange','teal','cream','charcoal','brass','glass','cyan','silver'];
+  for (const key of materialSlots) {
     if (!materials?.[key]) throw new Error(`Missing face design material: ${key}`);
   }
   const design = factory(materials, variantIndex);

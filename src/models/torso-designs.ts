@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import type { ComponentGroup, PocketPalMaterials, Vec2, Vec3 } from './types';
 
-const rootAnchor = [0, 0.405, 0];
+const rootAnchor: Vec3 = [0, 0.405, 0];
 const sockets = {
   'hip.left': { position: [0.075, 0, 0], profile: 'joint-large-v1', role: 'parent' },
   'hip.right': { position: [-0.075, 0, 0], profile: 'joint-large-v1', role: 'parent' },
@@ -12,7 +13,7 @@ const sockets = {
 const sphere = new THREE.SphereGeometry(1, 14, 10);
 const cylinder = new THREE.CylinderGeometry(1, 1, 1, 16);
 
-function mesh(parent, geometry, material, position, scale) {
+function mesh(parent: THREE.Object3D, geometry: THREE.BufferGeometry, material: THREE.Material, position: Vec3, scale?: Vec3): THREE.Mesh {
   const result = new THREE.Mesh(geometry, material);
   result.position.set(...position);
   if (scale) result.scale.set(...scale);
@@ -20,23 +21,23 @@ function mesh(parent, geometry, material, position, scale) {
   return result;
 }
 
-function ball(parent, material, position, size) {
+function ball(parent: THREE.Object3D, material: THREE.Material, position: Vec3, size: Vec3): THREE.Mesh {
   return mesh(parent, sphere, material, position, size);
 }
 
-function cylinderY(parent, material, position, radius, height, segments = 16) {
+function cylinderY(parent: THREE.Object3D, material: THREE.Material, position: Vec3, radius: number, height: number, segments = 16): THREE.Mesh {
   const geometry = segments === 16 ? cylinder : new THREE.CylinderGeometry(1, 1, 1, segments);
   return mesh(parent, geometry, material, position, [radius, height, radius]);
 }
 
-function cylinderZ(parent, material, position, radius, depth, segments = 16) {
+function cylinderZ(parent: THREE.Object3D, material: THREE.Material, position: Vec3, radius: number, depth: number, segments = 16): THREE.Mesh {
   const result = cylinderY(parent, material, position, radius, depth, segments);
   result.rotation.x = Math.PI / 2;
   return result;
 }
 
 // A rounded front silhouette extruded through Z. Dimensions include the bevel.
-function roundedCase(parent, material, [x, y, z], [width, height, depth], corner = 0.025, bevel = 0.006) {
+function roundedCase(parent: THREE.Object3D, material: THREE.Material, [x, y, z]: Vec3, [width, height, depth]: Vec3, corner = 0.025, bevel = 0.006): THREE.Mesh {
   const w = Math.max(0.008, width - 2 * bevel);
   const h = Math.max(0.008, height - 2 * bevel);
   const r = Math.max(0.002, Math.min(corner - bevel, w / 2 - 0.001, h / 2 - 0.001));
@@ -63,17 +64,17 @@ function roundedCase(parent, material, [x, y, z], [width, height, depth], corner
   return mesh(parent, geometry, material, [x, y, z]);
 }
 
-function frontPanel(parent, material, x, y, z, width, height, depth = 0.012, corner = 0.012) {
+function frontPanel(parent: THREE.Object3D, material: THREE.Material, x: number, y: number, z: number, width: number, height: number, depth = 0.012, corner = 0.012): THREE.Mesh {
   return roundedCase(parent, material, [x, y, z], [width, height, depth], corner, Math.min(0.004, depth / 4));
 }
 
-function rib(parent, material, x, y, z, width, height, depth, angle = 0) {
+function rib(parent: THREE.Object3D, material: THREE.Material, x: number, y: number, z: number, width: number, height: number, depth: number, angle = 0): THREE.Mesh {
   const part = roundedCase(parent, material, [x, y, z], [width, height, depth], Math.min(width, height) * 0.35, 0.002);
   part.rotation.z = angle;
   return part;
 }
 
-function castPlate(parent, material, outline, back, front, bevel, opening) {
+function castPlate(parent: THREE.Object3D, material: THREE.Material, outline: readonly Vec2[], back: number, front: number, bevel: number, opening?: readonly Vec2[]): THREE.Mesh {
   const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
   shape.closePath();
   if (opening) {
@@ -84,7 +85,7 @@ function castPlate(parent, material, outline, back, front, bevel, opening) {
   return extrudePlate(parent, material, shape, back, front, bevel);
 }
 
-function extrudePlate(parent, material, shape, back, front, bevel) {
+function extrudePlate(parent: THREE.Object3D, material: THREE.Material, shape: THREE.Shape, back: number, front: number, bevel: number): THREE.Mesh {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: front - back - 2 * bevel,
     bevelEnabled: true,
@@ -95,7 +96,7 @@ function extrudePlate(parent, material, shape, back, front, bevel) {
   return mesh(parent, geometry, material, [0, 0, back + bevel]);
 }
 
-function makeBase(group, materials) {
+function makeBase(group: THREE.Group, materials: PocketPalMaterials): void {
   // A narrow structural waist leaves the hip balls readable on every silhouette.
   roundedCase(group, materials.charcoal, [0, 0.020, 0], [0.190, 0.068, 0.145], 0.030, 0.008);
   roundedCase(group, materials.silver, [0, 0.026, 0.006], [0.166, 0.047, 0.148], 0.026, 0.006);
@@ -112,7 +113,7 @@ function makeBase(group, materials) {
   ball(group, materials.charcoal, [0, 0.330, 0], [0.016, 0.016, 0.016]);
 }
 
-function designBulwark(g, m) {
+function designBulwark(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.teal, [0, 0.166, 0], [0.344, 0.244, 0.226], 0.075, 0.015);
   roundedCase(g, m.orange, [0, 0.273, 0.012], [0.286, 0.067, 0.218], 0.035, 0.010);
   frontPanel(g, m.charcoal, 0, 0.171, 0.119, 0.207, 0.112, 0.018, 0.040);
@@ -125,7 +126,7 @@ function designBulwark(g, m) {
   roundedCase(g, m.cream, [0, 0.055, 0.006], [0.254, 0.043, 0.155], 0.022, 0.007);
 }
 
-function designCourier(g, m) {
+function designCourier(g: THREE.Group, m: PocketPalMaterials): void {
   // Slim vertical core with two oversized side canisters and a rear courier rack.
   roundedCase(g, m.cream, [0, 0.170, 0], [0.188, 0.282, 0.177], 0.084, 0.012);
   roundedCase(g, m.orange, [0, 0.210, 0.014], [0.150, 0.145, 0.178], 0.063, 0.012);
@@ -142,7 +143,7 @@ function designCourier(g, m) {
   for (const y of [0.116, 0.147, 0.178, 0.209, 0.240]) rib(g, m.charcoal, 0, y, -0.143, 0.127, 0.008, 0.004);
 }
 
-function designReactor(g, m) {
+function designReactor(g: THREE.Group, m: PocketPalMaterials): void {
   // Rounded capsule body, with a large concentric reactor lens as the focal point.
   ball(g, m.teal, [0, 0.165, 0], [0.166, 0.145, 0.119]);
   ball(g, m.orange, [0, 0.266, 0], [0.129, 0.050, 0.093]);
@@ -161,7 +162,7 @@ function designReactor(g, m) {
   for (const x of [-0.127, 0.127]) ball(g, m.orange, [x, 0.261, 0], [0.042, 0.048, 0.080]);
 }
 
-function designSplitArmor(g, m) {
+function designSplitArmor(g: THREE.Group, m: PocketPalMaterials): void {
   castPlate(g, m.charcoal, [
     [-0.057, 0.050], [0.050, 0.048], [0.073, 0.117], [0.034, 0.232],
     [0.030, 0.304], [-0.034, 0.303], [-0.066, 0.234], [-0.079, 0.120],
@@ -187,12 +188,12 @@ function designSplitArmor(g, m) {
 
   rib(g, m.charcoal, -0.065, 0.245, 0.141, 0.060, 0.011, 0.008, -0.66);
   rib(g, m.cyan, -0.065, 0.245, 0.147, 0.042, 0.004, 0.006, -0.66);
-  for (const [x, y, z] of [[-0.102, 0.269, 0.141], [-0.061, 0.150, 0.141], [0.081, 0.171, 0.140]]) {
+  for (const [x, y, z] of ([[-0.102, 0.269, 0.141], [-0.061, 0.150, 0.141], [0.081, 0.171, 0.140]] as Vec3[])) {
     cylinderZ(g, m.brass, [x, y, z], 0.006, 0.008, 12);
   }
 }
 
-function designPackframe(g, m) {
+function designPackframe(g: THREE.Group, m: PocketPalMaterials): void {
   // Deep rear pack dominates the three-quarter silhouette; front gets two cargo drawers.
   roundedCase(g, m.charcoal, [0, 0.183, -0.064], [0.246, 0.230, 0.146], 0.034, 0.008);
   roundedCase(g, m.teal, [0, 0.194, -0.108], [0.222, 0.184, 0.062], 0.026, 0.006);
@@ -208,12 +209,12 @@ function designPackframe(g, m) {
   for (const x of [-0.115, 0.115]) cylinderY(g, m.brass, [x, 0.145, -0.019], 0.018, 0.115, 12);
 }
 
-function designOpenFrame(g, m) {
-  const outline = [
+function designOpenFrame(g: THREE.Group, m: PocketPalMaterials): void {
+  const outline: Vec2[] = [
     [-0.078, 0.045], [0.078, 0.045], [0.113, 0.095], [0.160, 0.206], [0.141, 0.269],
     [0.061, 0.304], [-0.061, 0.304], [-0.141, 0.269], [-0.160, 0.206], [-0.113, 0.095],
   ];
-  const opening = [
+  const opening: Vec2[] = [
     [-0.048, 0.087], [0.048, 0.087], [0.076, 0.120], [0.114, 0.209], [0.102, 0.240],
     [0.053, 0.262], [-0.053, 0.262], [-0.102, 0.240], [-0.114, 0.209], [-0.076, 0.120],
   ];
@@ -222,7 +223,7 @@ function designOpenFrame(g, m) {
   castPlate(g, m.teal, outline, -0.123, -0.087, 0.006, opening).scale.x = 0.80;
 
   for (const side of [-1, 1]) {
-    for (const [x, y] of [[0.095, 0.275], [0.080, 0.105]]) {
+    for (const [x, y] of ([[0.095, 0.275], [0.080, 0.105]] as Vec2[])) {
       cylinderZ(g, m.charcoal, [side * x, y, 0.011], 0.011, 0.238, 12);
       cylinderZ(g, m.silver, [side * x, y, -0.004], 0.015, 0.074, 12);
       cylinderZ(g, m.brass, [side * x, y, 0.147], 0.009, 0.006, 12);
@@ -237,7 +238,7 @@ function designOpenFrame(g, m) {
   }
 }
 
-function designShield(g, m) {
+function designShield(g: THREE.Group, m: PocketPalMaterials): void {
   // A tapered, badge-like shield with diagonal racing stripes and a low belt.
   roundedCase(g, m.charcoal, [0, 0.182, -0.031], [0.128, 0.180, 0.176], 0.028, 0.008);
   for (const x of [-0.036, 0, 0.036]) rib(g, m.silver, x, 0.186, -0.126, 0.008, 0.110, 0.006);
@@ -261,12 +262,12 @@ function designShield(g, m) {
   for (const x of [-0.135, 0.135]) ball(g, m.brass, [x, 0.287, 0.025], [0.013, 0.013, 0.013]);
 }
 
-function designTwinModule(g, m) {
+function designTwinModule(g: THREE.Group, m: PocketPalMaterials): void {
   // Offset side pods and a compact bridge create a lopsided, instrumented silhouette.
   roundedCase(g, m.charcoal, [0, 0.168, -0.005], [0.236, 0.228, 0.166], 0.028, 0.008);
   roundedCase(g, m.cream, [-0.088, 0.165, 0.025], [0.134, 0.234, 0.203], 0.054, 0.010);
   roundedCase(g, m.orange, [0.088, 0.169, 0.016], [0.142, 0.212, 0.185], 0.032, 0.009);
-  for (const [x, material] of [[-0.088, m.teal], [0.088, m.charcoal]]) {
+  for (const [x, material] of [[-0.088, m.teal], [0.088, m.charcoal]] as [number, THREE.Material][]) {
     frontPanel(g, material, x, 0.181, 0.136, 0.092, 0.136, 0.013, 0.030);
   }
   frontPanel(g, m.glass, -0.088, 0.184, 0.146, 0.060, 0.081, 0.009, 0.023);
@@ -277,7 +278,7 @@ function designTwinModule(g, m) {
   roundedCase(g, m.silver, [0, 0.060, 0.005], [0.250, 0.038, 0.150], 0.014, 0.006);
 }
 
-function designBellows(g, m) {
+function designBellows(g: THREE.Group, m: PocketPalMaterials): void {
   const coreProfile = [
     [0, 0.038], [0.073, 0.038], [0.108, 0.061], [0.108, 0.090], [0.097, 0.133],
     [0.084, 0.175], [0.070, 0.221], [0.061, 0.249], [0, 0.249],
@@ -304,7 +305,7 @@ function designBellows(g, m) {
   }
 }
 
-function designCrossbrace(g, m) {
+function designCrossbrace(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.177, -0.079], [0.116, 0.259, 0.124], 0.027, 0.007);
   for (const x of [-0.029, 0, 0.029]) {
     rib(g, m.silver, x, 0.177, -0.143, 0.008, 0.145, 0.006);
@@ -318,7 +319,7 @@ function designCrossbrace(g, m) {
   for (const side of [-1, 1]) {
     rib(g, m.cream, side * 0.085, 0.248, 0.111, 0.083, 0.014, 0.011, side * 0.73);
     rib(g, m.cream, side * 0.077, 0.114, 0.111, 0.065, 0.014, 0.011, -side * 0.77);
-    for (const [x, y] of [[0.124, 0.279], [0.107, 0.088]]) {
+    for (const [x, y] of ([[0.124, 0.279], [0.107, 0.088]] as Vec2[])) {
       cylinderZ(g, m.brass, [side * x, y, 0.110], 0.008, 0.011, 12);
     }
   }
@@ -327,7 +328,7 @@ function designCrossbrace(g, m) {
   rib(g, m.cyan, 0, 0.176, 0.147, 0.047, 0.010, 0.006);
 }
 
-function designGyroscope(g, m) {
+function designGyroscope(g: THREE.Group, m: PocketPalMaterials): void {
   castPlate(g, m.charcoal, [
     [-0.154, 0.268], [-0.145, 0.289], [-0.050, 0.309], [0.050, 0.309],
     [0.145, 0.289], [0.154, 0.268], [0.096, 0.256], [-0.096, 0.256],
@@ -364,7 +365,7 @@ function designGyroscope(g, m) {
   }
 }
 
-function designMantle(g, m) {
+function designMantle(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.117, -0.006], [0.117, 0.147, 0.124], 0.025, 0.008);
   frontPanel(g, m.teal, 0, 0.113, 0.058, 0.055, 0.100, 0.017, 0.016);
   for (const x of [-0.040, 0.040]) {
@@ -401,13 +402,13 @@ function designMantle(g, m) {
   }
 }
 
-function designKeel(g, m) {
+function designKeel(g: THREE.Group, m: PocketPalMaterials): void {
   // Build the low hull in plan, with a flat stern and a prow that projects forward.
   const hull = new THREE.Group();
   hull.position.y = 0.148;
   hull.rotation.x = Math.PI / 2;
   g.add(hull);
-  const outline = [
+  const outline: Vec2[] = [
     [-0.083, -0.124], [0.083, -0.124], [0.110, -0.073], [0.104, 0.024],
     [0.067, 0.090], [0, 0.147], [-0.067, 0.090], [-0.104, 0.024], [-0.110, -0.073],
   ];
@@ -440,7 +441,7 @@ function designKeel(g, m) {
   frontPanel(g, m.cyan, 0, 0.279, 0.048, 0.040, 0.008, 0.004, 0.003);
 }
 
-function designConduit(g, m) {
+function designConduit(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.291, -0.046], [0.110, 0.037, 0.181], 0.016, 0.007);
   for (const side of [-1, 1]) {
     const brace = cylinderY(g, m.silver, [side * 0.092, 0.287, 0], 0.010, 0.135);
@@ -468,7 +469,7 @@ function designConduit(g, m) {
     [0.480, 0.043, 0.005, m.cyan],
     [0.810, 0.039, 0.015, m.cream],
     [1, 0.037, 0.017, m.charcoal],
-  ]) {
+  ] as [number, number, number, THREE.Material][]) {
     const cuff = cylinderY(g, material, path.getPointAt(at).toArray(), radius, length);
     cuff.quaternion.setFromUnitVectors(up, path.getTangentAt(at));
   }
@@ -492,7 +493,7 @@ const designs = [
 ];
 
 /** Create a Pocket Pal torso silhouette. */
-export function createTorsoDesign(materials, variantIndex) {
+export function createTorsoDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= designs.length) {
     throw new RangeError(`Torso variant index must be an integer from 0 to ${designs.length - 1}`);
   }
@@ -508,6 +509,6 @@ export function createTorsoDesign(materials, variantIndex) {
     }])),
   };
   makeBase(group, materials);
-  designs[variantIndex](group, materials);
-  return group;
+  designs[variantIndex]!(group, materials);
+  return group as ComponentGroup;
 }

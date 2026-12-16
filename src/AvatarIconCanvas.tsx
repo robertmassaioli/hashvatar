@@ -1,12 +1,17 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog.js';
-import { DISPLAY_SLOTS } from './AvatarCanvas.jsx';
-import { cameraPresets } from './poses/index.js';
+import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog';
+import { DISPLAY_SLOTS } from './AvatarCanvas';
+import { cameraPresets } from './poses/index';
+import type { CameraPreset } from './poses/index';
+import type { HashvatarSelection } from '../packages/hashvatar/index';
+import type { AnimationMode, CameraView, IconShape } from './ui-types';
+import type { PocketPalMaterials } from './models/types';
+import type { CSSProperties } from 'react';
 
-const CAMERA_PRESETS_BY_ID = Object.fromEntries(Object.values(cameraPresets).map((preset) => [preset.id, preset]));
+const CAMERA_PRESETS_BY_ID: Record<string, CameraPreset> = Object.fromEntries(Object.values(cameraPresets).map((preset) => [preset.id, preset]));
 
-function createBaseMaterials() {
+function createBaseMaterials(): PocketPalMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -19,7 +24,7 @@ function createBaseMaterials() {
   };
 }
 
-function createAvatar(recipe, materials) {
+function createAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials): THREE.Group {
   const avatar = new THREE.Group();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
@@ -32,18 +37,18 @@ function createAvatar(recipe, materials) {
   return avatar;
 }
 
-function disposeAvatar(avatar) {
+function disposeAvatar(avatar: THREE.Group): void {
   avatar?.traverse((object) => {
-    if (object.isMesh) object.geometry.dispose();
+    if (object instanceof THREE.Mesh) object.geometry.dispose();
   });
 }
 
-function smoothStep(value) {
+function smoothStep(value: number): number {
   const t = THREE.MathUtils.clamp(value, 0, 1);
   return t * t * (3 - 2 * t);
 }
 
-function faceOrbitBlend(elapsed) {
+function faceOrbitBlend(elapsed: number): number {
   const cycle = elapsed % 16000;
   if (cycle >= 7200 && cycle < 8800) return smoothStep((cycle - 7200) / 1600);
   if (cycle >= 15200) return 1 - smoothStep((cycle - 15200) / 1600);
@@ -51,7 +56,7 @@ function faceOrbitBlend(elapsed) {
   return cycle >= 8800 ? 1 : 0;
 }
 
-function cameraForOrbit(cameraDirection, center, faceTarget, distance, blend, angle) {
+function cameraForOrbit(cameraDirection: THREE.Vector3, center: THREE.Vector3, faceTarget: THREE.Vector3, distance: number, blend: number, angle: number): { position: THREE.Vector3; target: THREE.Vector3 } {
   const orbitDirection = cameraDirection.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
   const fullPosition = center.clone().addScaledVector(orbitDirection, distance);
   const facePosition = faceTarget.clone().addScaledVector(orbitDirection, distance / 2.8);
@@ -61,23 +66,34 @@ function cameraForOrbit(cameraDirection, center, faceTarget, distance, blend, an
   };
 }
 
-function cameraForFrontQuarter(frontDirection, quarterDirection, center, distance, blend) {
+function cameraForFrontQuarter(frontDirection: THREE.Vector3, quarterDirection: THREE.Vector3, center: THREE.Vector3, distance: number, blend: number): { position: THREE.Vector3; target: THREE.Vector3 } {
   return {
     position: center.clone().addScaledVector(frontDirection.clone().lerp(quarterDirection, blend).normalize(), distance),
     target: center,
   };
 }
 
-const ANGLE_PHASE_OFFSETS = {
+const ANGLE_PHASE_OFFSETS: Record<string, number> = {
   front: 0,
   'three-quarter': Math.PI / 2,
   profile: Math.PI,
   rear: (Math.PI * 3) / 2,
 };
 
-export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart }) {
-  const hostRef = useRef(null);
-  const canvasRef = useRef(null);
+interface AvatarIconCanvasProps {
+  recipe: HashvatarSelection | null;
+  paletteId: string;
+  shape: IconShape;
+  size: number;
+  cameraView: CameraView;
+  animationMode: AnimationMode;
+  animationStart: number;
+  shouldAnimate?: boolean;
+}
+
+export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart }: AvatarIconCanvasProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -114,14 +130,14 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     const materials = createPaletteMaterials(baseMaterials, paletteId);
     Object.values(baseMaterials).forEach((material) => material.dispose());
 
-    let avatar;
-    let basePosition;
-    let facePosition;
-    let baseTarget;
-    let faceTarget;
-    let boundsSize;
-    let extent;
-    let cameraDirection;
+    let avatar: THREE.Group;
+    let basePosition: THREE.Vector3;
+    let facePosition: THREE.Vector3;
+    let baseTarget: THREE.Vector3;
+    let faceTarget: THREE.Vector3;
+    let boundsSize: THREE.Vector3;
+    let extent: number;
+    let cameraDirection: THREE.Vector3;
     try {
       avatar = createAvatar(recipe, materials);
       scene.add(avatar);
@@ -129,7 +145,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
       boundsSize = bounds.getSize(new THREE.Vector3());
       const center = bounds.getCenter(new THREE.Vector3());
       extent = Math.max(boundsSize.x, boundsSize.y, boundsSize.z, 0.1);
-      const preset = CAMERA_PRESETS_BY_ID[cameraView] ?? cameraPresets.front;
+      const preset = CAMERA_PRESETS_BY_ID[cameraView] ?? cameraPresets.front!;
       camera.fov = preset.fovDegrees;
       camera.updateProjectionMatrix();
       const distance = extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.35;
@@ -207,7 +223,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
   }, [recipe, paletteId, cameraView, animationMode, animationStart]);
 
   return (
-    <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` }}>
+    <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` } as CSSProperties}>
       <canvas ref={canvasRef} aria-label={`${shape === 'circle' ? 'Circular' : 'Rounded-square'} 3D Pocket Pal avatar preview`} />
     </div>
   );

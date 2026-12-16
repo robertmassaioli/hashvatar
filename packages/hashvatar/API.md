@@ -1,38 +1,50 @@
 # Hashvatar selection API
 
-`@hashvatar/hashvatar` selects component IDs from a SHA-256 digest without browser APIs, DOM access, Three.js, or runtime dependencies. Import `selectHashvatar` from the package entry point.
+`@hashvatar/hashvatar` selects component IDs from a SHA-256 digest without browser APIs, DOM access, Three.js, or runtime dependencies. The package is implemented in TypeScript and publishes ESM JavaScript plus generated declarations.
 
-```js
-import { selectHashvatar } from '@hashvatar/hashvatar';
+## TypeScript
 
-const selection = selectHashvatar(sha256Hex, {
+```ts
+import {
+  parseSha256Hex,
+  selectHashvatar,
+  type HashvatarCatalog,
+} from '@hashvatar/hashvatar';
+
+const ids = (prefix: string, count: number): string[] =>
+  Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`);
+
+const catalog: HashvatarCatalog = {
   slots: {
-    legs: catalog.legs,
-    torso: catalog.torso,
-    arms: catalog.arms,
-    headShell: catalog.headShell,
-    antennae: catalog.antennae,
-    hairstyle: catalog.hairstyle,
-    robotEyes: catalog.robotEyes,
-    nose: catalog.nose,
-    mouth: catalog.mouth,
-    ears: catalog.ears,
+    legs: ids('legs', 11),
+    torso: ids('torso', 14),
+    arms: ids('arms', 11),
+    headShell: ids('head-shell', 15),
+    antennae: ids('antennae', 11),
+    hairstyle: ids('hairstyle', 15),
+    robotEyes: ids('robot-eyes', 11),
+    nose: ids('nose', 9),
+    mouth: ids('mouth', 11),
+    ears: ids('ears', 11),
   },
-  palettes: catalog.palettes,
-});
+  palettes: ids('palette', 8),
+};
+
+const digest = parseSha256Hex('ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5');
+const selection = selectHashvatar(digest, catalog);
+// selection: HashvatarSelection
+// selection.components.legs and selection.palette are strings from catalog.
 ```
 
-## Input and catalog
+`parseSha256Hex(value: string): Sha256Hex` validates exactly 64 hexadecimal characters, accepts either case, and returns a branded, lowercase value. `selectHashvatar` accepts a string for JavaScript compatibility and performs the same validation itself.
 
-The first argument must be exactly 64 hexadecimal characters, representing a SHA-256 digest. Uppercase and lowercase are accepted and normalized to lowercase before selection.
+The exported types are `Sha256Hex`, `HashvatarSlot`, `HashvatarCatalog`, `HashvatarComponents`, and `HashvatarSelection`. The function returns `{ components, palette }`; `components` maps each of the ten slot names to an ID from the corresponding supplied array, and `palette` is an ID from `catalog.palettes`.
+
+## Input and catalog
 
 The catalog must provide ID arrays with these exact lengths: `legs` 11, `torso` 14, `arms` 11, `headShell` 15, `antennae` 11, `hairstyle` 15, `robotEyes` 11, `nose` 9, `mouth` 11, `ears` 11, and `palettes` 8. Each ID must be a unique, non-empty string within its array. The catalog owns the IDs; this package defines no component or palette asset IDs. Head shell, antennae, and face details are independently selectable.
 
 Invalid digest type throws `TypeError`; a string that is not exactly 64 hexadecimal characters throws `RangeError`. Missing, incorrectly sized, or malformed catalog arrays throw `TypeError` with the relevant field in the message.
-
-## Return value
-
-The function returns `{ components, palette }`. `components` maps each of the ten slot names to one ID from the corresponding supplied array; `palette` is one ID from `catalog.palettes`.
 
 ## Determinism
 
@@ -40,15 +52,9 @@ Selections are synchronous and deterministic. The digest is canonicalized to low
 
 ## Illustrative result
 
-The following IDs are fixture labels supplied by the caller. Use `legs-01` through `legs-11`, `torso-01` through `torso-14`, `arms-01` through `arms-11`, `head-shell-01` through `head-shell-15`, `antennae-01` through `antennae-11`, `hairstyle-01` through `hairstyle-15`, `robot-eyes-01` through `robot-eyes-11`, `nose-01` through `nose-09`, `mouth-01` through `mouth-11`, `ears-01` through `ears-11`, and `palette-01` through `palette-08` with this digest.
+Using fixture labels `legs-01` through `legs-11`, `torso-01` through `torso-14`, `arms-01` through `arms-11`, `head-shell-01` through `head-shell-15`, `antennae-01` through `antennae-11`, `hairstyle-01` through `hairstyle-15`, `robot-eyes-01` through `robot-eyes-11`, `nose-01` through `nose-09`, `mouth-01` through `mouth-11`, `ears-01` through `ears-11`, and `palette-01` through `palette-08`, digest `ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5` selects:
 
-```text
-ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5
-```
-
-The selection is
-
-```js
+```ts
 {
   components: {
     legs: 'legs-08',
