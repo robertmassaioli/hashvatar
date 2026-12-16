@@ -394,6 +394,37 @@ function designPorthole(g, m) {
   }
 }
 
+function designAnvil(g, m) {
+  shellPanel(g, m.orange, [
+    [-0.086, 0.044], [0.086, 0.044], [0.105, 0.077], [0.110, 0.154],
+    [0.100, 0.178], [0.077, 0.188], [0.068, 0.225], [0.054, 0.242],
+    [-0.054, 0.242], [-0.068, 0.225], [-0.077, 0.188], [-0.100, 0.178],
+    [-0.110, 0.154], [-0.105, 0.077],
+  ], -0.106, 0.111, 0.006);
+
+  // The cast jaw projects below the ear pivots and wraps around the rear.
+  shellPanel(g, m.teal, [
+    [-0.119, 0.022], [0.119, 0.022], [0.137, 0.042], [0.142, 0.070],
+    [0.131, 0.089], [0.082, 0.075], [-0.082, 0.075], [-0.131, 0.089],
+    [-0.142, 0.070], [-0.137, 0.042],
+  ], -0.119, 0.106, 0.005);
+  shellPanel(g, m.cream, [
+    [-0.070, 0.026], [0.070, 0.026], [0.086, 0.048], [0.103, 0.105],
+    [0.103, 0.157], [0.089, 0.177], [0.068, 0.184], [-0.068, 0.184],
+    [-0.089, 0.177], [-0.103, 0.157], [-0.103, 0.105], [-0.086, 0.048],
+  ], 0.101, 0.124, 0.004);
+
+  for (const side of [-1, 1]) {
+    cylinder(g, m.silver, [side * 0.126, 0.120, 0], 0.024, 0.042, 'x', 16);
+    cylinder(g, m.charcoal, [side * 0.145, 0.120, 0], 0.015, 0.009, 'x');
+    roundedBox(g, m.charcoal, [0.013, 0.024, 0.152], [side * 0.133, 0.051, -0.021], 0.006);
+    roundedBox(g, m.silver, [0.006, 0.009, 0.088], [side * 0.140, 0.051, -0.026], 0.004);
+    cylinder(g, m.brass, [side * 0.111, 0.041, 0.106], 0.0065, 0.006, 'z', 8);
+    roundedBox(g, m.glass, [0.026, 0.012, 0.008], [side * 0.113, 0.064, 0.106], 0.004);
+    roundedBox(g, m.cyan, [0.015, 0.004, 0.004], [side * 0.113, 0.064, 0.111], 0.002);
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
@@ -407,6 +438,7 @@ const designs = [
   designRidgeback,
   designSpool,
   designPorthole,
+  designAnvil,
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */
