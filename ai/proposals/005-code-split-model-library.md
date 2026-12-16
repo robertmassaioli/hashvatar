@@ -2,43 +2,40 @@
 
 ## Open questions
 
-### Q1 — How should model loading be packaged?
+None currently identified. Q1–Q4 have been resolved as recorded below.
 
-**Example:** A consumer that only calls `selectHashvatar()` should not load Three.js or any model code. A consumer that uses the built-in Pocket Pal models should be able to import the model API explicitly.
+## Decisions recorded
 
-- **A. One package with a separate `./models` subpath.** Keep the pure selector at `@hashvatar/hashvatar`; expose model metadata and asynchronous loading at `@hashvatar/hashvatar/models`. Make Three.js an optional peer dependency required only by the models subpath.
-- **B. Two packages.** Keep `@hashvatar/hashvatar` pure and publish model factories separately, for example `@hashvatar/pocket-pal-models`, which depends on Three.js.
-- **Recommended: A.** It preserves the current package and keeps the hash selector lightweight. The subpath makes the Three.js boundary explicit, while an optional peer dependency avoids requiring Three.js for selector-only consumers. Revisit a separate package if more avatar styles need independent release cycles.
+- **Q1 — A accepted: one package with a `./models` subpath.** Keep the selector at `@hashvatar/hashvatar` and expose model metadata and async loading at `@hashvatar/hashvatar/models`. Three.js is an optional peer dependency used only by the model subpath.
+- **Q2 — B accepted: one lazy module per component ID.** Load only the selected part modules and shared helpers, leaving other component variants unfetched.
+- **Q3 — A accepted, with a convenience helper as well.** Keep `loadHashvatarModels(selection)` as the lower-level API returning selected factories. Also provide `createHashvatarAvatar(selection)` for consumers who want a simple integration: it loads the selected factories, creates palette materials, assembles the avatar group, and returns a `HashvatarAvatarInstance`. Both APIs use the same per-ID dynamic imports.
+- **Q4 — A accepted: load bundled IDs only.** Validate selections against the bundled manifest and report unknown IDs clearly. Keep the pure selector generic so consumers can build custom loaders separately.
 
-### Q2 — What should one lazy-loaded module contain?
+The simple integration path should look like:
 
-**Example:** A selected recipe includes `legs-04`, `torso-12`, and `head-shell-03`; the browser fetches code for those models and shared helpers.
+```ts
+const avatar = await createHashvatarAvatar(selection);
+scene.add(avatar.group);
 
-- **A. One module per component group.** Loading `legs-04` also downloads code for every leg option.
-- **B. One module per component ID.** Loading `legs-04` downloads that model, while the other leg variants remain unfetched.
-- **C. One optimized GLB file per component ID.** Fetch model data instead of procedural geometry code, with a loader and decoding step.
-- **Recommended: B for the first implementation.** The current models are TypeScript factories, so separating each ID into its own module gives useful runtime granularity without adding a GLB export pipeline. Keep shared geometry helpers in separately imported modules. Benchmark B against C before adopting a binary asset pipeline.
+// When removing the avatar, release resources owned by this instance.
+avatar.dispose();
+```
 
-### Q3 — What should the asynchronous model API return?
+The helper result has this public shape:
 
-**Example:** After hash selection, a caller requests the chosen Pocket Pal model modules and assembles them into its own Three.js scene.
+```ts
+interface HashvatarAvatarInstance {
+  group: THREE.Group;
+  dispose(): void;
+}
+```
 
-- **A. Return selected factories.** `loadHashvatarModels(selection)` resolves a typed map of component IDs to model factories; the caller owns materials, scene composition, and renderer lifecycle.
-- **B. Return a complete Three.js group.** `createHashvatarAvatar(selection, options)` loads the selected modules and assembles the scene in one call.
-- **Recommended: A as the core API.** It makes the library useful in different Three.js scenes and keeps material and rendering choices with the caller. A convenience group builder can be added later without replacing the lower-level contract.
-
-### Q4 — Should the model catalog be open to caller-provided IDs?
-
-**Example:** The generic selector can choose IDs from a caller's own catalog, while the bundled loader only knows the built-in Pocket Pal component IDs.
-
-- **A. Load only bundled IDs.** The loader validates every selected ID against the built-in manifest and rejects unknown IDs with a clear error.
-- **B. Accept caller-supplied module loaders.** Consumers can extend or replace the bundled catalog with their own dynamic imports.
-- **Recommended: A for the first release.** It keeps package contents, types, and split boundaries predictable. Preserve `selectHashvatar()` as the generic API; add a typed custom-loader extension point if real consumers need it.
+`dispose()` must release instance-owned resources without disposing shared module-level geometry that other avatar instances may use.
 
 ## Status and scope
 
-**Status:** Proposed
-**Date:** 2026-12-16
+**Status:** Decisions recorded; ready for implementation
+**Date:** 2026-12-17
 **Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Pocket Pal component interfaces and dimensions](./002-component-interfaces.md); [004: TypeScript migration](./004-typescript-migration.md)
 
 ## Summary
@@ -84,6 +81,8 @@ Keep the pure selector at the package root and add a dedicated model entry point
 @hashvatar/hashvatar/models
   POCKET_PAL_MODEL_CATALOG   # IDs, slot counts, and lightweight metadata only
   loadHashvatarModels()      # asynchronous, selection-aware imports
+  createHashvatarAvatar()    # asynchronous convenience assembly helper
+  HashvatarAvatarInstance   # assembled group and cleanup method
   HashvatarModelFactory     # TypeScript factory type
 ```
 
@@ -131,7 +130,9 @@ const legs = loaded.legs.create(materials);
 
 `loadHashvatarModels(selection)` resolves to a typed record with one factory for each selected slot. It starts the ten selected imports concurrently and does not import alternate models in those slots. Repeated imports use the platform or bundler module cache. Palette selection remains lightweight data and does not require a model module.
 
-The library does not instantiate materials globally. Factories continue accepting a caller-owned `PocketPalMaterials` object and returning typed component groups with the existing anchors and sockets. This lets a renderer reuse one palette material set across all selected components. Importing the pure selector alone must not evaluate `three` or any model factory.
+The lower-level library API does not instantiate materials globally: `loadHashvatarModels()` returns factories that accept a caller-owned `PocketPalMaterials` object and return typed component groups with the existing anchors and sockets. This lets a renderer reuse one palette material set across all selected components.
+
+For simpler integrations, `createHashvatarAvatar(selection)` wraps that same loader, creates the selected palette materials, assembles the selected groups under one root `THREE.Group`, and returns a `HashvatarAvatarInstance` containing the group and a `dispose()` method. The helper owns and disposes resources it creates, while shared module-level geometry remains reusable. Callers can continue using the factory API when they need custom materials or scene composition. Importing the pure selector alone must not evaluate `three` or any model factory.
 
 ## Granularity and shared code
 
@@ -157,7 +158,7 @@ The expected cold request set is the model loader/manifest, shared helpers, Thre
 3. Build the package with preserved ESM module files and declarations. Ensure dynamic imports remain separate package files in both local output and the packed tarball.
 4. Add `./models` conditional exports while keeping the existing `.` selector export independent. Keep React out of the package; make Three.js an optional peer dependency for the models subpath.
 5. Update the demo imports so its main avatar flow uses the lazy loader. Move full catalog imports behind the parts-tab boundary.
-6. Document browser bundler support, peer dependency installation, loader result types, and that a build may publish all chunks while the browser fetches only requested chunks.
+6. Document browser bundler support, peer dependency installation, both factory and convenience-helper result types, and that a build may publish all chunks while the browser fetches only requested chunks.
 
 ## Performance and measurement
 
@@ -187,6 +188,7 @@ The implementation is ready when:
 
 - `selectHashvatar()` remains synchronous and importable without evaluating Three.js or any model module.
 - The model subpath exposes typed catalog metadata and an asynchronous typed loader.
+- The model subpath exposes both the selected-factory loader and the assembled-avatar convenience helper; the helper applies the selected palette and provides instance cleanup.
 - A normal selected recipe imports exactly one module for each selected component ID, plus shared dependencies, and does not fetch alternate IDs.
 - Two hashes with overlapping IDs reuse previously imported modules without duplicate downloads.
 - Every bundled catalog ID resolves to one factory module, and every factory preserves its existing model ID, dimensions, anchors, sockets, and materials.
