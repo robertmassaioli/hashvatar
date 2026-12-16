@@ -40,6 +40,48 @@ const selection = selectHashvatar(digest, catalog);
 
 The exported types are `Sha256Hex`, `HashvatarSlot`, `HashvatarCatalog`, `HashvatarComponents`, and `HashvatarSelection`. The function returns `{ components, palette }`; `components` maps each of the ten slot names to an ID from the corresponding supplied array, and `palette` is an ID from `catalog.palettes`.
 
+## Built-in 3D models
+
+Install Three.js when using the optional model subpath:
+
+```sh
+npm install three
+```
+
+The root entry does not import Three.js or model code. Import built-in models explicitly:
+
+```ts
+import { selectHashvatar } from '@hashvatar/hashvatar';
+import {
+  createHashvatarAvatar,
+  loadHashvatarModels,
+  type HashvatarAvatarInstance,
+} from '@hashvatar/hashvatar/models';
+
+const selection = selectHashvatar(hash, catalog);
+
+// Simple integration: library loads the selected models and assembles one group.
+const avatar: HashvatarAvatarInstance = await createHashvatarAvatar(selection);
+scene.add(avatar.group);
+// Call after removing the avatar from the scene.
+avatar.dispose();
+```
+
+For custom materials, anchors, or scene composition, use the lower-level loader:
+
+```ts
+import { loadHashvatarModels } from '@hashvatar/hashvatar/models';
+
+const models = await loadHashvatarModels(selection);
+const materials = makeMaterials(selection.palette);
+const legs = models.legs(materials);
+scene.add(legs);
+```
+
+The loader accepts only bundled Pocket Pal IDs and rejects unknown IDs. It uses literal dynamic imports for each component ID; repeated imports are served from the ESM module cache. Shared design modules are fetched only when their selected component modules are requested. The metadata catalog at `POCKET_PAL_MODEL_CATALOG` can be imported to inspect IDs without importing Three.js model geometry. The model entry exports `ModelSlotId`, `HashvatarModelFactory`, `LoadedHashvatarModels`, `ComponentGroup`, and `PocketPalMaterials` types.
+
+`createHashvatarAvatar` returns `{ group: THREE.Group, dispose(): void }`. Its disposal method releases per-instance geometries and palette materials while retaining module-level shared geometries for later avatar instances.
+
 ## Input and catalog
 
 The catalog must provide ID arrays with these exact lengths: `legs` 11, `torso` 14, `arms` 11, `headShell` 15, `antennae` 11, `hairstyle` 15, `robotEyes` 11, `nose` 9, `mouth` 11, `ears` 11, and `palettes` 8. Each ID must be a unique, non-empty string within its array. The catalog owns the IDs; this package defines no component or palette asset IDs. Head shell, antennae, and face details are independently selectable.

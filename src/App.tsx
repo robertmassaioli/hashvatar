@@ -1,21 +1,18 @@
-import { useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
-import { selectHashvatar } from '../packages/hashvatar/index';
-import {
-  POCKET_PAL_CATALOG,
-  POCKET_PAL_PALETTE_IDS,
-  auditPocketPalCatalog,
-} from './models/component-catalog';
+import { selectHashvatar } from '@hashvatar/hashvatar';
+import { POCKET_PAL_CATALOG, POCKET_PAL_PALETTE_IDS, auditPocketPalCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
-import ComponentCatalog from './ComponentCatalog';
-import AvatarIconStudy from './AvatarIconStudy';
-import PoseStudy from './PoseStudy';
-import RandomAvatarGallery from './RandomAvatarGallery';
 import { cameraPresets, poses } from './poses/index';
 import './styles.css';
 import type { AvatarRecipe, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
 import { errorMessage } from './models/types';
+
+const ComponentCatalog = lazy(() => import('./ComponentCatalog'));
+const AvatarIconStudy = lazy(() => import('./AvatarIconStudy'));
+const PoseStudy = lazy(() => import('./PoseStudy'));
+const RandomAvatarGallery = lazy(() => import('./RandomAvatarGallery'));
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const CATALOG_STATS = auditPocketPalCatalog();
@@ -74,6 +71,7 @@ export default function App() {
   const [paletteId, setPaletteId] = useState(initial.recipe?.palette ?? '');
   const [cameraView, setCameraView] = useState('three-quarter');
   const [interfacesAligned, setInterfacesAligned] = useState(0);
+  const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'poses' | 'gallery'>('avatar');
   const [galleryOpened, setGalleryOpened] = useState(false);
@@ -188,6 +186,7 @@ export default function App() {
               paletteId={paletteId}
               cameraView={cameraView}
               visibility={visibility}
+              onLoading={setLoadingAvatar}
               onInterfacesValid={handleInterfacesValid}
               onError={handleSceneError}
             />
@@ -234,7 +233,7 @@ export default function App() {
                   <button className="button button-primary" type="submit">Build avatar</button>
                 </div>
               </div>
-              <p id="hash-status" className={`hash-status${statusIsError ? ' is-error' : ''}`} aria-live="polite">{status}</p>
+              <p id="hash-status" className={`hash-status${statusIsError ? ' is-error' : ''}`} aria-live="polite">{loadingAvatar ? 'Loading selected model parts…' : status}</p>
             </form>
             <div className="camera-preset">
               <label htmlFor="camera-view">CAMERA VIEW</label>
@@ -279,11 +278,11 @@ export default function App() {
             <p className="inspector-note"><span className="note-star">✳</span> The separate library maps hashes to stable component IDs. Current pose records are descriptive; these meshes still use a fixed pose.</p>
           </aside>
         </section>}
-        {activeTab === 'parts' && <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><ComponentCatalog /></section>}
-        {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><AvatarIconStudy recipe={recipe} paletteId={paletteId} /></section>}
-        {activeTab === 'poses' && <section id="poses-panel" role="tabpanel" aria-labelledby="poses-tab"><PoseStudy recipe={recipe} paletteId={paletteId} /></section>}
+        {activeTab === 'parts' && <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><Suspense fallback={<p className="random-gallery-status">Loading component previews…</p>}><ComponentCatalog /></Suspense></section>}
+        {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><Suspense fallback={<p className="random-gallery-status">Loading avatar icon previews…</p>}><AvatarIconStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
+        {activeTab === 'poses' && <section id="poses-panel" role="tabpanel" aria-labelledby="poses-tab"><Suspense fallback={<p className="random-gallery-status">Loading pose previews…</p>}><PoseStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
         <section id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" hidden={activeTab !== 'gallery'}>
-          {galleryOpened && <RandomAvatarGallery onSelect={handleGallerySelect} />}
+          {galleryOpened && <Suspense fallback={<p className="random-gallery-status">Loading avatar gallery…</p>}><RandomAvatarGallery onSelect={handleGallerySelect} /></Suspense>}
         </section>
 
         <section className="build-notes" aria-label="Build notes">

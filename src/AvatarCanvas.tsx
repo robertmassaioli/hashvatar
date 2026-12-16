@@ -2,15 +2,12 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import type { ForwardedRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {
-  POCKET_PAL_CATALOG,
-  createPaletteMaterials,
-} from './models/component-catalog';
+import { createPaletteMaterials, disposeHashvatarGroup, loadHashvatarModels } from '@hashvatar/hashvatar/models';
 import { cameraPresets } from './poses/index';
 import type { CameraPreset } from './poses/index';
 import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
 import type { ComponentGroup, PocketPalMaterials } from './models/types';
-import type { CatalogSlotId } from './models/component-catalog';
+import type { CatalogSlotId } from './models/model-metadata';
 import { errorMessage } from './models/types';
 
 interface AvatarCanvasProps {
@@ -19,6 +16,7 @@ interface AvatarCanvasProps {
   cameraView: CameraView;
   visibility: VisibilityMap;
   onReady?: () => void;
+  onLoading?: (loading: boolean) => void;
   onError?: (message: string) => void;
   onInterfacesValid?: (count: number) => void;
 }
@@ -111,10 +109,7 @@ function validateInterfaces(parts: Map<DisplaySlotId, ComponentGroup>): void {
 }
 
 function disposeAvatar(group: THREE.Group | null): void {
-  if (!group) return;
-  group.traverse((object) => {
-    if (object instanceof THREE.Mesh) object.geometry.dispose();
-  });
+  if (group) disposeHashvatarGroup(group);
 }
 
 export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(function AvatarCanvas({
@@ -123,6 +118,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
   cameraView,
   visibility,
   onReady,
+  onLoading,
   onError,
   onInterfacesValid,
 }: AvatarCanvasProps, ref: ForwardedRef<AvatarCanvasHandle>) {
@@ -130,8 +126,8 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
   const stageRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<AvatarRuntime | null>(null);
   const [ready, setReady] = useState(false);
-  const callbacksRef = useRef({ onReady, onError, onInterfacesValid });
-  callbacksRef.current = { onReady, onError, onInterfacesValid };
+  const callbacksRef = useRef({ onReady, onLoading, onError, onInterfacesValid });
+  callbacksRef.current = { onReady, onLoading, onError, onInterfacesValid };
 
   useImperativeHandle(ref, () => ({
     saveScreenshot(hash) {
@@ -265,52 +261,74 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
   useEffect(() => {
     const runtime = runtimeRef.current;
     if (!runtime || !recipe || !paletteId) return;
-    const paletteMaterials = createPaletteMaterials(runtime.baseMaterials, paletteId);
-    const nextAvatar = new THREE.Group();
-    nextAvatar.name = `Pocket Pal · ${recipe.hash.slice(0, 8)}`;
-    const parts = new Map<DisplaySlotId, ComponentGroup>();
+    const currentRuntime = runtime;
+    const currentRecipe = recipe;
+    const currentPaletteId = paletteId;
+    let cancelled = false;
+    async function rebuildAvatar() {
+      callbacksRef.current.onLoading?.(true);
+      const paletteMaterials = createPaletteMaterials(currentRuntime.baseMaterials, currentPaletteId);
+      const nextAvatar = new THREE.Group();
+      nextAvatar.name = `Pocket Pal · ${currentRecipe.hash.slice(0, 8)}`;
+      const parts = new Map<DisplaySlotId, ComponentGroup>();
 
-    try {
-      for (const slot of DISPLAY_SLOTS) {
-        let group: ComponentGroup;
-        const choiceId = recipe.components[slot.selectionKey];
-        const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
-        if (!option) throw new Error(`Catalog has no ${slot.id} option ${choiceId}.`);
-        group = option.create(paletteMaterials);
-        group.userData.componentId = choiceId;
-
-        const anchor = group.userData.rootAnchor;
-        if (!Array.isArray(anchor) || anchor.length !== 3) {
-          throw new Error(`Component ${slot.id} has no valid rootAnchor.`);
+      try {
+        const loaded = await loadHashvatarModels(currentRecipe);
+        if (cancelled) {
+          for (const material of Object.values(paletteMaterials)) material.dispose();
+          return;
         }
-        group.position.fromArray(anchor);
-        group.visible = visibility[slot.id] ?? true;
-        group.traverse((object) => {
-          if (!(object instanceof THREE.Mesh)) return;
-          object.castShadow = true;
-          object.receiveShadow = true;
-          object.frustumCulled = true;
-        });
-        nextAvatar.add(group);
-        parts.set(slot.id, group);
+        for (const slot of DISPLAY_SLOTS) {
+          const choiceId = currentRecipe.components[slot.selectionKey];
+          const factory = loaded[slot.catalogSlot];
+          if (!factory) throw new Error(`Library has no ${slot.id} factory for ${choiceId}.`);
+          const group = factory(paletteMaterials);
+          group.userData.componentId = choiceId;
+
+          const anchor = group.userData.rootAnchor;
+          if (!Array.isArray(anchor) || anchor.length !== 3) {
+            throw new Error(`Component ${slot.id} has no valid rootAnchor.`);
+          }
+          group.position.fromArray(anchor);
+          group.visible = visibility[slot.id] ?? true;
+          group.traverse((object) => {
+            if (!(object instanceof THREE.Mesh)) return;
+            object.castShadow = true;
+            object.receiveShadow = true;
+            object.frustumCulled = true;
+          });
+          nextAvatar.add(group);
+          parts.set(slot.id, group);
+        }
+
+        validateInterfaces(parts);
+        currentRuntime.scene.add(nextAvatar);
+      } catch (error) {
+        disposeAvatar(nextAvatar);
+        for (const material of Object.values(paletteMaterials)) material.dispose();
+        if (!cancelled) {
+          callbacksRef.current.onLoading?.(false);
+          callbacksRef.current.onError?.(errorMessage(error));
+        }
+        return;
       }
 
-      validateInterfaces(parts);
-      runtime.scene.add(nextAvatar);
-    } catch (error) {
-      disposeAvatar(nextAvatar);
-      for (const material of Object.values(paletteMaterials)) material.dispose();
-      callbacksRef.current.onError?.(errorMessage(error));
-      return;
+      if (cancelled) {
+        disposeAvatar(nextAvatar);
+        for (const material of Object.values(paletteMaterials)) material.dispose();
+        return;
+      }
+      disposeAvatar(currentRuntime.avatar);
+      if (currentRuntime.avatar) currentRuntime.scene.remove(currentRuntime.avatar);
+      for (const material of Object.values(currentRuntime.paletteMaterials ?? {}) as THREE.MeshStandardMaterial[]) material.dispose();
+      currentRuntime.avatar = nextAvatar;
+      currentRuntime.paletteMaterials = paletteMaterials;
+      callbacksRef.current.onInterfacesValid?.(SOCKET_PAIRS.length);
+      callbacksRef.current.onLoading?.(false);
+      currentRuntime.render();
     }
-
-    disposeAvatar(runtime.avatar);
-    if (runtime.avatar) runtime.scene.remove(runtime.avatar);
-    for (const material of Object.values(runtime.paletteMaterials ?? {}) as THREE.MeshStandardMaterial[]) material.dispose();
-    runtime.avatar = nextAvatar;
-    runtime.paletteMaterials = paletteMaterials;
-    callbacksRef.current.onInterfacesValid?.(SOCKET_PAIRS.length);
-    runtime.render();
+    void rebuildAvatar();
+    return () => { cancelled = true; };
   }, [recipe, paletteId]);
 
   useEffect(() => {

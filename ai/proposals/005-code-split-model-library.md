@@ -34,7 +34,7 @@ interface HashvatarAvatarInstance {
 
 ## Status and scope
 
-**Status:** Decisions recorded; ready for implementation
+**Status:** Implemented
 **Date:** 2026-12-17
 **Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Pocket Pal component interfaces and dimensions](./002-component-interfaces.md); [004: TypeScript migration](./004-typescript-migration.md)
 
@@ -172,6 +172,10 @@ Do not set a transfer-size budget before measuring. Record separately:
 
 Use a production build and a browser network trace with cache disabled, then repeat with a warm cache. Record compressed bytes, request count, module evaluation time, model construction time, and the number of component factories requested for representative hashes. Confirm a normal avatar loads ten selected model modules rather than all 119. Use the results to decide whether module consolidation or a GLB pipeline is warranted.
 
+### Initial production-build measurements
+
+The first production build reports an 856.01 kB JavaScript entry (230.77 kB gzip), which includes the demo and Three.js. Each selected per-ID wrapper is about 0.08–0.09 kB gzip. The five shared procedural family modules total about 27.92 kB gzip. The npm tarball dry run reports 51.1 kB compressed and 220.8 kB unpacked across 260 files. These are build artifact sizes; a browser network trace and module evaluation timings have not yet been captured.
+
 ## Migration sequence
 
 1. Record representative selection and rendered-avatar baselines from the current demo.
@@ -181,6 +185,12 @@ Use a production build and a browser network trace with cache disabled, then rep
 5. Migrate the demo avatar path to asynchronous package loading, with loading, stale-request, and failure states.
 6. Make the parts reference lazy and incremental; ensure icons and pose previews reuse loaded modules.
 7. Measure selector-only, cold, warm, and full-catalog transfers and update the package documentation.
+
+## Implementation record
+
+The package now publishes a selector-only root and an optional `./models` entry with typed ID metadata, literal per-ID dynamic imports, a factory loader, and the assembled-avatar helper. The demo consumes the local package for its main avatar and defers the parts catalog, icon, pose, and random-avatar views until their tabs are opened. Three.js remains an optional model-subpath peer dependency. `npm test`, the production build, browser tab checks, and an npm pack dry run pass. Production-build sizes are recorded above; browser network and timing measurements remain to be captured.
+
+The current procedural geometry code is grouped into shared design modules by component family. Loading a selected part imports its ID wrapper and the shared family module; a future measurement can determine whether splitting individual design functions into smaller geometry chunks is worth the added source complexity.
 
 ## Validation and exit criteria
 

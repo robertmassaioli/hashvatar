@@ -12,5 +12,5 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["index.ts"]
+  "include": ["index.ts", "models/**/*.ts"]
 }
