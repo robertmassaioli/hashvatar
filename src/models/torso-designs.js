@@ -81,6 +81,10 @@ function castPlate(parent, material, outline, back, front, bevel, opening) {
     hole.closePath();
     shape.holes.push(hole);
   }
+  return extrudePlate(parent, material, shape, back, front, bevel);
+}
+
+function extrudePlate(parent, material, shape, back, front, bevel) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: front - back - 2 * bevel,
     bevelEnabled: true,
@@ -360,6 +364,43 @@ function designGyroscope(g, m) {
   }
 }
 
+function designMantle(g, m) {
+  roundedCase(g, m.charcoal, [0, 0.117, -0.006], [0.117, 0.147, 0.124], 0.025, 0.008);
+  frontPanel(g, m.teal, 0, 0.113, 0.058, 0.055, 0.100, 0.017, 0.016);
+  for (const x of [-0.040, 0.040]) {
+    cylinderY(g, m.silver, [x, 0.115, 0.051], 0.010, 0.133);
+    cylinderY(g, m.brass, [x, 0.084, 0.051], 0.015, 0.067);
+    cylinderY(g, m.charcoal, [x, 0.136, 0.051], 0.013, 0.015);
+  }
+
+  // A broad cowl puts the mass high and tapers into the exposed pistons.
+  const cowl = new THREE.Shape();
+  cowl.moveTo(-0.143, 0.293);
+  cowl.quadraticCurveTo(-0.153, 0.291, -0.145, 0.268);
+  cowl.quadraticCurveTo(-0.137, 0.242, -0.106, 0.224);
+  cowl.quadraticCurveTo(-0.075, 0.209, -0.063, 0.183);
+  cowl.quadraticCurveTo(0, 0.169, 0.063, 0.183);
+  cowl.quadraticCurveTo(0.075, 0.209, 0.106, 0.224);
+  cowl.quadraticCurveTo(0.137, 0.242, 0.145, 0.268);
+  cowl.quadraticCurveTo(0.153, 0.291, 0.143, 0.293);
+  cowl.quadraticCurveTo(0.074, 0.307, 0, 0.294);
+  cowl.quadraticCurveTo(-0.074, 0.307, -0.143, 0.293);
+  cowl.closePath();
+  extrudePlate(g, m.cream, cowl, -0.124, 0.119, 0.016);
+
+  castPlate(g, m.teal, [
+    [-0.121, 0.277], [-0.075, 0.277], [-0.044, 0.245], [0.044, 0.245],
+    [0.075, 0.277], [0.121, 0.277], [0.100, 0.248], [0.054, 0.217],
+    [-0.054, 0.217], [-0.100, 0.248],
+  ], 0.114, 0.133, 0.005);
+  frontPanel(g, m.charcoal, 0, 0.231, 0.134, 0.072, 0.014, 0.006, 0.005);
+  frontPanel(g, m.cyan, 0, 0.231, 0.137, 0.052, 0.005, 0.003, 0.002);
+  frontPanel(g, m.charcoal, 0, 0.251, -0.124, 0.172, 0.056, 0.019, 0.016);
+  for (const x of [-0.056, -0.028, 0, 0.028, 0.056]) {
+    rib(g, m.orange, x, 0.252, -0.133, 0.013, 0.031, 0.008, -0.27);
+  }
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -372,6 +413,7 @@ const designs = [
   designBellows,
   designCrossbrace,
   designGyroscope,
+  designMantle,
 ];
 
 /** Create a Pocket Pal torso silhouette. */
