@@ -647,6 +647,25 @@ function stabilizer(leg, materials, side) {
   }
 }
 
+function digitigrade(leg, materials) {
+  box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
+  rod(leg, materials.charcoal, 0.017, [0, -0.110, 0], [0, -0.163, 0]);
+  cyl(leg, materials.charcoal, 0.027, 0.018, [0, -0.135, 0], 10);
+  box(leg, materials.orange, [0.084, 0.145, 0.105], [0, -0.220, -0.012], 0.010);
+  box(leg, materials.silver, [0.020, 0.084, 0.012], [0, -0.216, 0.044]);
+
+  // The hock link runs forward from inside the shin into the raised heel.
+  const hock = extrudeProfile(leg, materials.charcoal, outline(THREE.Shape, [
+    [-0.042, -0.274], [0.004, -0.274], [0.014, -0.294], [0.052, -0.341],
+    [0.055, -0.357], [0.009, -0.357], [-0.006, -0.342], [-0.038, -0.295],
+  ]), 0.055, 0.005);
+  hock.rotation.y = -Math.PI / 2;
+  cyl(leg, materials.silver, 0.012, 0.063, [0, -0.321, 0.014], 12, 'x');
+
+  box(leg, materials.teal, [0.098, 0.052, 0.174], [0, -0.363, 0.047], 0.009);
+  box(leg, materials.charcoal, [0.105, 0.018, 0.178], [0, -0.396, 0.047], 0.006);
+}
+
 function flexureRunner(leg, materials) {
   turnedProfile(leg, materials.teal, [
     [0, -0.136], [0.029, -0.136], [0.035, -0.122], [0.038, -0.076],
@@ -758,6 +777,9 @@ function legVariant(leg, materials, side, index) {
     case 6:
       stabilizer(leg, materials, side);
       break;
+    case 7:
+      digitigrade(leg, materials);
+      break;
     case 8:
       flexureRunner(leg, materials);
       break;
@@ -767,13 +789,6 @@ function legVariant(leg, materials, side, index) {
     case 10:
       crankstep(leg, materials, side);
       break;
-    default: // Digitigrade explorer leg with a raised heel and long toe.
-      box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
-      cyl(leg, materials.charcoal, 0.027, 0.018, [0, -0.135, 0], 10);
-      box(leg, materials.orange, [0.084, 0.145, 0.105], [0, -0.220, -0.012], 0.010);
-      box(leg, materials.silver, [0.020, 0.084, 0.012], [0, -0.216, 0.044]);
-      box(leg, materials.teal, [0.098, 0.044, 0.174], [0, -0.363, 0.047], 0.009);
-      box(leg, materials.charcoal, [0.105, 0.018, 0.178], [0, -0.396, 0.047], 0.006);
   }
 }
 
