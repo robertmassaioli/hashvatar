@@ -259,6 +259,11 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
         const orbit = cameraForOrbit(cameraDirection, baseTarget, faceTarget, extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.7, faceOrbitBlend(elapsed), angle);
         position = orbit.position;
         target = orbit.target;
+      } else if (animationMode === 'full-orbit' && shouldAnimate) {
+        const angle = ((elapsed % 12000) / 12000) * Math.PI * 2;
+        const orbit = cameraForOrbit(cameraDirection, baseTarget, faceTarget, extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.7, 0, angle);
+        position = orbit.position;
+        target = orbit.target;
       } else if (animationMode === 'front-quarter' && shouldAnimate) {
         const anglePhase = ((elapsed % 6000) / 6000) * Math.PI * 2 + (ANGLE_PHASE_OFFSETS[cameraView] ?? 0);
         const blend = (1 - Math.cos(anglePhase)) / 2;

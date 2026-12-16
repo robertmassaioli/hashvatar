@@ -16,7 +16,7 @@ export default function PoseStudy({ recipe, paletteId }: PoseStudyProps) {
         <div>
           <p className="eyebrow"><span /> POCKET PAL POSES</p>
           <h2>One avatar, four personalities.</h2>
-          <p>Compare every pose using the current hash, components, and palette.</p>
+          <p>Compare every pose using the current hash, components, and palette as each avatar orbits.</p>
         </div>
         <span className="pose-study-hash">{recipe ? `${recipe.hash.slice(0, 12)}…` : 'Enter a valid hash to preview poses'}</span>
       </header>
@@ -30,7 +30,7 @@ export default function PoseStudy({ recipe, paletteId }: PoseStudyProps) {
               shape="squircle"
               size={256}
               cameraView="front"
-              animationMode="still"
+              animationMode="full-orbit"
               animationStart={previewStart}
               poseId={pose.id}
             />

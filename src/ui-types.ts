@@ -6,7 +6,7 @@ export type DisplaySlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae
 export type VisibilityMap = Record<DisplaySlotId, boolean>;
 export type CameraView = string;
 export type IconShape = 'circle' | 'squircle';
-export type AnimationMode = 'still' | 'face-zoom' | 'orbit' | 'front-quarter';
+export type AnimationMode = 'still' | 'face-zoom' | 'orbit' | 'full-orbit' | 'front-quarter';
 
 export interface DisplaySlot {
   id: DisplaySlotId;
