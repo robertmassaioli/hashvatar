@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import AvatarIconCanvas from './AvatarIconCanvas.jsx';
+import { cameraPresets } from './poses/index.js';
 
 const ICON_SIZES = [32, 48, 64, 96];
+const SHAPES = [
+  { id: 'circle', label: 'Circle' },
+  { id: 'squircle', label: 'Rounded square' },
+];
+const CAMERA_VIEWS = Object.values(cameraPresets).filter((preset) => preset.id !== 'close-up');
 
 export default function AvatarIconStudy({ recipe, paletteId }) {
   const [size, setSize] = useState(96);
@@ -13,20 +19,20 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
       <header className="icon-study-heading">
         <div>
           <p className="eyebrow"><span /> PROFILE IMAGE STUDY</p>
-          <h2>One avatar, live in Three.js.</h2>
-          <p>The current hash is rendered in 3D in both icon shapes. The camera smoothly zooms to the face, then returns to the full avatar every five seconds.</p>
+          <h2>Compare every profile view.</h2>
+          <p>The current hash appears in a shape-by-camera grid. Compare circular and rounded-square crops across four views of the same robot.</p>
         </div>
         <div className="icon-study-controls" role="group" aria-label="Icon animation">
-          <span>1 live avatar</span>
+          <span>1 hash · 8 previews</span>
           <button type="button" className={!animated ? 'is-active' : ''} aria-pressed={!animated} onClick={() => setAnimated(false)}>Still</button>
           <button type="button" className={animated ? 'is-active' : ''} aria-pressed={animated} onClick={() => setAnimated(true)}>5s face zoom</button>
         </div>
       </header>
 
-      <section className="icon-size-study" aria-label="Avatar icon size examples">
+      <section className="icon-size-study" aria-label="Avatar icon shape and camera comparison">
         <div className="icon-size-heading">
-          <h3>Preview size</h3>
-          <span>Rendered at high pixel density · camera zoom stays sharp</span>
+          <h3>Shape × camera view</h3>
+          <span>Rows compare frame shape · columns compare camera angle</span>
         </div>
         <div className="icon-size-options" role="group" aria-label="Choose avatar icon size">
           {ICON_SIZES.map((iconSize) => (
@@ -41,26 +47,38 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
             </button>
           ))}
         </div>
-        <div className="live-icon-cards">
-          {['circle', 'squircle'].map((shape) => (
-            <figure className="live-icon-card" key={shape}>
-              <AvatarIconCanvas
-                recipe={recipe}
-                paletteId={paletteId}
-                shape={shape}
-                size={size}
-                animated={animated}
-                animationStart={animationStart}
-              />
-              <figcaption>
-                <strong>{shape === 'circle' ? 'Circle' : 'Rounded square'}</strong>
-                <span>{size} × {size}px</span>
-              </figcaption>
-            </figure>
-          ))}
+        <div className="avatar-comparison-scroll">
+          <table className="avatar-comparison-table">
+            <thead>
+              <tr>
+                <th scope="col">FRAME SHAPE</th>
+                {CAMERA_VIEWS.map((view) => <th scope="col" key={view.id}>{view.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {SHAPES.map((shape) => (
+                <tr key={shape.id}>
+                  <th scope="row">{shape.label}</th>
+                  {CAMERA_VIEWS.map((view) => (
+                    <td key={view.id}>
+                      <AvatarIconCanvas
+                        recipe={recipe}
+                        paletteId={paletteId}
+                        shape={shape.id}
+                        size={size}
+                        cameraView={view.id}
+                        animated={animated}
+                        animationStart={animationStart}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
-      <p className="icon-study-footnote">Both previews share the same hash, components, and palette. Only the frame shape changes.</p>
+      <p className="icon-study-footnote">Every cell uses the same hash, components, palette, and preview size. Each column changes the camera; each row changes the crop shape.</p>
     </div>
   );
 }

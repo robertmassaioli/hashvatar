@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { POCKET_PAL_CATALOG, createPaletteMaterials } from './models/component-catalog.js';
 import { DISPLAY_SLOTS } from './AvatarCanvas.jsx';
+import { cameraPresets } from './poses/index.js';
+
+const CAMERA_PRESETS_BY_ID = Object.fromEntries(Object.values(cameraPresets).map((preset) => [preset.id, preset]));
 
 function createBaseMaterials() {
   return {
@@ -40,7 +43,7 @@ function smoothStep(value) {
   return t * t * (3 - 2 * t);
 }
 
-export default function AvatarIconCanvas({ recipe, paletteId, shape, size, animated, animationStart }) {
+export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animated, animationStart }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -92,8 +95,13 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, anima
       boundsSize = bounds.getSize(new THREE.Vector3());
       const center = bounds.getCenter(new THREE.Vector3());
       const extent = Math.max(boundsSize.x, boundsSize.y, boundsSize.z, 0.1);
+      const preset = CAMERA_PRESETS_BY_ID[cameraView] ?? cameraPresets.front;
+      camera.fov = preset.fovDegrees;
+      camera.updateProjectionMatrix();
       const distance = extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.35;
-      const direction = new THREE.Vector3(0.26, 0.11, 1).normalize();
+      const direction = new THREE.Vector3(...preset.position)
+        .sub(new THREE.Vector3(...preset.target))
+        .normalize();
       baseTarget = center;
       faceTarget = center.clone().add(new THREE.Vector3(0, boundsSize.y * 0.31, 0));
       basePosition = center.clone().addScaledVector(direction, distance);
@@ -143,7 +151,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, anima
       Object.values(materials).forEach((material) => material.dispose());
       renderer.dispose();
     };
-  }, [recipe, paletteId, animated, animationStart]);
+  }, [recipe, paletteId, cameraView, animated, animationStart]);
 
   return (
     <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` }}>

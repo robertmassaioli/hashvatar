@@ -166,15 +166,18 @@ h1 em { color: #628278; font-weight: 500; }
 .icon-size-heading h3 { margin: 0; font-size: 13px; font-weight: 650; }
 .icon-size-heading > span { color: #89948d; font-family: var(--mono); font-size: 8px; }
 .icon-size-options { display: flex; gap: 5px; }
-.live-icon-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 26px 10px 12px; }
-.live-icon-card { display: flex; align-items: center; flex-direction: column; gap: 9px; margin: 0; }
+.avatar-comparison-scroll { width: 100%; overflow-x: auto; padding: 12px 0 4px; }
+.avatar-comparison-table { width: 100%; min-width: 690px; border-collapse: separate; border-spacing: 6px 8px; table-layout: fixed; }
+.avatar-comparison-table th { color: #78847e; font-family: var(--mono); font-size: 8px; font-weight: 500; letter-spacing: .06em; text-align: center; }
+.avatar-comparison-table thead th:first-child { width: 112px; text-align: left; }
+.avatar-comparison-table tbody th { padding: 0 9px; border: 1px solid #dce3dc; border-radius: 6px; background: #f4f7f1; font-family: inherit; font-size: 10px; font-weight: 600; letter-spacing: 0; text-align: left; }
+.avatar-comparison-table td { padding: 10px; border: 1px solid #e0e6df; border-radius: 8px; background: #fbfcf8; vertical-align: middle; }
 .live-avatar-icon { width: var(--live-icon-size); height: var(--live-icon-size); overflow: hidden; background: linear-gradient(145deg, #deebe5, #c9ddd5); box-shadow: inset 0 0 0 1px #627d7133; }
 .live-avatar-icon-circle { border-radius: 50%; }
 .live-avatar-icon-squircle { border-radius: 27%; }
 .live-avatar-icon canvas { display: block; width: 100%; height: 100%; }
-.live-icon-card figcaption { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-.live-icon-card figcaption strong { color: #3e4d45; font-size: 10px; font-weight: 600; }
-.live-icon-card figcaption span, .icon-study-footnote { color: #89948d; font-family: var(--mono); font-size: 8px; }
+.avatar-comparison-table .live-avatar-icon { margin: auto; }
+.icon-study-footnote { color: #89948d; font-family: var(--mono); font-size: 8px; }
 .icon-study-footnote { margin: 12px 0 0; text-align: center; }
 
 .build-notes { display: flex; align-items: center; gap: 25px; padding: 16px 3px 24px; color: #78847e; font-size: 8px; letter-spacing: .06em; }
@@ -223,7 +226,7 @@ footer { min-height: 45px; display: flex; justify-content: space-between; align-
   .icon-study-controls > span { width: 100%; margin: 0 0 3px; }
   .icon-size-study { padding: 11px; }
   .icon-size-heading { align-items: start; flex-direction: column; gap: 5px; }
-  .live-icon-cards { gap: 15px; padding: 20px 4px 8px; }
+  .avatar-comparison-table { min-width: 690px; }
   .catalog-search { width: 100%; }
   .component-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .component-caption { align-items: start; flex-direction: column; gap: 3px; padding: 6px; }
