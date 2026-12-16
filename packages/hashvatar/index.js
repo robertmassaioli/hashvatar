@@ -5,9 +5,9 @@
 
 export const HASHVATAR_SLOT_COUNTS = Object.freeze({
   legs: 11,
-  torso: 11,
+  torso: 14,
   arms: 11,
-  headShell: 11,
+  headShell: 14,
   antennae: 11,
   hairstyle: 15,
   robotEyes: 11,

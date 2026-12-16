@@ -36,9 +36,9 @@ export function createPaletteMaterials(baseMaterials, paletteId) {
 
 const variationCatalog = {
   legs: { count: 11, create: createLegDesign },
-  torso: { count: 11, create: createTorsoDesign },
+  torso: { count: 14, create: createTorsoDesign },
   arms: { count: 11, create: createArmDesign },
-  'head-shell': { count: 11, create: createHeadShellDesign },
+  'head-shell': { count: 14, create: createHeadShellDesign },
   antennae: { count: 11, create: createAntennaDesign },
   hairstyle: { count: 15, create: (materials, index) => createFaceDesign('hairstyle', materials, index) },
   'robot-eyes': { count: 11, create: (materials, index) => createFaceDesign('robot-eyes', materials, index) },
@@ -49,9 +49,9 @@ const variationCatalog = {
 
 const labels = {
   legs: ['Magnet walker', 'Crawler tread', 'Tripod talons', 'Split rail', 'Harbor boot', 'Spring suspension', 'Stabilizer', 'Digitigrade', 'Flexure runner', 'Tandem rollers', 'Crankstep'],
-  torso: ['Bulwark', 'Courier', 'Reactor', 'Split armor', 'Packframe', 'Open frame', 'Shield', 'Twin module', 'Bellows', 'Crossbrace', 'Gyroscope'],
+  torso: ['Bulwark', 'Courier', 'Reactor', 'Split armor', 'Packframe', 'Open frame', 'Shield', 'Twin module', 'Bellows', 'Crossbrace', 'Gyroscope', 'Mantle', 'Keel', 'Conduit'],
   arms: ['Beacon lantern', 'Telescoping pincer', 'Slim fork', 'Sweeper brush', 'Rescue jaws', 'Articulated hand', 'Shielded paddle', 'Explorer fork', 'Gimbal scanner', 'Vacuum bell', 'Cargo basket'],
-  'head-shell': ['Helmet', 'Bucket', 'Dome', 'Split armor', 'Crescent', 'Cheek guards', 'Radio', 'Slant roof', 'Keystone', 'Ridgeback', 'Spool'],
+  'head-shell': ['Helmet', 'Bucket', 'Dome', 'Split armor', 'Crescent', 'Cheek guards', 'Radio', 'Slant roof', 'Keystone', 'Ridgeback', 'Spool', 'Porthole', 'Anvil', 'Gantry'],
   antennae: ['Whip', 'Roller relay', 'Dish', 'Halo', 'Prongs', 'Beacon', 'Radar', 'Asymmetric', 'Crescent aerial', 'Spiral aerial', 'Louver array'],
   hairstyle: ['Ribbon barrette', 'Twin fins', 'Coil', 'Halo', 'Antenna', 'Crown', 'Mohawk', 'Bun', 'Fringe', 'Folding fan', 'Tufts', 'Pilot cap', 'Braided crown', 'Rosette', 'Crown goggles'],
   'robot-eyes': ['Arc', 'Crescent eyes', 'Wide lens', 'Kindly', 'Focus', 'Night watch', 'Curious', 'Starfield', 'Hourglass eyes', 'Infinity eyes', 'Pixel wink'],

@@ -51,9 +51,9 @@ Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-styl
 | Component group | Current POC choices |
 | --- | ---: |
 | Legs | 11 |
-| Torso | 11 |
+| Torso | 14 |
 | Arms | 11 |
-| Head shells | 11 |
+| Head shells | 14 |
 | Antenna sets | 11 |
 | Hairstyles | 15 |
 | Robot-eye designs | 11 |
@@ -62,11 +62,11 @@ Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-styl
 | Ears | 11 |
 | Color palettes | 8 |
 
-The current expanded catalog produces **231,507,591,480** selection tuples before considering camera angle or any additional color variation:
+The current expanded catalog produces **375,004,032,480** selection tuples before considering camera angle or any additional color variation:
 
-`11 × 11 × 11 × 11 × 11 × 15 × 11 × 9 × 11 × 11 × 8 = 231,507,591,480`
+`11 × 14 × 11 × 14 × 11 × 15 × 11 × 9 × 11 × 11 × 8 = 375,004,032,480`
 
-Excluding palettes, the current 112-choice catalog yields 28,938,448,935 geometry tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The catalog includes eleven head shells and eleven separate antenna sets, while keeping their shared attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
+Excluding palettes, the current 118-choice catalog yields 46,875,504,060 geometry tuples. The count is theoretical and does not mean every tuple will be equally attractive or visually distinguishable. The catalog includes fourteen head shells and eleven separate antenna sets, while keeping their shared attachment datums. Proposal 002 defines the common dimensions, allowed size ranges, and attachment interfaces that keep these choices compatible; visual coverage is addressed in Q9.
 
 Each part should include a stable identifier, geometry/material reference, attachment transform or named socket, bounds, and any compatibility constraints. The initial scope should prefer parts that follow Proposal 002's common attachment and proportion conventions and can be freely combined, to avoid multiplying asset counts for special-case matches. A shared animation rig is not required for static assembly. For the paired groups named in Q3, one selection describes both sides for the first POC; this can be revisited before the full catalog. Count only valid, reachable recipes toward the million-combination goal.
 
