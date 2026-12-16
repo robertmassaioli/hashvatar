@@ -29,7 +29,7 @@ export default function PoseStudy({ recipe, paletteId }: PoseStudyProps) {
               paletteId={paletteId}
               shape="squircle"
               size={256}
-              cameraView="three-quarter"
+              cameraView="front"
               animationMode="still"
               animationStart={previewStart}
               poseId={pose.id}

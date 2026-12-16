@@ -49,15 +49,15 @@ function pose(id: string, label: string, description: string, overrides: Partial
 export const poses: Readonly<Record<string, RobotPose>> = Object.freeze({
   neutral: pose('neutral', 'Neutral', 'Balanced standing pose with relaxed arms.'),
   wave: pose('wave', 'Wave', 'Friendly greeting with the avatar’s left hand raised.', {
-    leftUpperArm: { rotation: [0, 0, -2.05], translation: [0, 0, 0] },
-    leftLowerArm: { rotation: [-0.25, 0, -0.55], translation: [0, 0, 0] },
+    leftUpperArm: { rotation: [0, 0, 1.85], translation: [0, 0, 0] },
+    leftLowerArm: { rotation: [0, 0, 0.70], translation: [0, 0, 0] },
     head: { rotation: [0.08, 0, 0.12], translation: [0, 0, 0] },
   }),
   curious: pose('curious', 'Curious', 'A slight head tilt and a hand lifted near the face.', {
     head: { rotation: [0, 0, 0.24], translation: [0, 0, 0] },
     torso: { rotation: [0, 0, -0.04], translation: [0, 0, 0] },
-    rightUpperArm: { rotation: [0, 0, 0.9], translation: [0, 0, 0] },
-    rightLowerArm: { rotation: [0, 0, 1.05], translation: [0, 0, 0] },
+    rightUpperArm: { rotation: [0, 0, 1.65], translation: [0, 0, 0] },
+    rightLowerArm: { rotation: [0, 0, 0.85], translation: [0, 0, 0] },
   }),
   proud: pose('proud', 'Proud', 'Open chest, level head, and hands resting near the hips.', {
     torso: { rotation: [0, 0, 0.04], translation: [0, 0, 0] },
