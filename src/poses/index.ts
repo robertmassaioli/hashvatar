@@ -56,15 +56,15 @@ export const poses: Readonly<Record<string, RobotPose>> = Object.freeze({
   curious: pose('curious', 'Curious', 'A slight head tilt and a hand lifted near the face.', {
     head: { rotation: [0, 0, 0.24], translation: [0, 0, 0] },
     torso: { rotation: [0, 0, -0.04], translation: [0, 0, 0] },
-    rightUpperArm: { rotation: [0, 0, 1.65], translation: [0, 0, 0] },
-    rightLowerArm: { rotation: [0, 0, 0.85], translation: [0, 0, 0] },
+    rightUpperArm: { rotation: [0, 0, -1.65], translation: [0, 0, 0] },
+    rightLowerArm: { rotation: [0, 0, -0.85], translation: [0, 0, 0] },
   }),
   proud: pose('proud', 'Proud', 'Open chest, level head, and hands resting near the hips.', {
     torso: { rotation: [0, 0, 0.04], translation: [0, 0, 0] },
-    leftUpperArm: { rotation: [0, 0, -0.42], translation: [0, 0, 0] },
-    rightUpperArm: { rotation: [0, 0, 0.42], translation: [0, 0, 0] },
-    leftLowerArm: { rotation: [0, 0, -0.2], translation: [0, 0, 0] },
-    rightLowerArm: { rotation: [0, 0, 0.2], translation: [0, 0, 0] },
+    leftUpperArm: { rotation: [0, 0, 0.42], translation: [0, 0, 0] },
+    rightUpperArm: { rotation: [0, 0, -0.42], translation: [0, 0, 0] },
+    leftLowerArm: { rotation: [0, 0, 0.2], translation: [0, 0, 0] },
+    rightLowerArm: { rotation: [0, 0, -0.2], translation: [0, 0, 0] },
   }),
 });
 
