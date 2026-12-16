@@ -11,8 +11,13 @@ const CAMERA_VIEWS = Object.values(cameraPresets).filter((preset) => preset.id !
 
 export default function AvatarIconStudy({ recipe, paletteId }) {
   const [size, setSize] = useState(96);
-  const [animated, setAnimated] = useState(true);
-  const [animationStart] = useState(() => performance.now());
+  const [animationMode, setAnimationMode] = useState('face-zoom');
+  const [animationStart, setAnimationStart] = useState(() => performance.now());
+
+  function changeAnimationMode(mode) {
+    setAnimationMode(mode);
+    setAnimationStart(performance.now());
+  }
 
   return (
     <div className="icon-study">
@@ -22,10 +27,15 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
           <h2>Compare every profile view.</h2>
           <p>The current hash appears in a shape-by-camera grid. Compare circular and rounded-square crops across four views of the same robot.</p>
         </div>
-        <div className="icon-study-controls" role="group" aria-label="Icon animation">
+        <div className="icon-study-controls">
           <span>1 hash · 8 previews</span>
-          <button type="button" className={!animated ? 'is-active' : ''} aria-pressed={!animated} onClick={() => setAnimated(false)}>Still</button>
-          <button type="button" className={animated ? 'is-active' : ''} aria-pressed={animated} onClick={() => setAnimated(true)}>5s face zoom</button>
+          <label htmlFor="icon-animation-mode">ANIMATION</label>
+          <select id="icon-animation-mode" aria-label="Avatar icon animation type" value={animationMode} onChange={(event) => changeAnimationMode(event.target.value)}>
+            <option value="still">Still</option>
+            <option value="face-zoom">Face zoom · 5s</option>
+            <option value="orbit">Orbit · full body + face · 16s</option>
+            <option value="front-quarter">Front ↔ three-quarter · 6s</option>
+          </select>
         </div>
       </header>
 
@@ -67,7 +77,7 @@ export default function AvatarIconStudy({ recipe, paletteId }) {
                         shape={shape.id}
                         size={size}
                         cameraView={view.id}
-                        animated={animated}
+                        animationMode={animationMode}
                         animationStart={animationStart}
                       />
                     </td>

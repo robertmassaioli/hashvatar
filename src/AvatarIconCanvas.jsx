@@ -43,7 +43,39 @@ function smoothStep(value) {
   return t * t * (3 - 2 * t);
 }
 
-export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animated, animationStart }) {
+function faceOrbitBlend(elapsed) {
+  const cycle = elapsed % 16000;
+  if (cycle >= 7200 && cycle < 8800) return smoothStep((cycle - 7200) / 1600);
+  if (cycle >= 15200) return 1 - smoothStep((cycle - 15200) / 1600);
+  if (cycle < 800) return 0.5 * (1 - smoothStep(cycle / 800));
+  return cycle >= 8800 ? 1 : 0;
+}
+
+function cameraForOrbit(cameraDirection, center, faceTarget, distance, blend, angle) {
+  const orbitDirection = cameraDirection.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), angle);
+  const fullPosition = center.clone().addScaledVector(orbitDirection, distance);
+  const facePosition = faceTarget.clone().addScaledVector(orbitDirection, distance / 2.8);
+  return {
+    position: fullPosition.lerp(facePosition, blend),
+    target: center.clone().lerp(faceTarget, blend),
+  };
+}
+
+function cameraForFrontQuarter(frontDirection, quarterDirection, center, distance, blend) {
+  return {
+    position: center.clone().addScaledVector(frontDirection.clone().lerp(quarterDirection, blend).normalize(), distance),
+    target: center,
+  };
+}
+
+const ANGLE_PHASE_OFFSETS = {
+  front: 0,
+  'three-quarter': Math.PI / 2,
+  profile: Math.PI,
+  rear: (Math.PI * 3) / 2,
+};
+
+export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart }) {
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
 
@@ -88,24 +120,26 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     let baseTarget;
     let faceTarget;
     let boundsSize;
+    let extent;
+    let cameraDirection;
     try {
       avatar = createAvatar(recipe, materials);
       scene.add(avatar);
       const bounds = new THREE.Box3().setFromObject(avatar);
       boundsSize = bounds.getSize(new THREE.Vector3());
       const center = bounds.getCenter(new THREE.Vector3());
-      const extent = Math.max(boundsSize.x, boundsSize.y, boundsSize.z, 0.1);
+      extent = Math.max(boundsSize.x, boundsSize.y, boundsSize.z, 0.1);
       const preset = CAMERA_PRESETS_BY_ID[cameraView] ?? cameraPresets.front;
       camera.fov = preset.fovDegrees;
       camera.updateProjectionMatrix();
       const distance = extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.35;
-      const direction = new THREE.Vector3(...preset.position)
+      cameraDirection = new THREE.Vector3(...preset.position)
         .sub(new THREE.Vector3(...preset.target))
         .normalize();
       baseTarget = center;
       faceTarget = center.clone().add(new THREE.Vector3(0, boundsSize.y * 0.31, 0));
-      basePosition = center.clone().addScaledVector(direction, distance);
-      facePosition = faceTarget.clone().addScaledVector(direction, distance / 2.8);
+      basePosition = center.clone().addScaledVector(cameraDirection, distance);
+      facePosition = faceTarget.clone().addScaledVector(cameraDirection, distance / 2.8);
       camera.near = Math.max(0.005, distance / 100);
       camera.far = distance * 20 + 1;
     } catch (error) {
@@ -126,20 +160,39 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
 
     function draw() {
       if (stopped) return;
-      let zoom = 0;
-      if (animated && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const phase = ((performance.now() - animationStart) % 5000) / 1000;
+      const elapsed = performance.now() - animationStart;
+      let position = basePosition;
+      let target = baseTarget;
+      if (animationMode === 'face-zoom' && shouldAnimate) {
+        const phase = (elapsed % 5000) / 1000;
+        let zoom = 0;
         if (phase >= 1.25 && phase < 2.0) zoom = smoothStep((phase - 1.25) / 0.75);
         else if (phase >= 2.0 && phase < 3.0) zoom = 1;
         else if (phase >= 3.0 && phase < 3.75) zoom = 1 - smoothStep((phase - 3.0) / 0.75);
+        position = basePosition.clone().lerp(facePosition, zoom);
+        target = baseTarget.clone().lerp(faceTarget, zoom);
+      } else if (animationMode === 'orbit' && shouldAnimate) {
+        const orbitPhase = ((elapsed % 8000) / 8000) * Math.PI * 2;
+        const angle = orbitPhase;
+        const orbit = cameraForOrbit(cameraDirection, baseTarget, faceTarget, extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.7, faceOrbitBlend(elapsed), angle);
+        position = orbit.position;
+        target = orbit.target;
+      } else if (animationMode === 'front-quarter' && shouldAnimate) {
+        const anglePhase = ((elapsed % 6000) / 6000) * Math.PI * 2 + (ANGLE_PHASE_OFFSETS[cameraView] ?? 0);
+        const blend = (1 - Math.cos(anglePhase)) / 2;
+        const frontDirection = new THREE.Vector3(0, 0, 1);
+        const quarterDirection = new THREE.Vector3(1.55, 0.12, 1.65).normalize();
+        const view = cameraForFrontQuarter(frontDirection, quarterDirection, baseTarget, extent / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.35, blend);
+        position = view.position;
+        target = view.target;
       }
-      camera.position.lerpVectors(basePosition, facePosition, zoom);
-      camera.lookAt(new THREE.Vector3().lerpVectors(baseTarget, faceTarget, zoom));
+      camera.position.copy(position);
+      camera.lookAt(target);
       renderer.render(scene, camera);
-      if (animated && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        frame = requestAnimationFrame(draw);
-      }
+      if (shouldAnimate) frame = requestAnimationFrame(draw);
     }
+
+    const shouldAnimate = animationMode !== 'still' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     resize.observe(host);
     draw();
@@ -151,7 +204,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
       Object.values(materials).forEach((material) => material.dispose());
       renderer.dispose();
     };
-  }, [recipe, paletteId, cameraView, animated, animationStart]);
+  }, [recipe, paletteId, cameraView, animationMode, animationStart]);
 
   return (
     <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` }}>

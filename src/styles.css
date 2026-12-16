@@ -171,12 +171,14 @@ h1 em { color: #628278; font-weight: 500; }
 .icon-study-heading h2 { margin: 0; font-size: 25px; font-weight: 650; letter-spacing: -.045em; }
 .icon-study-heading p:not(.eyebrow) { max-width: 620px; margin: 7px 0 0; color: #78847e; font-size: 11px; line-height: 1.5; }
 .icon-study-controls { flex: none; display: flex; align-items: center; gap: 5px; }
-.icon-study-controls > span, .icon-study-controls button, .icon-size-options button { min-height: 29px; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid #dce3dc; border-radius: 6px; color: #718078; background: transparent; font-family: var(--mono); font-size: 9px; white-space: nowrap; }
+.icon-study-controls > span, .icon-study-controls select, .icon-size-options button { min-height: 29px; display: inline-flex; align-items: center; padding: 0 9px; border: 1px solid #dce3dc; border-radius: 6px; color: #718078; background: transparent; font-family: var(--mono); font-size: 9px; white-space: nowrap; }
 .icon-study-controls > span { margin-right: 3px; }
-.icon-study-controls button, .icon-size-options button { cursor: pointer; }
-.icon-study-controls button:hover, .icon-size-options button:hover { border-color: #a9c4b9; color: #2f7669; }
-.icon-study-controls button.is-active, .icon-size-options button.is-active { border-color: #bad0c5; color: #2f7669; background: #e3eee7; }
-.icon-study-controls button:focus-visible, .icon-size-options button:focus-visible { outline: 2px solid #236d5e; outline-offset: 2px; }
+.icon-study-controls label { color: #89948d; font-family: var(--mono); font-size: 8px; letter-spacing: .08em; }
+.icon-study-controls select { max-width: 232px; cursor: pointer; }
+.icon-size-options button { cursor: pointer; }
+.icon-size-options button:hover { border-color: #a9c4b9; color: #2f7669; }
+.icon-size-options button.is-active { border-color: #bad0c5; color: #2f7669; background: #e3eee7; }
+.icon-size-options button:focus-visible, .icon-study-controls select:focus-visible { outline: 2px solid #236d5e; outline-offset: 2px; }
 .icon-size-study { margin-top: 18px; padding: 16px; border: 1px solid #dce3dc; border-radius: 9px; background: #f8faf5; }
 .icon-size-heading { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
 .icon-size-heading h3 { margin: 0; font-size: 13px; font-weight: 650; }
