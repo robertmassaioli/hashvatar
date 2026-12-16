@@ -377,7 +377,10 @@ function designPorthole(g, m) {
   aperture.closePath();
   ring.holes.push(aperture);
 
-  beveledShell(g, m.teal, ring, -0.116, 0.105, 0.004);
+  // The front rim stands proud of the barrel, leaving room for crown modules.
+  const barrel = beveledShell(g, m.teal, ring, -0.116, 0.105, 0.004);
+  barrel.scale.y = 0.87;
+  barrel.position.y = 0.010;
   beveledShell(g, m.orange, ring, 0.100, 0.117, 0.003);
 
   // Recessed spokes suspend the inner cabin and leave an opening around its face.
@@ -397,10 +400,16 @@ function designPorthole(g, m) {
 function designAnvil(g, m) {
   shellPanel(g, m.orange, [
     [-0.086, 0.044], [0.086, 0.044], [0.105, 0.077], [0.110, 0.154],
-    [0.100, 0.178], [0.077, 0.188], [0.068, 0.225], [0.054, 0.242],
-    [-0.054, 0.242], [-0.068, 0.225], [-0.077, 0.188], [-0.100, 0.178],
+    [0.100, 0.178], [0.077, 0.188], [0.068, 0.206], [0.054, 0.212],
+    [-0.054, 0.212], [-0.068, 0.206], [-0.077, 0.188], [-0.100, 0.178],
     [-0.110, 0.154], [-0.105, 0.077],
   ], -0.106, 0.111, 0.006);
+  // The raised rear stays behind the hair gasket and central antenna seat.
+  shellPanel(g, m.orange, [
+    [-0.067, 0.198], [0.067, 0.198], [0.058, 0.226], [0.045, 0.241],
+    [-0.045, 0.241], [-0.058, 0.226],
+  ], -0.115, -0.083, 0.005);
+  roundedBox(g, m.charcoal, [0.050, 0.015, 0.051], [0, 0.220, 0], 0.004);
 
   // The cast jaw projects below the ear pivots and wraps around the rear.
   shellPanel(g, m.teal, [
