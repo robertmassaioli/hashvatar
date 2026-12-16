@@ -2,51 +2,17 @@
 
 ## Open questions
 
-### Q1. What should “the entire codebase” include?
+None currently identified. Q1 and Q2 recommendations are accepted. Q3's staged strictness decision is recorded below.
 
-**Why it matters:** A partial migration can leave the public library API or build configuration without the same type guarantees as the application.
+## Decisions recorded
 
-**Worked example:** If `packages/hashvatar/index.ts` returns a typed avatar recipe but `src/models/component-catalog.js` remains unchecked, a catalog slot can still contain the wrong component shape and fail only when the browser assembles it.
-
-**Options:**
-
-- **A — All maintained JavaScript and JSX:** Convert application and model source, the npm package, pose data, and Vite configuration. Keep Markdown, HTML design studies, JSON manifests, and shell scripts in their current formats. This gives the maintained JavaScript surface one consistent type system.
-- **B — Runtime source only:** Convert `src/` and `packages/hashvatar/`, leaving build configuration in JavaScript. This reduces migration scope slightly but leaves a mixed-language codebase.
-- **C — Public package first:** Add types only to the npm package and defer the application. This addresses consumer-facing declarations but leaves the bulk of the geometry and assembly code unchecked.
-
-**Recommendation: A — All maintained JavaScript and JSX.** The inventory is modest, and the user request is to convert the entire codebase. Keep static artifacts and shell tooling in their native formats; they are not JavaScript that benefits from a TypeScript compiler.
-
-### Q2. How should the npm package distribute its implementation and types?
-
-**Why it matters:** The package must remain usable by both JavaScript and TypeScript consumers, and its declaration files must describe the implementation that is actually published.
-
-**Worked example:** A TypeScript consumer imports `selectHashvatar` from `@hashvatar/hashvatar`. The package should resolve both executable ESM and declarations from the same package export, without consumers needing a separate `@types` package.
-
-**Options:**
-
-- **A — Compile the package to ESM JavaScript and emit declarations:** Publish `dist/index.js` and `dist/index.d.ts`, and point conditional package exports at both. This keeps TypeScript out of consumers' runtime and supports both JS and TS projects.
-- **B — Publish the TypeScript source directly:** Point package exports at `.ts` files and let the consumer's bundler transpile them. This avoids a package build but makes consumer tooling requirements less predictable.
-- **C — Hand-maintain a declaration file beside JavaScript:** Keep implementation in JavaScript and manually write `.d.ts` types. This is a smaller first change but can let the declaration and implementation drift apart.
-
-**Recommendation: A — Compile ESM and emit declarations.** Generate declaration files from the same TypeScript source as the runtime JavaScript, then verify the packed package from a small TypeScript consumer fixture.
-
-### Q3. How strict should compiler checking be during migration?
-
-**Why it matters:** Strict checks catch unsafe assumptions early, but enabling every check before the source has types can make the conversion noisy and slow.
-
-**Worked example:** `POCKET_PAL_CATALOG[slotId]` can be absent for an invalid slot name. Strict indexed-access checks make that possibility explicit, while Three.js geometry factories also need their material slots and returned `Group` metadata described accurately.
-
-**Options:**
-
-- **A — Strict from the start:** Enable `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` for the converted source. This establishes a strong boundary but requires careful typing of Three.js and React code.
-- **B — Strict baseline, staged extra checks:** Enable `strict` across the project, then turn on indexed-access and exact-optional checks after core domain types and catalog boundaries are converted. This keeps the migration moving while preserving strict null and implicit-any checking.
-- **C — Loose migration:** Start with `strict: false` and tighten compiler options after conversion. This eases file conversion but can leave unsafe assumptions hidden indefinitely.
-
-**Recommendation: B — Strict baseline with staged extra checks.** Enable `strict` for every maintained TypeScript file in the initial migration. Add `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` in a follow-up compiler pass once slot and Three.js boundary types are established.
+- **Q1 — Migration scope: A accepted.** Convert all maintained JavaScript and JSX, including application and model source, the npm package, pose catalog, and Vite configuration. Keep Markdown, HTML design studies, JSON, and shell scripts in their current formats.
+- **Q2 — Package output: A accepted.** Compile the package to ESM JavaScript and generate `.d.ts` declarations from the TypeScript implementation. Export both so JavaScript and TypeScript consumers use the same implementation contract.
+- **Q3 — Compiler strictness: begin with B and finish at A.** Start the migration with `strict: true` across the project. Stage `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` while core domain and catalog types are being established, then enable both before migration completion. The final compiler configuration must include all three checks.
 
 ## Status and scope
 
-**Status:** Proposal for review  
+**Status:** Decisions recorded; ready for implementation planning
 **Date:** 2026-12-16  
 **Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Pocket Pal component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
 
@@ -121,9 +87,9 @@ The app and package may use separate TypeScript build configurations so the brow
 ## Migration sequence
 
 1. **Record a behavior baseline:** Capture representative hash-to-recipe outputs, the current build output, and a small reproducible visual sample using the existing catalog. Treat these as migration fixtures, not as a request to freeze prepublication compatibility beyond this migration.
-2. **Establish TypeScript tooling:** Add TypeScript and required React declarations, create app and package configs, enable `strict`, and add a type-check command to the build workflow.
+2. **Establish TypeScript tooling:** Add TypeScript and required React declarations, create app and package configs, enable `strict`, and add a type-check command to the build workflow. Keep `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` staged initially, as recorded in Q3.
 3. **Type pure contracts first:** Convert the selector package and pose catalog. Define digest, slot, palette, recipe, and catalog types while keeping the JavaScript-visible function signature and result shape stable.
-4. **Type catalog and geometry factories:** Convert model and catalog files. Add types for material slots, group metadata, sockets, anchors, and factory return values. Resolve unchecked catalog indexing without changing selected IDs or component geometry.
+4. **Type catalog and geometry factories:** Convert model and catalog files. Add types for material slots, group metadata, sockets, anchors, and factory return values. Resolve unchecked catalog indexing without changing selected IDs or component geometry, then enable `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` across the project and resolve resulting issues before completion.
 5. **Convert the React viewer and app:** Rename JSX files to TSX and add prop, ref, callback, state, and event types. Preserve rendering, controls, screenshot behavior, and mobile interaction.
 6. **Convert build configuration and docs:** Rename Vite config to TypeScript, update scripts, package exports, README/API examples, and the proposal index. Keep shell scripts and static visual studies unchanged.
 7. **Verify the packed package and app:** Type-check, build the app and library, inspect package contents, and compile a minimal TypeScript consumer using only the published package export.
@@ -137,7 +103,7 @@ Migration should proceed in small additive commits, with each area compiling bef
 - **Three.js types do not describe custom `userData` safely.** Define a small local component-group interface and narrow only at the Three.js boundary; do not broadly cast to `any`.
 - **Catalog literal types become too rigid during prepublication growth.** Keep slot names and structural contracts strict, but allow new IDs through inferred catalog data and preserve runtime count validation.
 - **React or Vite types add unnecessary runtime weight.** Keep all TypeScript and type packages as development dependencies and confirm the production dependency graph does not gain type-only imports at runtime.
-- **Strict checks create too much migration churn.** Convert in dependency order, start with `strict`, and stage the two additional compiler checks identified in Q3.
+- **Strict checks create too much migration churn.** Convert in dependency order, start with `strict`, and stage the two additional compiler checks during conversion; both must be enabled and passing before the migration is complete.
 - **Package source imports work in the demo but fail after publishing.** Verify exports from a packed tarball in a separate temporary consumer project, including both JavaScript import and TypeScript type resolution.
 
 ## Validation and exit criteria
@@ -146,13 +112,10 @@ The migration is ready when:
 
 - No maintained `.js` or `.jsx` source remains in the application, model catalog, pose catalog, standalone library, or Vite configuration.
 - The application type-check command and production build both pass from a clean install.
+- The final TypeScript configuration enables `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` for maintained TypeScript source.
 - The package emits valid ESM JavaScript and declaration files, and its `exports`/`types` fields resolve correctly for a consumer.
 - A minimal JavaScript consumer and a minimal TypeScript consumer can import `selectHashvatar` from a packed package without a separate `@types` dependency.
 - TypeScript consumers receive the documented hash input, catalog, slot, and return-value types.
 - Known hash fixtures return the same component IDs and palette as before migration.
 - The same representative avatars assemble with unchanged component geometry, dimensions, and attachment interfaces.
 - The production app contains no TypeScript runtime dependency and retains the existing browser-only runtime architecture.
-
-## Decision requested
-
-Accept or revise Q1–Q3. The recommended direction is to convert all 18 maintained JavaScript/JSX files, compile the npm package to ESM plus generated declarations, and use a strict TypeScript baseline with indexed-access and exact-optional checks staged after core contracts are typed.
