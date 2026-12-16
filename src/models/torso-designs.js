@@ -81,6 +81,10 @@ function castPlate(parent, material, outline, back, front, bevel, opening) {
     hole.closePath();
     shape.holes.push(hole);
   }
+  return extrudePlate(parent, material, shape, back, front, bevel);
+}
+
+function extrudePlate(parent, material, shape, back, front, bevel) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: front - back - 2 * bevel,
     bevelEnabled: true,
@@ -360,6 +364,116 @@ function designGyroscope(g, m) {
   }
 }
 
+function designMantle(g, m) {
+  roundedCase(g, m.charcoal, [0, 0.117, -0.006], [0.117, 0.147, 0.124], 0.025, 0.008);
+  frontPanel(g, m.teal, 0, 0.113, 0.058, 0.055, 0.100, 0.017, 0.016);
+  for (const x of [-0.040, 0.040]) {
+    cylinderY(g, m.silver, [x, 0.115, 0.051], 0.010, 0.133);
+    cylinderY(g, m.brass, [x, 0.084, 0.051], 0.015, 0.067);
+    cylinderY(g, m.charcoal, [x, 0.136, 0.051], 0.013, 0.015);
+  }
+
+  // A broad cowl puts the mass high and tapers into the exposed pistons.
+  const cowl = new THREE.Shape();
+  cowl.moveTo(-0.143, 0.301);
+  cowl.quadraticCurveTo(-0.158, 0.298, -0.142, 0.285);
+  cowl.quadraticCurveTo(-0.100, 0.266, -0.090, 0.230);
+  cowl.quadraticCurveTo(-0.080, 0.206, -0.063, 0.183);
+  cowl.quadraticCurveTo(0, 0.169, 0.063, 0.183);
+  cowl.quadraticCurveTo(0.080, 0.206, 0.090, 0.230);
+  cowl.quadraticCurveTo(0.100, 0.266, 0.142, 0.285);
+  cowl.quadraticCurveTo(0.158, 0.298, 0.143, 0.301);
+  cowl.quadraticCurveTo(0.074, 0.308, 0, 0.294);
+  cowl.quadraticCurveTo(-0.074, 0.308, -0.143, 0.301);
+  cowl.closePath();
+  extrudePlate(g, m.cream, cowl, -0.124, 0.119, 0.014);
+
+  castPlate(g, m.teal, [
+    [-0.121, 0.277], [-0.075, 0.277], [-0.044, 0.245], [0.044, 0.245],
+    [0.075, 0.277], [0.121, 0.277], [0.100, 0.248], [0.054, 0.217],
+    [-0.054, 0.217], [-0.100, 0.248],
+  ], 0.114, 0.133, 0.005);
+  frontPanel(g, m.charcoal, 0, 0.231, 0.134, 0.072, 0.014, 0.006, 0.005);
+  frontPanel(g, m.cyan, 0, 0.231, 0.137, 0.052, 0.005, 0.003, 0.002);
+  frontPanel(g, m.charcoal, 0, 0.251, -0.124, 0.172, 0.056, 0.019, 0.016);
+  for (const x of [-0.056, -0.028, 0, 0.028, 0.056]) {
+    rib(g, m.orange, x, 0.252, -0.133, 0.013, 0.031, 0.008, -0.27);
+  }
+}
+
+function designKeel(g, m) {
+  // Build the low hull in plan, with a flat stern and a prow that projects forward.
+  const hull = new THREE.Group();
+  hull.position.y = 0.148;
+  hull.rotation.x = Math.PI / 2;
+  g.add(hull);
+  const outline = [
+    [-0.083, -0.124], [0.083, -0.124], [0.110, -0.073], [0.104, 0.024],
+    [0.067, 0.090], [0, 0.147], [-0.067, 0.090], [-0.104, 0.024], [-0.110, -0.073],
+  ];
+  castPlate(hull, m.teal, outline, -0.001, 0.073, 0.011);
+  const skid = castPlate(hull, m.charcoal, outline, 0.060, 0.105, 0.010);
+  skid.scale.set(0.83, 0.83, 1);
+  castPlate(hull, m.cream, [
+    [-0.058, -0.024], [0.058, -0.024], [0.051, 0.065], [0, 0.123], [-0.051, 0.065],
+  ], -0.010, 0.009, 0.004);
+  castPlate(hull, m.orange, [
+    [-0.025, 0.046], [0, 0.063], [0.025, 0.046], [0.022, 0.073], [0, 0.099], [-0.022, 0.073],
+  ], -0.014, -0.007, 0.002);
+
+  for (const x of [-0.049, 0.049]) {
+    cylinderZ(g, m.charcoal, [x, 0.105, -0.128], 0.015, 0.024);
+    cylinderZ(g, m.brass, [x, 0.105, -0.138], 0.010, 0.008);
+  }
+  roundedCase(g, m.charcoal, [0, 0.211, -0.044], [0.084, 0.148, 0.072], 0.022, 0.008);
+  for (const x of [-0.032, 0.032]) {
+    cylinderY(g, m.silver, [x, 0.212, 0.014], 0.009, 0.127);
+    cylinderY(g, m.brass, [x, 0.167, 0.014], 0.014, 0.041);
+  }
+  cylinderY(g, m.silver, [0, 0.283, 0], 0.010, 0.313).rotation.z = Math.PI / 2;
+  castPlate(g, m.orange, [
+    [-0.111, 0.278], [-0.090, 0.294], [-0.048, 0.301], [0.048, 0.301],
+    [0.090, 0.294], [0.111, 0.278], [0.076, 0.266], [0.045, 0.255],
+    [-0.045, 0.255], [-0.076, 0.266],
+  ], -0.059, 0.038, 0.007);
+  frontPanel(g, m.charcoal, 0, 0.279, 0.040, 0.064, 0.021, 0.015, 0.007);
+  frontPanel(g, m.cyan, 0, 0.279, 0.048, 0.040, 0.008, 0.004, 0.003);
+}
+
+function designConduit(g, m) {
+  roundedCase(g, m.charcoal, [0, 0.291, -0.046], [0.110, 0.037, 0.181], 0.016, 0.007);
+  for (const side of [-1, 1]) {
+    const brace = cylinderY(g, m.silver, [side * 0.092, 0.287, 0], 0.010, 0.135);
+    brace.rotation.z = side * -1.49;
+  }
+  roundedCase(g, m.teal, [0, 0.053, -0.025], [0.121, 0.035, 0.109], 0.016, 0.006);
+
+  // The manifold sweeps out from the rear yoke, across the chest, and back to the waist.
+  const path = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.020, 0.281, -0.088),
+    new THREE.Vector3(0.072, 0.246, -0.030),
+    new THREE.Vector3(0.077, 0.215, 0.050),
+    new THREE.Vector3(0.028, 0.177, 0.093),
+    new THREE.Vector3(-0.063, 0.131, 0.085),
+    new THREE.Vector3(-0.073, 0.089, 0.029),
+    new THREE.Vector3(-0.017, 0.060, -0.034),
+  ]);
+  mesh(g, new THREE.TubeGeometry(path, 44, 0.034, 14), m.orange, [0, 0, 0]);
+
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const [at, radius, length, material] of [
+    [0, 0.038, 0.021, m.charcoal],
+    [0.186, 0.040, 0.016, m.brass],
+    [0.480, 0.041, 0.021, m.charcoal],
+    [0.480, 0.043, 0.005, m.cyan],
+    [0.810, 0.039, 0.015, m.cream],
+    [1, 0.037, 0.017, m.charcoal],
+  ]) {
+    const cuff = cylinderY(g, material, path.getPointAt(at).toArray(), radius, length);
+    cuff.quaternion.setFromUnitVectors(up, path.getTangentAt(at));
+  }
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -372,6 +486,9 @@ const designs = [
   designBellows,
   designCrossbrace,
   designGyroscope,
+  designMantle,
+  designKeel,
+  designConduit,
 ];
 
 /** Create a Pocket Pal torso silhouette. */
