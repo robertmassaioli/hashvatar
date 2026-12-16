@@ -401,6 +401,45 @@ function designMantle(g, m) {
   }
 }
 
+function designKeel(g, m) {
+  // Build the low hull in plan, with a flat stern and a prow that projects forward.
+  const hull = new THREE.Group();
+  hull.position.y = 0.148;
+  hull.rotation.x = Math.PI / 2;
+  g.add(hull);
+  const outline = [
+    [-0.083, -0.124], [0.083, -0.124], [0.110, -0.073], [0.104, 0.024],
+    [0.067, 0.090], [0, 0.147], [-0.067, 0.090], [-0.104, 0.024], [-0.110, -0.073],
+  ];
+  castPlate(hull, m.teal, outline, -0.001, 0.073, 0.011);
+  const skid = castPlate(hull, m.charcoal, outline, 0.060, 0.105, 0.010);
+  skid.scale.set(0.83, 0.83, 1);
+  castPlate(hull, m.cream, [
+    [-0.058, -0.024], [0.058, -0.024], [0.051, 0.065], [0, 0.123], [-0.051, 0.065],
+  ], -0.010, 0.009, 0.004);
+  castPlate(hull, m.orange, [
+    [-0.025, 0.046], [0, 0.063], [0.025, 0.046], [0.022, 0.073], [0, 0.099], [-0.022, 0.073],
+  ], -0.014, -0.007, 0.002);
+
+  for (const x of [-0.049, 0.049]) {
+    cylinderZ(g, m.charcoal, [x, 0.105, -0.128], 0.015, 0.024);
+    cylinderZ(g, m.brass, [x, 0.105, -0.138], 0.010, 0.008);
+  }
+  roundedCase(g, m.charcoal, [0, 0.211, -0.044], [0.084, 0.148, 0.072], 0.022, 0.008);
+  for (const x of [-0.032, 0.032]) {
+    cylinderY(g, m.silver, [x, 0.212, 0.014], 0.009, 0.127);
+    cylinderY(g, m.brass, [x, 0.167, 0.014], 0.014, 0.041);
+  }
+  cylinderY(g, m.silver, [0, 0.283, 0], 0.010, 0.313).rotation.z = Math.PI / 2;
+  castPlate(g, m.orange, [
+    [-0.111, 0.278], [-0.090, 0.294], [-0.048, 0.301], [0.048, 0.301],
+    [0.090, 0.294], [0.111, 0.278], [0.076, 0.266], [0.045, 0.255],
+    [-0.045, 0.255], [-0.076, 0.266],
+  ], -0.059, 0.038, 0.007);
+  frontPanel(g, m.charcoal, 0, 0.279, 0.040, 0.064, 0.021, 0.015, 0.007);
+  frontPanel(g, m.cyan, 0, 0.279, 0.048, 0.040, 0.008, 0.004, 0.003);
+}
+
 const designs = [
   designBulwark,
   designCourier,
@@ -414,6 +453,7 @@ const designs = [
   designCrossbrace,
   designGyroscope,
   designMantle,
+  designKeel,
 ];
 
 /** Create a Pocket Pal torso silhouette. */
