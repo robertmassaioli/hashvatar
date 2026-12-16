@@ -425,6 +425,42 @@ function designAnvil(g, m) {
   }
 }
 
+function designGantry(g, m) {
+  shellPanel(g, m.charcoal, [
+    [-0.067, 0.035], [0.067, 0.035], [0.095, 0.064], [0.100, 0.085],
+    [0.100, 0.184], [0.087, 0.203], [0.065, 0.210], [-0.065, 0.210],
+    [-0.087, 0.203], [-0.100, 0.184], [-0.100, 0.085], [-0.095, 0.064],
+  ], -0.116, 0.109, 0.006);
+  roundedBox(g, m.cream, [0.196, 0.165, 0.030], [0, 0.115, 0.109], 0.029);
+  roundedBox(g, m.teal, [0.129, 0.017, 0.126], [0, 0.213, 0.005], 0.006);
+  roundedBox(g, m.charcoal, [0.050, 0.011, 0.051], [0, 0.222, 0], 0.004);
+
+  // Open trusses carry the ear pivots outboard of the central chassis.
+  const truss = new THREE.Shape([
+    new THREE.Vector2(0.082, 0.091), new THREE.Vector2(0.123, 0.081),
+    new THREE.Vector2(0.143, 0.090), new THREE.Vector2(0.144, 0.150),
+    new THREE.Vector2(0.130, 0.163), new THREE.Vector2(0.082, 0.176),
+  ]);
+  truss.closePath();
+  const cutout = new THREE.Path([
+    new THREE.Vector2(0.107, 0.103), new THREE.Vector2(0.130, 0.110),
+    new THREE.Vector2(0.130, 0.140), new THREE.Vector2(0.107, 0.153),
+  ]);
+  cutout.closePath();
+  truss.holes.push(cutout);
+
+  for (const side of [-1, 1]) {
+    roundedBox(g, m.charcoal, [0.027, 0.039, 0.149], [side * 0.083, 0.219, -0.016], 0.009);
+    beveledShell(g, m.orange, truss, 0.050, 0.095, 0.0025).scale.x = side;
+    beveledShell(g, m.teal, truss, -0.099, -0.056, 0.0025).scale.x = side;
+    roundedBox(g, m.charcoal, [0.017, 0.049, 0.172], [side * 0.139, 0.121, -0.003], 0.005);
+    cylinder(g, m.silver, [side * 0.142, 0.120, 0], 0.019, 0.015, 'x', 14);
+    cylinder(g, m.brass, [side * 0.122, 0.093, 0.095], 0.0055, 0.006, 'z', 8);
+    roundedBox(g, m.glass, [0.010, 0.030, 0.007], [side * 0.138, 0.126, 0.096], 0.004);
+    roundedBox(g, m.cyan, [0.004, 0.018, 0.003], [side * 0.138, 0.126, 0.100], 0.002);
+  }
+}
+
 const designs = [
   designRoundHelmet,
   designBucket,
@@ -439,6 +475,7 @@ const designs = [
   designSpool,
   designPorthole,
   designAnvil,
+  designGantry,
 ];
 
 /** Build a Pocket Pal head-shell silhouette with shared face mounts. */
