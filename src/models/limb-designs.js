@@ -772,6 +772,14 @@ function legVariant(leg, materials, side, index) {
       cyl(leg, materials.cream, 0.023, 0.164, [0, -0.130, 0], 10);
       for (let n = 0; n < 5; n += 1) ring(leg, materials.teal, 0.033, 0.006, [0, -0.091 - n * 0.022, 0], 'y');
       box(leg, materials.orange, [0.089, 0.086, 0.105], [0, -0.262, -0.002], 0.013);
+      // Exposed twin struts bridge the ankle block to the boot so this
+      // suspension leg reads as one connected assembly down to the sole.
+      for (const x of [-0.026, 0.026]) {
+        cyl(leg, materials.charcoal, 0.012, 0.066, [x, -0.332, 0.027], 10);
+        cyl(leg, materials.silver, 0.008, 0.045, [x, -0.332, 0.038], 10);
+        ring(leg, materials.teal, 0.016, 0.003, [x, -0.307, 0.027], 'y');
+        ring(leg, materials.brass, 0.014, 0.003, [x, -0.357, 0.027], 'y');
+      }
       foot(leg, materials, 0.112, 0.205, -0.385);
       break;
     case 6:
