@@ -73,6 +73,7 @@ export default function App() {
   const [interfacesAligned, setInterfacesAligned] = useState(0);
   const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [hashCopied, setHashCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'poses' | 'gallery'>('avatar');
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityMap>(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])) as VisibilityMap);
@@ -116,6 +117,20 @@ export default function App() {
     if (!buildFromHash(hash)) return;
     setActiveTab('avatar');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleCopyHash(): Promise<void> {
+    if (!currentHash) return;
+    try {
+      await navigator.clipboard.writeText(currentHash);
+      setHashCopied(true);
+      setStatus('Hash copied to clipboard.');
+      setStatusIsError(false);
+      window.setTimeout(() => setHashCopied(false), 1500);
+    } catch {
+      setStatus('Could not access the clipboard. You can copy the hash from the field below.');
+      setStatusIsError(true);
+    }
   }
 
   async function handleRandomHash() {
@@ -203,7 +218,20 @@ export default function App() {
                 <p className="eyebrow">BUILT FROM YOUR HASH</p>
                 <h2>Hashvatar</h2>
               </div>
-              <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
+              <div className="avatar-hash-copy">
+                <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
+                <button
+                  className="copy-hash-button"
+                  id="copy-hash"
+                  type="button"
+                  onClick={handleCopyHash}
+                  disabled={!currentHash}
+                  aria-label={hashCopied ? 'Hash copied to clipboard' : 'Copy full hash to clipboard'}
+                  title={hashCopied ? 'Copied' : 'Copy full hash'}
+                >
+                  <span aria-hidden="true">{hashCopied ? '✓' : '▢'}</span>{hashCopied ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             </div>
             <div className="avatar-facts">
               <div><strong>{MODEL_CHOICE_COUNT}</strong><span>model choices</span></div>
