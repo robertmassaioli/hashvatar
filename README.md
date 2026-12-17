@@ -53,3 +53,12 @@ Project proposals and design notes live in [`ai/`](./ai/README.md).
 The library API and its input/output contract are documented in
 [`packages/hashvatar/API.md`](./packages/hashvatar/API.md). The demo build uses
 relative asset URLs so it can be hosted under a project path on GitHub Pages.
+
+## License
+
+Hashvatar's original source code and model assets are licensed under the MIT
+License. This includes the procedural 3D component designs and bundled geometry,
+and permits commercial use of the library and avatars assembled from those
+assets, subject to the MIT notice requirement. Third-party dependencies and
+content with separate notices retain their own licenses. The license does not
+grant rights to Hashvatar trademarks or branding.

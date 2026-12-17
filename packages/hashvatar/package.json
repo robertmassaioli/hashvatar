@@ -1,6 +1,7 @@
 {
   "name": "@hashvatar/hashvatar",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Deterministic hash-to-avatar selection and modular Three.js Hashvatar models.",
   "type": "module",
   "repository": {

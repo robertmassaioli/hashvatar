@@ -76,5 +76,10 @@ lower-level model loading, palette materials, and disposal details.
 
 ## License
 
-This package does not yet declare a license. A license will be selected before
-the first public release.
+The original Hashvatar package source and model assets, including the bundled
+procedural component geometry, are licensed under the MIT License. You may use
+the library and those models in commercial projects and distribute avatars
+assembled from them, provided you retain the copyright and license notice.
+Third-party dependencies or content with separate notices retain their own
+licenses. The MIT license does not grant rights to Hashvatar trademarks or
+branding. See the included `LICENSE` file.
