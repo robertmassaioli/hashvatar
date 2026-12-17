@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
-import type { FormEvent, CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { selectHashvatar } from '@hashvatar/hashvatar';
 import { HASHVATAR_CATALOG, HASHVATAR_PALETTE_IDS, auditHashvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
@@ -108,9 +108,18 @@ export default function App() {
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    buildFromHash(hashInput);
+  function handleHashInputChange(value: string): void {
+    setHashInput(value);
+    const normalizedHash = value.trim().toLowerCase();
+    if (/^[0-9a-f]{64}$/.test(normalizedHash)) {
+      buildFromHash(normalizedHash);
+      return;
+    }
+
+    setStatusIsError(false);
+    setStatus(value.length === 64
+      ? 'Hash must contain only 64 hexadecimal characters.'
+      : 'Avatar updates when you enter a valid 64-character hexadecimal hash.');
   }
 
   function handleGallerySelect(hash: string): void {
@@ -238,7 +247,7 @@ export default function App() {
               <div><strong>8</strong><span>color palettes</span></div>
               <div><strong>{RECIPE_COUNT_SHORT}</strong><span>recipes</span></div>
             </div>
-            <form className="hash-form" id="hash-form" onSubmit={handleSubmit}>
+            <div className="hash-form" id="hash-form">
               <label htmlFor="hash-input">SHA-256 HASH</label>
               <div className="hash-entry">
                 <input
@@ -252,17 +261,16 @@ export default function App() {
                   maxLength={64}
                   aria-describedby="hash-status"
                   value={hashInput}
-                  onChange={(event) => setHashInput(event.target.value)}
+                  onChange={(event) => handleHashInputChange(event.target.value)}
                 />
                 <div className="hash-actions">
                   <button className="button button-secondary" id="random-hash" type="button" onClick={handleRandomHash} disabled={generating}>
                     {generating ? 'Generating…' : 'Random hash'}
                   </button>
-                  <button className="button button-primary" type="submit">Build avatar</button>
                 </div>
               </div>
               <p id="hash-status" className={`hash-status${statusIsError ? ' is-error' : ''}`} aria-live="polite">{loadingAvatar ? 'Loading selected model parts…' : status}</p>
-            </form>
+            </div>
             <div className="camera-preset">
               <label htmlFor="camera-view">CAMERA VIEW</label>
               <select id="camera-view" aria-label="Camera view" value={cameraView} onChange={(event) => setCameraView(event.target.value)}>
