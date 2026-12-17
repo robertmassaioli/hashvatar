@@ -4,7 +4,7 @@ import { createFaceDesign } from './face-designs';
 import { createHeadShellDesign } from './head-shell-designs';
 import { createAntennaDesign, createEarDesign } from './antenna-ear-designs';
 import type * as THREE from 'three';
-import type { ComponentGroup, MaterialSlot, HashvatarMaterials } from './types';
+import type { ComponentGroup, MaterialSlot, MeshvatarMaterials } from './types';
 
 export type CatalogSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 
@@ -12,12 +12,12 @@ export interface CatalogOption {
   id: string;
   slotId: CatalogSlotId;
   name: string;
-  interfaceVersion: 'hashvatar-v1';
+  interfaceVersion: 'meshvatar-v1';
   variantIndex: number;
-  create(materials: HashvatarMaterials): ComponentGroup;
+  create(materials: MeshvatarMaterials): ComponentGroup;
 }
 
-export type HashvatarCatalog = Readonly<Record<CatalogSlotId, readonly CatalogOption[]>>;
+export type MeshvatarCatalog = Readonly<Record<CatalogSlotId, readonly CatalogOption[]>>;
 
 const paletteSpecs = [
   { id: 'palette-01', name: 'Foundry', colors: ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'] },
@@ -32,12 +32,12 @@ const paletteSpecs = [
 
 const paletteKeys: readonly MaterialSlot[] = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'];
 
-export const HASHVATAR_PALETTE_IDS = Object.freeze(paletteSpecs.map(({ id }) => id));
+export const MESHVATAR_PALETTE_IDS = Object.freeze(paletteSpecs.map(({ id }) => id));
 
 /** Build one shared material-slot map for a palette; slots are reused by every part. */
-export function createPaletteMaterials(baseMaterials: HashvatarMaterials, paletteId: string): HashvatarMaterials {
+export function createPaletteMaterials(baseMaterials: MeshvatarMaterials, paletteId: string): MeshvatarMaterials {
   const spec = paletteSpecs.find(item => item.id === paletteId);
-  if (!spec) throw new Error(`Unknown Hashvatar palette: ${paletteId}`);
+  if (!spec) throw new Error(`Unknown Meshvatar palette: ${paletteId}`);
   return Object.fromEntries(paletteKeys.map((key, index) => {
     const source = baseMaterials[key];
     if (!source) throw new Error(`Missing base material slot: ${key}`);
@@ -46,12 +46,12 @@ export function createPaletteMaterials(baseMaterials: HashvatarMaterials, palett
     if (key === 'cyan') material.emissive?.set(spec.colors[index]!);
     material.name = `${spec.name} · ${key}`;
     return [key, material];
-  })) as HashvatarMaterials;
+  })) as MeshvatarMaterials;
 }
 
 interface VariationDefinition {
   count: number;
-  create(materials: HashvatarMaterials, index: number): ComponentGroup;
+  create(materials: MeshvatarMaterials, index: number): ComponentGroup;
 }
 
 const variationCatalog = {
@@ -87,9 +87,9 @@ const generatedCatalog = Object.fromEntries(
       id: `${slotId}-${String(index + 1).padStart(2, '0')}`,
       slotId,
       name: labels[slotId][index],
-      interfaceVersion: 'hashvatar-v1' as const,
+      interfaceVersion: 'meshvatar-v1' as const,
       variantIndex: index,
-      create(materials: HashvatarMaterials): ComponentGroup {
+      create(materials: MeshvatarMaterials): ComponentGroup {
         const group = definition.create(materials, index);
         group.userData.componentId = `${slotId}-${String(index + 1).padStart(2, '0')}`;
         group.userData.variantIndex = index;
@@ -99,16 +99,16 @@ const generatedCatalog = Object.fromEntries(
   ]),
 );
 
-export const HASHVATAR_CATALOG: HashvatarCatalog = Object.freeze(generatedCatalog) as HashvatarCatalog;
+export const MESHVATAR_CATALOG: MeshvatarCatalog = Object.freeze(generatedCatalog) as MeshvatarCatalog;
 
-export function getHashvatarComponent(slotId: CatalogSlotId, componentId: string): CatalogOption {
-  const option = HASHVATAR_CATALOG[slotId]?.find(item => item.id === componentId);
-  if (!option) throw new Error(`Unknown Hashvatar component: ${slotId}/${componentId}`);
+export function getMeshvatarComponent(slotId: CatalogSlotId, componentId: string): CatalogOption {
+  const option = MESHVATAR_CATALOG[slotId]?.find(item => item.id === componentId);
+  if (!option) throw new Error(`Unknown Meshvatar component: ${slotId}/${componentId}`);
   return option;
 }
 
-export function auditHashvatarCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
-  const counts = Object.fromEntries(Object.entries(HASHVATAR_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
-  const recipes = Object.values(HASHVATAR_CATALOG).reduce((total, items) => total * items.length, paletteSpecs.length);
+export function auditMeshvatarCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
+  const counts = Object.fromEntries(Object.entries(MESHVATAR_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
+  const recipes = Object.values(MESHVATAR_CATALOG).reduce((total, items) => total * items.length, paletteSpecs.length);
   return { counts: { ...counts, palette: paletteSpecs.length }, recipes };
 }

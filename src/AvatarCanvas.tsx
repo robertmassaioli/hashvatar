@@ -2,11 +2,11 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import type { ForwardedRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createPaletteMaterials, disposeHashvatarGroup, loadHashvatarModels } from '@hashvatar/hashvatar/models';
+import { createPaletteMaterials, disposeMeshvatarGroup, loadMeshvatarModels } from '@meshvatar/meshvatar/models';
 import { cameraPresets } from './poses/index';
 import type { CameraPreset } from './poses/index';
 import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
-import type { ComponentGroup, HashvatarMaterials } from './models/types';
+import type { ComponentGroup, MeshvatarMaterials } from './models/types';
 import type { CatalogSlotId } from './models/model-metadata';
 import { errorMessage } from './models/types';
 
@@ -30,13 +30,13 @@ interface AvatarRuntime {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   renderer: THREE.WebGLRenderer;
-  baseMaterials: HashvatarMaterials;
+  baseMaterials: MeshvatarMaterials;
   avatar: THREE.Group | null;
-  paletteMaterials: HashvatarMaterials | null;
+  paletteMaterials: MeshvatarMaterials | null;
   render(): void;
 }
 
-function createBaseMaterials(): HashvatarMaterials {
+function createBaseMaterials(): MeshvatarMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -109,7 +109,7 @@ function validateInterfaces(parts: Map<DisplaySlotId, ComponentGroup>): void {
 }
 
 function disposeAvatar(group: THREE.Group | null): void {
-  if (group) disposeHashvatarGroup(group);
+  if (group) disposeMeshvatarGroup(group);
 }
 
 export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(function AvatarCanvas({
@@ -139,7 +139,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
         const url = URL.createObjectURL(blob);
         const download = document.createElement('a');
         download.href = url;
-        download.download = `hashvatar-${hash.slice(0, 8)}.png`;
+        download.download = `meshvatar-${hash.slice(0, 8)}.png`;
         download.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }, 'image/png');
@@ -269,11 +269,11 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
       callbacksRef.current.onLoading?.(true);
       const paletteMaterials = createPaletteMaterials(currentRuntime.baseMaterials, currentPaletteId);
       const nextAvatar = new THREE.Group();
-      nextAvatar.name = `Hashvatar · ${currentRecipe.hash.slice(0, 8)}`;
+      nextAvatar.name = `Meshvatar · ${currentRecipe.hash.slice(0, 8)}`;
       const parts = new Map<DisplaySlotId, ComponentGroup>();
 
       try {
-        const loaded = await loadHashvatarModels(currentRecipe);
+        const loaded = await loadMeshvatarModels(currentRecipe);
         if (cancelled) {
           for (const material of Object.values(paletteMaterials)) material.dispose();
           return;
@@ -357,10 +357,10 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
 
   return (
     <div ref={stageRef} className="stage">
-      <canvas id="avatar-canvas" ref={canvasRef} aria-label="Interactive 3D Hashvatar robot avatar" />
+      <canvas id="avatar-canvas" ref={canvasRef} aria-label="Interactive 3D Meshvatar robot avatar" />
       <div className={`loading${ready ? ' is-hidden' : ''}`} aria-hidden={ready}>
         <span className="loader" />
-        <span>Building your Hashvatar</span>
+        <span>Building your Meshvatar</span>
       </div>
     </div>
   );

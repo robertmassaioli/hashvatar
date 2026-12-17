@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import type { ComponentGroup, ComponentSocket, MaterialSlot, HashvatarMaterials, SocketRole, Vec2, Vec3 } from './types';
+import type { ComponentGroup, ComponentSocket, MaterialSlot, MeshvatarMaterials, SocketRole, Vec2, Vec3 } from './types';
 
 const FACE_MOUNT = 'face-mount-v1';
 const sphere = new THREE.SphereGeometry(1, 12, 8);
 
 function component(slotId: string, rootAnchor: Vec3, sockets: Record<string, ComponentSocket>): ComponentGroup {
   const group = new THREE.Group();
-  group.name = `Hashvatar ${slotId}`;
+  group.name = `Meshvatar ${slotId}`;
   group.userData = { slotId, rootAnchor, sockets };
   return group as ComponentGroup;
 }
@@ -80,18 +80,18 @@ function cylinderX(parent: THREE.Object3D, material: THREE.Material, radius: num
   return mesh;
 }
 
-function antennaRoot(materials: HashvatarMaterials): ComponentGroup {
+function antennaRoot(materials: MeshvatarMaterials): ComponentGroup {
   const group = component('antennae', [0, 0.985, 0], {
     'head.hair': faceSocket('child'),
   });
   // The adapter stays below the top datum; all silhouettes finish at or below
-  // avatar Y = 1.000 m (the canonical top of the one-metre Hashvatar).
+  // avatar Y = 1.000 m (the canonical top of the one-metre Meshvatar).
   box(group, materials.orange, [0.050, 0.012, 0.050], [0, -0.018, 0]);
   box(group, materials.charcoal, [0.036, 0.008, 0.036], [0, -0.008, 0]);
   return group as ComponentGroup;
 }
 
-function makeAntennaVariant(group: THREE.Group, materials: HashvatarMaterials, index: number): void {
+function makeAntennaVariant(group: THREE.Group, materials: MeshvatarMaterials, index: number): void {
   const dark = materials.charcoal;
   const accent = materials.orange;
   const light = materials.cream;
@@ -253,7 +253,7 @@ function makeAntennaVariant(group: THREE.Group, materials: HashvatarMaterials, i
 }
 
 /** Create a small, individually shaped crown antenna. */
-export function createAntennaDesign(materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
+export function createAntennaDesign(materials: MeshvatarMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) {
     throw new RangeError('Antenna variantIndex must be 0–10');
   }
@@ -273,7 +273,7 @@ function earRoot(): ComponentGroup {
   });
 }
 
-function earPod(parent: THREE.Object3D, materials: HashvatarMaterials, side: number, style: string, y = 0, z = 0.005): void {
+function earPod(parent: THREE.Object3D, materials: MeshvatarMaterials, side: number, style: string, y = 0, z = 0.005): void {
   const pod = new THREE.Group();
   pod.position.set(side * 0.018, y, z);
   parent.add(pod);
@@ -440,7 +440,7 @@ function earPod(parent: THREE.Object3D, materials: HashvatarMaterials, side: num
   }
 }
 
-function makeEars(group: THREE.Group, materials: HashvatarMaterials, index: number): void {
+function makeEars(group: THREE.Group, materials: MeshvatarMaterials, index: number): void {
   const styles: readonly string[] = ['clamp', 'fin', 'dish', 'stalk', 'cup', 'horn', 'flare', 'piston', 'bellows', 'pendulum', 'kite'];
   for (const side of [-1, 1]) {
     const ear = new THREE.Group();
@@ -466,8 +466,8 @@ function makeEars(group: THREE.Group, materials: HashvatarMaterials, index: numb
   }
 }
 
-/** Create a paired, silhouette-first Hashvatar ear set. */
-export function createEarDesign(materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
+/** Create a paired, silhouette-first Meshvatar ear set. */
+export function createEarDesign(materials: MeshvatarMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) {
     throw new RangeError('Ear variantIndex must be 0–10');
   }

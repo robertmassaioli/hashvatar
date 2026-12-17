@@ -6,15 +6,15 @@ None currently identified. Q1–Q4 have been resolved as recorded below.
 
 ## Decisions recorded
 
-- **Q1 — A accepted: one package with a `./models` subpath.** Keep the selector at `@hashvatar/hashvatar` and expose model metadata and async loading at `@hashvatar/hashvatar/models`. Three.js is an optional peer dependency used only by the model subpath.
+- **Q1 — A accepted: one package with a `./models` subpath.** Keep the selector at `@meshvatar/meshvatar` and expose model metadata and async loading at `@meshvatar/meshvatar/models`. Three.js is an optional peer dependency used only by the model subpath.
 - **Q2 — B accepted: one lazy module per component ID.** Load only the selected part modules and shared helpers, leaving other component variants unfetched.
-- **Q3 — A accepted, with a convenience helper as well.** Keep `loadHashvatarModels(selection)` as the lower-level API returning selected factories. Also provide `createHashvatarAvatar(selection)` for consumers who want a simple integration: it loads the selected factories, creates palette materials, assembles the avatar group, and returns a `HashvatarAvatarInstance`. Both APIs use the same per-ID dynamic imports.
+- **Q3 — A accepted, with a convenience helper as well.** Keep `loadMeshvatarModels(selection)` as the lower-level API returning selected factories. Also provide `createMeshvatarAvatar(selection)` for consumers who want a simple integration: it loads the selected factories, creates palette materials, assembles the avatar group, and returns a `MeshvatarAvatarInstance`. Both APIs use the same per-ID dynamic imports.
 - **Q4 — A accepted: load bundled IDs only.** Validate selections against the bundled manifest and report unknown IDs clearly. Keep the pure selector generic so consumers can build custom loaders separately.
 
 The simple integration path should look like:
 
 ```ts
-const avatar = await createHashvatarAvatar(selection);
+const avatar = await createMeshvatarAvatar(selection);
 scene.add(avatar.group);
 
 // When removing the avatar, release resources owned by this instance.
@@ -24,7 +24,7 @@ avatar.dispose();
 The helper result has this public shape:
 
 ```ts
-interface HashvatarAvatarInstance {
+interface MeshvatarAvatarInstance {
   group: THREE.Group;
   dispose(): void;
 }
@@ -36,24 +36,24 @@ interface HashvatarAvatarInstance {
 
 **Status:** Implemented
 **Date:** 2026-12-17
-**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Hashvatar component interfaces and dimensions](./002-component-interfaces.md); [004: TypeScript migration](./004-typescript-migration.md)
+**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Meshvatar component interfaces and dimensions](./002-component-interfaces.md); [004: TypeScript migration](./004-typescript-migration.md)
 
 ## Summary
 
-Move the Hashvatar model factories into the published Hashvatar library while preserving the selector-only API as a small, dependency-free entry point. Use dynamic imports so a browser loads only the model modules selected for the current avatar, plus shared helpers and the Three.js runtime already used by the application.
+Move the Meshvatar model factories into the published Meshvatar library while preserving the selector-only API as a small, dependency-free entry point. Use dynamic imports so a browser loads only the model modules selected for the current avatar, plus shared helpers and the Three.js runtime already used by the application.
 
 The package archive and deployed site may contain the complete model library. That does not require the browser to download every model when it opens the site: the model loader resolves the hash first, then imports only the selected component modules. This is runtime code splitting and lazy loading; tree shaking remains useful for statically unused exports, but cannot remove variants that may be chosen dynamically.
 
 ## Context
 
-The reusable package at `packages/hashvatar` currently contains the pure selector and publishes ESM JavaScript with declarations. The demo's Three.js model factories and catalog live under `src/models`. Its component catalog statically imports every factory, which is appropriate for the full parts reference but makes the model implementation part of the demo's initial module graph.
+The reusable package at `packages/meshvatar` currently contains the pure selector and publishes ESM JavaScript with declarations. The demo's Three.js model factories and catalog live under `src/models`. Its component catalog statically imports every factory, which is appropriate for the full parts reference but makes the model implementation part of the demo's initial module graph.
 
-The current Hashvatar selection includes ten independently chosen component IDs: legs, torso, arms, head shell, antennae, hairstyle, robot eyes, nose, mouth, and ears. The bundled model library has 119 component models across those slots. A runtime-selected avatar needs ten model modules, not all 119.
+The current Meshvatar selection includes ten independently chosen component IDs: legs, torso, arms, head shell, antennae, hairstyle, robot eyes, nose, mouth, and ears. The bundled model library has 119 component models across those slots. A runtime-selected avatar needs ten model modules, not all 119.
 
 ## Goals
 
-- Ship all built-in Hashvatar model factories and their typed metadata with the Hashvatar npm package.
-- Keep `selectHashvatar()` synchronous, dependency-free, and free of Three.js imports.
+- Ship all built-in Meshvatar model factories and their typed metadata with the Meshvatar npm package.
+- Keep `selectMeshvatar()` synchronous, dependency-free, and free of Three.js imports.
 - Let consumers load only the models selected by a recipe through dynamic `import()` calls.
 - Make shared model helpers and Three.js resolve once rather than being copied into every model module.
 - Preserve the existing component IDs, dimensions, sockets, materials, and assembled results during the move.
@@ -63,7 +63,7 @@ The current Hashvatar selection includes ten independently chosen component IDs:
 ## Non-goals
 
 - Changing the hash-selection algorithm, slot counts, IDs, or palette mapping.
-- Reauthoring or redesigning the existing Hashvatar geometry.
+- Reauthoring or redesigning the existing Meshvatar geometry.
 - Requiring a backend, model registry service, or runtime asset server.
 - Shipping preassembled avatars or storing combinations in the package.
 - Introducing GLB export, Draco compression, or a general asset conversion pipeline in the first implementation.
@@ -74,16 +74,16 @@ The current Hashvatar selection includes ten independently chosen component IDs:
 Keep the pure selector at the package root and add a dedicated model entry point:
 
 ```text
-@hashvatar/hashvatar
-  selectHashvatar()
+@meshvatar/meshvatar
+  selectMeshvatar()
   parseSha256Hex()
 
-@hashvatar/hashvatar/models
-  HASHVATAR_MODEL_CATALOG   # IDs, slot counts, and lightweight metadata only
-  loadHashvatarModels()      # asynchronous, selection-aware imports
-  createHashvatarAvatar()    # asynchronous convenience assembly helper
-  HashvatarAvatarInstance   # assembled group and cleanup method
-  HashvatarModelFactory     # TypeScript factory type
+@meshvatar/meshvatar/models
+  MESHVATAR_MODEL_CATALOG   # IDs, slot counts, and lightweight metadata only
+  loadMeshvatarModels()      # asynchronous, selection-aware imports
+  createMeshvatarAvatar()    # asynchronous convenience assembly helper
+  MeshvatarAvatarInstance   # assembled group and cleanup method
+  MeshvatarModelFactory     # TypeScript factory type
 ```
 
 The root export must not import or re-export the model subpath. Its generated declarations and ESM output must remain free of Three.js references. The model subpath may import Three.js at runtime and should declare Three.js as an optional peer dependency. A consumer using the model API installs the compatible Three.js peer; a selector-only consumer does not need it.
@@ -125,15 +125,15 @@ const loaders = {
   // Remaining built-in component IDs.
 };
 
-const loaded = await loadHashvatarModels(selection);
+const loaded = await loadMeshvatarModels(selection);
 const legs = loaded.legs.create(materials);
 ```
 
-`loadHashvatarModels(selection)` resolves to a typed record with one factory for each selected slot. It starts the ten selected imports concurrently and does not import alternate models in those slots. Repeated imports use the platform or bundler module cache. Palette selection remains lightweight data and does not require a model module.
+`loadMeshvatarModels(selection)` resolves to a typed record with one factory for each selected slot. It starts the ten selected imports concurrently and does not import alternate models in those slots. Repeated imports use the platform or bundler module cache. Palette selection remains lightweight data and does not require a model module.
 
-The lower-level library API does not instantiate materials globally: `loadHashvatarModels()` returns factories that accept a caller-owned `HashvatarMaterials` object and return typed component groups with the existing anchors and sockets. This lets a renderer reuse one palette material set across all selected components.
+The lower-level library API does not instantiate materials globally: `loadMeshvatarModels()` returns factories that accept a caller-owned `MeshvatarMaterials` object and return typed component groups with the existing anchors and sockets. This lets a renderer reuse one palette material set across all selected components.
 
-For simpler integrations, `createHashvatarAvatar(selection)` wraps that same loader, creates the selected palette materials, assembles the selected groups under one root `THREE.Group`, and returns a `HashvatarAvatarInstance` containing the group and a `dispose()` method. The helper owns and disposes resources it creates, while shared module-level geometry remains reusable. Callers can continue using the factory API when they need custom materials or scene composition. Importing the pure selector alone must not evaluate `three` or any model factory.
+For simpler integrations, `createMeshvatarAvatar(selection)` wraps that same loader, creates the selected palette materials, assembles the selected groups under one root `THREE.Group`, and returns a `MeshvatarAvatarInstance` containing the group and a `dispose()` method. The helper owns and disposes resources it creates, while shared module-level geometry remains reusable. Callers can continue using the factory API when they need custom materials or scene composition. Importing the pure selector alone must not evaluate `three` or any model factory.
 
 ## Granularity and shared code
 
@@ -165,7 +165,7 @@ The expected cold request set is the model loader/manifest, shared helper, Three
 
 Do not set a transfer-size budget before measuring. Record separately:
 
-- Selector-only package entry size and imports when a consumer uses only `selectHashvatar()`.
+- Selector-only package entry size and imports when a consumer uses only `selectMeshvatar()`.
 - Initial browser transfer before the user requests model modules.
 - Cold transfer and module evaluation for one selected avatar.
 - Additional transfer when a second hash selects a mixture of cached and new models.
@@ -197,7 +197,7 @@ The package now publishes a selector-only root and an optional `./models` entry 
 
 The implementation is ready when:
 
-- `selectHashvatar()` remains synchronous and importable without evaluating Three.js or any model module.
+- `selectMeshvatar()` remains synchronous and importable without evaluating Three.js or any model module.
 - The model subpath exposes typed catalog metadata and an asynchronous typed loader.
 - The model subpath exposes both the selected-factory loader and the assembled-avatar convenience helper; the helper applies the selected palette and provides instance cleanup.
 - A normal selected recipe imports exactly one module for each selected component ID, plus shared dependencies, and does not fetch alternate IDs.

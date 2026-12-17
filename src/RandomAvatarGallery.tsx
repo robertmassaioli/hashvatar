@@ -1,31 +1,31 @@
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { selectHashvatar } from '../packages/hashvatar/index';
-import { HASHVATAR_CATALOG, HASHVATAR_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
+import { selectMeshvatar } from '../packages/meshvatar/index';
+import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
-import type { HashvatarSelection } from '../packages/hashvatar/index';
-import type { HashvatarMaterials } from './models/types';
+import type { MeshvatarSelection } from '../packages/meshvatar/index';
+import type { MeshvatarMaterials } from './models/types';
 import { errorMessage } from './models/types';
 
 const AVATAR_COUNT = 100;
 const THUMBNAIL_SIZE = 176;
 const SELECTION_CATALOG = {
   slots: {
-    legs: HASHVATAR_CATALOG.legs.map(({ id }) => id),
-    torso: HASHVATAR_CATALOG.torso.map(({ id }) => id),
-    arms: HASHVATAR_CATALOG.arms.map(({ id }) => id),
-    headShell: HASHVATAR_CATALOG['head-shell'].map(({ id }) => id),
-    antennae: HASHVATAR_CATALOG.antennae.map(({ id }) => id),
-    hairstyle: HASHVATAR_CATALOG.hairstyle.map(({ id }) => id),
-    robotEyes: HASHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
-    nose: HASHVATAR_CATALOG.nose.map(({ id }) => id),
-    mouth: HASHVATAR_CATALOG.mouth.map(({ id }) => id),
-    ears: HASHVATAR_CATALOG.ears.map(({ id }) => id),
+    legs: MESHVATAR_CATALOG.legs.map(({ id }) => id),
+    torso: MESHVATAR_CATALOG.torso.map(({ id }) => id),
+    arms: MESHVATAR_CATALOG.arms.map(({ id }) => id),
+    headShell: MESHVATAR_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: MESHVATAR_CATALOG.antennae.map(({ id }) => id),
+    hairstyle: MESHVATAR_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: MESHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: MESHVATAR_CATALOG.nose.map(({ id }) => id),
+    mouth: MESHVATAR_CATALOG.mouth.map(({ id }) => id),
+    ears: MESHVATAR_CATALOG.ears.map(({ id }) => id),
   },
-  palettes: [...HASHVATAR_PALETTE_IDS],
+  palettes: [...MESHVATAR_PALETTE_IDS],
 };
 
-function makeBaseMaterials(): HashvatarMaterials {
+function makeBaseMaterials(): MeshvatarMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -46,11 +46,11 @@ async function makeRandomHashes(): Promise<string[]> {
   return digests.map((digest) => Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(''));
 }
 
-function makeAvatar(recipe: HashvatarSelection, materials: HashvatarMaterials): THREE.Group {
+function makeAvatar(recipe: MeshvatarSelection, materials: MeshvatarMaterials): THREE.Group {
   const avatar = new THREE.Group();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
-    const component = HASHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === componentId);
+    const component = MESHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === componentId);
     if (!component) throw new Error(`Missing component ${slot.catalogSlot}/${componentId}.`);
     const part = component.create(materials);
     part.position.fromArray(part.userData.rootAnchor ?? [0, 0, 0]);
@@ -103,7 +103,7 @@ async function renderAvatars(hashes: readonly string[], onProgress: (count: numb
   try {
     for (const [index, hash] of hashes.entries()) {
       if (isCancelled()) break;
-      const selection = selectHashvatar(hash, SELECTION_CATALOG);
+      const selection = selectMeshvatar(hash, SELECTION_CATALOG);
       const materials = createPaletteMaterials(baseMaterials, selection.palette);
       const avatar = makeAvatar(selection, materials);
       scene.add(avatar);

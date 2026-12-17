@@ -48,7 +48,7 @@
 
 **Status:** Proposal for review  
 **Date:** 2026-12-14  
-**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Hashvatar component interfaces and dimensions](./002-component-interfaces.md)
+**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Meshvatar component interfaces and dimensions](./002-component-interfaces.md)
 
 This proposal adds two related but distinct presentation concepts: reusable **robot poses**, which describe joint transforms and communicate personality, and **camera/view presets**, which place the viewer around the avatar. They are presentation state, not selected body or face components.
 

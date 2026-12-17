@@ -1,12 +1,12 @@
-# Hashvatar
+# Meshvatar
 
-Hashvatar is a client-side project for deterministic, modular 3D avatars. It
+Meshvatar is a client-side project for deterministic, modular 3D avatars. It
 keeps the reusable hash-selection library separate from its browser demo:
 
-- [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free TypeScript
+- [`packages/meshvatar`](./packages/meshvatar/) is a dependency-free TypeScript
   library that maps a SHA-256 digest to component and palette IDs. Its build
   publishes ESM JavaScript and generated TypeScript declarations.
-- The repository root is a React and Vite demo app that builds the selected Hashvatar
+- The repository root is a React and Vite demo app that builds the selected Meshvatar
   from 119 component choices and eight color palettes. The catalog has
   401,790,034,800 possible component-and-palette recipes.
 
@@ -42,7 +42,7 @@ authenticate `cloudflared`, then run:
 ./scripts/dev-environment.sh start
 ```
 
-The script serves this static client at `https://hashvatar-<branch>.rmdev.uk`.
+The script serves this static client at `https://meshvatar-<branch>.rmdev.uk`.
 Use `./scripts/dev-environment.sh status` to inspect it and
 `./scripts/dev-environment.sh stop` to stop it. This requires `rmdev.uk` to be
 active in the Cloudflare account used by `cloudflared`. Logs and process state
@@ -51,14 +51,14 @@ are kept in the ignored `.dev-environment/` directory.
 Project proposals and design notes live in [`ai/`](./ai/README.md).
 
 The library API and its input/output contract are documented in
-[`packages/hashvatar/API.md`](./packages/hashvatar/API.md). The demo build uses
+[`packages/meshvatar/API.md`](./packages/meshvatar/API.md). The demo build uses
 relative asset URLs so it can be hosted under a project path on GitHub Pages.
 
 ## License
 
-Hashvatar's original source code and model assets are licensed under the MIT
+Meshvatar's original source code and model assets are licensed under the MIT
 License. This includes the procedural 3D component designs and bundled geometry,
 and permits commercial use of the library and avatars assembled from those
 assets, subject to the MIT notice requirement. Third-party dependencies and
 content with separate notices retain their own licenses. The license does not
-grant rights to Hashvatar trademarks or branding.
+grant rights to Meshvatar trademarks or branding.

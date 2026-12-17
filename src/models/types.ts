@@ -6,7 +6,7 @@ export type Size3 = Vec3;
 
 export type MaterialSlot = 'orange' | 'teal' | 'cream' | 'charcoal' | 'brass' | 'glass' | 'cyan' | 'silver';
 
-export type HashvatarMaterials = Readonly<Record<MaterialSlot, THREE.MeshStandardMaterial>>;
+export type MeshvatarMaterials = Readonly<Record<MaterialSlot, THREE.MeshStandardMaterial>>;
 
 export type SocketRole = 'parent' | 'child';
 export type SocketProfileId = 'joint-large-v1' | 'joint-medium-v1' | 'joint-small-v1' | 'face-mount-v1';

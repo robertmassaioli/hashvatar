@@ -11,7 +11,7 @@ branch_slug="$(printf '%s' "${branch#codex/}" | tr '[:upper:]' '[:lower:]' | sed
 [[ -n "$branch_slug" ]] || { printf 'Error: could not derive a hostname from branch %s.\n' "$branch" >&2; exit 1; }
 branch_slug="${branch_slug:0:48}"
 branch_slug="${branch_slug%-}"
-tunnel_name="hashvatar-$branch_slug"
+tunnel_name="meshvatar-$branch_slug"
 hostname="$tunnel_name.rmdev.uk"
 origin="https://$hostname"
 STATE_DIR="$ROOT/.dev-environment/$tunnel_name"
@@ -29,7 +29,7 @@ Commands:
   status  Show the URL, local port, and process status.
   help    Show this help.
 
-The hostname is https://hashvatar-<branch>.rmdev.uk. The script requires
+The hostname is https://meshvatar-<branch>.rmdev.uk. The script requires
 cloudflared installed and authenticated, and rmdev.uk active in Cloudflare DNS.
 Logs and process state are stored under the ignored .dev-environment/ directory.
 EOF

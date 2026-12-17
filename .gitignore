@@ -1,6 +1,6 @@
 node_modules/
 dist/
-packages/hashvatar/build-assets/
-packages/hashvatar/models/generated/
+packages/meshvatar/build-assets/
+packages/meshvatar/models/generated/
 .dev-environment/
 .DS_Store

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { HASHVATAR_CATALOG, createPaletteMaterials } from './models/component-catalog';
+import { MESHVATAR_CATALOG, createPaletteMaterials } from './models/component-catalog';
 import type { CatalogSlotId } from './models/component-catalog';
-import type { ComponentGroup, HashvatarMaterials } from './models/types';
+import type { ComponentGroup, MeshvatarMaterials } from './models/types';
 import { errorMessage } from './models/types';
 
 const GROUPS = [
@@ -17,9 +17,9 @@ const GROUPS = [
   ['mouth', 'Mouths'],
   ['ears', 'Ear sets'],
 ] as const satisfies readonly (readonly [CatalogSlotId, string])[];
-const TOTAL_COMPONENTS = Object.values(HASHVATAR_CATALOG).reduce((sum, items) => sum + items.length, 0);
+const TOTAL_COMPONENTS = Object.values(MESHVATAR_CATALOG).reduce((sum, items) => sum + items.length, 0);
 
-function makeMaterials(): HashvatarMaterials {
+function makeMaterials(): MeshvatarMaterials {
   const base = {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -64,14 +64,14 @@ function renderCatalogImages(onProgress: (current: number, total: number) => voi
 
   const camera = new THREE.PerspectiveCamera(34, 280 / 220, 0.01, 20);
   const materials = makeMaterials();
-  const total = Object.values(HASHVATAR_CATALOG).reduce((sum, items) => sum + items.length, 0);
+  const total = Object.values(MESHVATAR_CATALOG).reduce((sum, items) => sum + items.length, 0);
   const images = new Map<string, string>();
   let rendered = 0;
 
   const nextFrame = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => resolve()));
   const draw = async () => {
     for (const [slotId] of GROUPS) {
-      const items = HASHVATAR_CATALOG[slotId];
+      const items = MESHVATAR_CATALOG[slotId];
       for (const item of items) {
         if (shouldStop()) return null;
         const model: ComponentGroup = item.create(materials);
@@ -129,7 +129,7 @@ export default function ComponentCatalog() {
   const visibleGroups = useMemo(() => GROUPS.map(([slotId, title]) => ({
     slotId,
     title,
-    items: HASHVATAR_CATALOG[slotId].filter((item) => (
+    items: MESHVATAR_CATALOG[slotId].filter((item) => (
       !normalizedSearch || `${item.id} ${item.name} ${slotId}`.toLowerCase().includes(normalizedSearch)
     )),
   })).filter((group) => group.items.length > 0), [normalizedSearch]);
@@ -140,7 +140,7 @@ export default function ComponentCatalog() {
         <div>
           <p className="eyebrow"><span /> COMPONENT REFERENCE</p>
           <h2>Every part, on its own.</h2>
-          <p className="catalog-description">Browse all {TOTAL_COMPONENTS} interchangeable Hashvatar models. Each card shows one component with its reference ID.</p>
+          <p className="catalog-description">Browse all {TOTAL_COMPONENTS} interchangeable Meshvatar models. Each card shows one component with its reference ID.</p>
         </div>
         <label className="catalog-search">
           <span>FIND A PART</span>
@@ -149,7 +149,7 @@ export default function ComponentCatalog() {
       </div>
 
       <nav className="catalog-index" aria-label="Component groups">
-        {GROUPS.map(([slotId, title]) => <a key={slotId} href={`#catalog-${slotId}`}>{title}<span>{HASHVATAR_CATALOG[slotId].length}</span></a>)}
+        {GROUPS.map(([slotId, title]) => <a key={slotId} href={`#catalog-${slotId}`}>{title}<span>{MESHVATAR_CATALOG[slotId].length}</span></a>)}
       </nav>
 
       {error ? <p className="catalog-status is-error">{error}</p> : !images && <p className="catalog-status">Drawing components in the browser… {progress.current} / {progress.total}</p>}

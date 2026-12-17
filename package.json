@@ -1,19 +1,19 @@
 {
-  "name": "hashvatar",
+  "name": "meshvatar",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "npm run build:library && vite --host 0.0.0.0",
     "build": "npm run typecheck && vite build",
-    "build:library": "npm run build --prefix packages/hashvatar",
-    "test": "npm run build:library && node --test packages/hashvatar/test/*.test.mjs",
+    "build:library": "npm run build --prefix packages/meshvatar",
+    "test": "npm run build:library && node --test packages/meshvatar/test/*.test.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "npm run build:library && tsc --noEmit -p tsconfig.json",
     "ai:check": "ai-pantry check"
   },
   "dependencies": {
-    "@hashvatar/hashvatar": "file:packages/hashvatar",
+    "@meshvatar/meshvatar": "file:packages/meshvatar",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.187.0"

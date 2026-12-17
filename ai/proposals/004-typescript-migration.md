@@ -1,4 +1,4 @@
-# Proposal 004: Migrate Hashvatar to TypeScript
+# Proposal 004: Migrate Meshvatar to TypeScript
 
 ## Open questions
 
@@ -14,9 +14,9 @@ None currently identified. Q1 and Q2 recommendations are accepted. Q3's staged s
 
 **Status:** Implemented
 **Date:** 2026-12-16  
-**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Hashvatar component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
+**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Meshvatar component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
 
-Hashvatar is currently authored in JavaScript and JSX. The standalone `@hashvatar/hashvatar` package exports a dependency-free JavaScript selector, while the demo, component catalog, Three.js geometry factories, and pose catalog live in the application source. The package does not currently ship TypeScript declarations, so TypeScript consumers do not receive a first-party API contract.
+Meshvatar is currently authored in JavaScript and JSX. The standalone `@meshvatar/meshvatar` package exports a dependency-free JavaScript selector, while the demo, component catalog, Three.js geometry factories, and pose catalog live in the application source. The package does not currently ship TypeScript declarations, so TypeScript consumers do not receive a first-party API contract.
 
 This proposal converts all maintained JavaScript and JSX source to TypeScript and TSX. It preserves current runtime behavior, hash-to-component selections, IDs, dimensions, rendered geometry, and user-facing flows. The work is a language and contract migration; it is not a redesign of the catalog, generator, or viewer.
 
@@ -24,7 +24,7 @@ This proposal converts all maintained JavaScript and JSX source to TypeScript an
 
 - Convert all maintained `.js` and `.jsx` application and package source to `.ts` and `.tsx`.
 - Type the public hash selection API, component recipes, catalog entries, palette IDs, pose data, attachment sockets, and renderer boundaries.
-- Ship generated TypeScript declarations from `@hashvatar/hashvatar` alongside its ESM JavaScript.
+- Ship generated TypeScript declarations from `@meshvatar/meshvatar` alongside its ESM JavaScript.
 - Make the app build fail on type errors, and make the library's published type surface verifiable by a consumer.
 - Preserve the current hash mapping and the rendered result for every existing component and palette.
 - Keep runtime dependencies and browser behavior unchanged; TypeScript remains a development/build tool.
@@ -50,7 +50,7 @@ There are 18 maintained JavaScript/JSX files in the current inventory:
 | Standalone selector package | 1 | `.js` → `.ts` |
 | Vite configuration | 1 | `.js` → `.ts` |
 
-The inventory covers `src/`, `packages/hashvatar/`, and `vite.config.js`. Re-scan maintained files before implementation so any source added after this proposal is included. `scripts/dev-environment.sh`, static HTML, documentation, package JSON, and generated `dist/` output remain in their existing formats.
+The inventory covers `src/`, `packages/meshvatar/`, and `vite.config.js`. Re-scan maintained files before implementation so any source added after this proposal is included. `scripts/dev-environment.sh`, static HTML, documentation, package JSON, and generated `dist/` output remain in their existing formats.
 
 ## Proposed type model
 
@@ -64,7 +64,7 @@ Catalog arrays should expose readonly IDs and literal slot keys. Use tuple-lengt
 
 ### Model and assembly types
 
-- Define a shared `HashvatarMaterials` type with the eight named material slots used by the geometry factories.
+- Define a shared `MeshvatarMaterials` type with the eight named material slots used by the geometry factories.
 - Type each component factory as accepting those materials and returning a `THREE.Group` with typed `userData` for the component ID, variant index, root anchor, and named sockets.
 - Represent socket profile IDs and parent/child roles as literal types so incompatible interfaces are visible during assembly.
 - Give each component slot a corresponding identifier type where useful, while keeping IDs open to new catalog entries during prepublication development.
@@ -80,7 +80,7 @@ Use a pinned TypeScript development dependency and a root `tsconfig.json` for th
 
 Add React type packages required by the current React version. Use Three.js's bundled declarations if they accurately cover the installed version; add `@types/three` only if the installed Three.js package does not provide usable declarations. Pin new type dependencies in the lockfile.
 
-Build the library from `packages/hashvatar/index.ts` into ESM JavaScript and `.d.ts` declarations. Update `packages/hashvatar/package.json` with conditional `types` and `import` exports, plus a top-level `types` fallback if needed by supported consumers. Do not add React or Three.js as library dependencies. Keep the selector importable without the renderer or browser APIs.
+Build the library from `packages/meshvatar/index.ts` into ESM JavaScript and `.d.ts` declarations. Update `packages/meshvatar/package.json` with conditional `types` and `import` exports, plus a top-level `types` fallback if needed by supported consumers. Do not add React or Three.js as library dependencies. Keep the selector importable without the renderer or browser APIs.
 
 The app and package may use separate TypeScript build configurations so the browser app does not emit files while the library emits publishable JavaScript and declarations. Exclude generated output, dependencies, and temporary consumer fixtures from source type checking.
 
@@ -114,7 +114,7 @@ The migration is ready when:
 - The application type-check command and production build both pass from a clean install.
 - The final TypeScript configuration enables `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes` for maintained TypeScript source.
 - The package emits valid ESM JavaScript and declaration files, and its `exports`/`types` fields resolve correctly for a consumer.
-- A minimal JavaScript consumer and a minimal TypeScript consumer can import `selectHashvatar` from a packed package without a separate `@types` dependency.
+- A minimal JavaScript consumer and a minimal TypeScript consumer can import `selectMeshvatar` from a packed package without a separate `@types` dependency.
 - TypeScript consumers receive the documented hash input, catalog, slot, and return-value types.
 - Known hash fixtures return the same component IDs and palette as before migration.
 - The same representative avatars assemble with unchanged component geometry, dimensions, and attachment interfaces.

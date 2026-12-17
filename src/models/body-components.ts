@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentGroup, HashvatarMaterials, SocketProfile, SocketRole, Vec3 } from './types';
+import type { ComponentGroup, MeshvatarMaterials, SocketProfile, SocketRole, Vec3 } from './types';
 
 const sides = [['left', 1], ['right', -1]] as const;
 const hipX = 0.075;
@@ -18,7 +18,7 @@ const ringSize = 4 * (cornerSegments + 1);
 
 function createSlot(slotId: string, rootAnchor: Vec3): ComponentGroup {
   const group = new THREE.Group();
-  group.name = `Hashvatar ${slotId}`;
+  group.name = `Meshvatar ${slotId}`;
   group.userData = { slotId, rootAnchor, sockets: {} };
   return group as ComponentGroup;
 }
@@ -143,13 +143,13 @@ function addCylinder(parent: THREE.Object3D, material: THREE.Material, position:
   return cylinder;
 }
 
-function addFastener(parent: THREE.Object3D, materials: HashvatarMaterials, position: Vec3, radius: number): void {
+function addFastener(parent: THREE.Object3D, materials: MeshvatarMaterials, position: Vec3, radius: number): void {
   addCylinder(parent, materials.charcoal, position, radius * 1.22, 0.005).rotation.x = Math.PI / 2;
   const [x, y, z] = position;
   addCylinder(parent, materials.brass, [x, y, z + 0.003], radius, 0.003).rotation.x = Math.PI / 2;
 }
 
-function addReceiver(parent: THREE.Object3D, materials: HashvatarMaterials, profile: SocketProfile & { opening: number; depth: number }, lip: number): void {
+function addReceiver(parent: THREE.Object3D, materials: MeshvatarMaterials, profile: SocketProfile & { opening: number; depth: number }, lip: number): void {
   const inner = profile.opening / 2;
   const outer = inner + lip;
   const depth = profile.depth;
@@ -170,7 +170,7 @@ function addReceiver(parent: THREE.Object3D, materials: HashvatarMaterials, prof
   addMesh(parent, new THREE.LatheGeometry(contour, 20), materials.charcoal, [0, 0, 0]);
 }
 
-function addHinge(parent: THREE.Object3D, materials: HashvatarMaterials, [x, y, z]: Vec3, direction: number, radius: number): void {
+function addHinge(parent: THREE.Object3D, materials: MeshvatarMaterials, [x, y, z]: Vec3, direction: number, radius: number): void {
   addBall(parent, materials.charcoal, [x, y, z], radius);
   addCylinder(parent, materials.charcoal, [x + direction * radius * 0.78, y, z], radius * 0.76, 0.018)
     .rotation.z = Math.PI / 2;
@@ -178,7 +178,7 @@ function addHinge(parent: THREE.Object3D, materials: HashvatarMaterials, [x, y, 
     .rotation.z = Math.PI / 2;
 }
 
-export function createLegs(materials: HashvatarMaterials): ComponentGroup {
+export function createLegs(materials: MeshvatarMaterials): ComponentGroup {
   // Leg root sits between the hip sockets. The soles reach Y = 0 in avatar space.
   const group = createSlot('legs', [0, 0.405, 0]);
 
@@ -227,7 +227,7 @@ export function createLegs(materials: HashvatarMaterials): ComponentGroup {
   return group;
 }
 
-export function createTorso(materials: HashvatarMaterials): ComponentGroup {
+export function createTorso(materials: MeshvatarMaterials): ComponentGroup {
   // Pelvis, chest, and every joint cover share the midpoint of the hip sockets.
   const group = createSlot('torso', [0, 0.405, 0]);
 
@@ -296,7 +296,7 @@ export function createTorso(materials: HashvatarMaterials): ComponentGroup {
   return group;
 }
 
-export function createArms(materials: HashvatarMaterials): ComponentGroup {
+export function createArms(materials: MeshvatarMaterials): ComponentGroup {
   // Arm root sits between the shoulders. Each receiver points back along its upper arm.
   const group = createSlot('arms', [0, 0.685, 0]);
 

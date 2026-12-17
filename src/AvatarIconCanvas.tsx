@@ -1,18 +1,18 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { HASHVATAR_CATALOG, createPaletteMaterials } from './models/component-catalog';
+import { MESHVATAR_CATALOG, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
 import { cameraPresets } from './poses/index';
 import { poses } from './poses/index';
 import type { CameraPreset, RobotPose } from './poses/index';
-import type { HashvatarSelection } from '../packages/hashvatar/index';
+import type { MeshvatarSelection } from '../packages/meshvatar/index';
 import type { AnimationMode, CameraView, IconShape } from './ui-types';
-import type { HashvatarMaterials } from './models/types';
+import type { MeshvatarMaterials } from './models/types';
 import type { CSSProperties } from 'react';
 
 const CAMERA_PRESETS_BY_ID: Record<string, CameraPreset> = Object.fromEntries(Object.values(cameraPresets).map((preset) => [preset.id, preset]));
 
-function createBaseMaterials(): HashvatarMaterials {
+function createBaseMaterials(): MeshvatarMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -87,12 +87,12 @@ function applyPose(avatar: THREE.Group, parts: Map<string, THREE.Group>, pose: R
   }
 }
 
-function createAvatar(recipe: HashvatarSelection, materials: HashvatarMaterials, pose?: RobotPose): THREE.Group {
+function createAvatar(recipe: MeshvatarSelection, materials: MeshvatarMaterials, pose?: RobotPose): THREE.Group {
   const avatar = new THREE.Group();
   const parts = new Map<string, THREE.Group>();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
-    const option = HASHVATAR_CATALOG[slot.catalogSlot].find((item) => item.id === componentId);
+    const option = MESHVATAR_CATALOG[slot.catalogSlot].find((item) => item.id === componentId);
     if (!option) throw new Error(`Missing component ${slot.catalogSlot}/${componentId}.`);
     const part = option.create(materials);
     part.position.fromArray(part.userData.rootAnchor ?? [0, 0, 0]);
@@ -147,7 +147,7 @@ const ANGLE_PHASE_OFFSETS: Record<string, number> = {
 };
 
 interface AvatarIconCanvasProps {
-  recipe: HashvatarSelection | null;
+  recipe: MeshvatarSelection | null;
   paletteId: string;
   shape: IconShape;
   size: number;
@@ -295,7 +295,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
 
   return (
     <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` } as CSSProperties}>
-      <canvas ref={canvasRef} aria-label={`${shape === 'circle' ? 'Circular' : 'Rounded-square'} 3D Hashvatar avatar preview`} />
+      <canvas ref={canvasRef} aria-label={`${shape === 'circle' ? 'Circular' : 'Rounded-square'} 3D Meshvatar avatar preview`} />
     </div>
   );
 }

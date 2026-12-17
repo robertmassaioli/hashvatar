@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { selectHashvatar } from '@hashvatar/hashvatar';
-import { HASHVATAR_CATALOG, HASHVATAR_PALETTE_IDS, auditHashvatarCatalog } from './models/model-metadata';
+import { selectMeshvatar } from '@meshvatar/meshvatar';
+import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, auditMeshvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
 import { cameraPresets, poses } from './poses/index';
@@ -15,7 +15,7 @@ const PoseStudy = lazy(() => import('./PoseStudy'));
 const RandomAvatarGallery = lazy(() => import('./RandomAvatarGallery'));
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-const CATALOG_STATS = auditHashvatarCatalog();
+const CATALOG_STATS = auditMeshvatarCatalog();
 const MODEL_CHOICE_COUNT = Object.entries(CATALOG_STATS.counts)
   .filter(([slot]) => slot !== 'palette')
   .reduce((total, [, count]) => total + count, 0);
@@ -24,18 +24,18 @@ const RECIPE_COUNT_SHORT = `${(RECIPE_COUNT / 1_000_000_000).toFixed(1)}B`;
 const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
 const SELECTION_CATALOG = {
   slots: {
-    legs: HASHVATAR_CATALOG.legs.map(({ id }) => id),
-    torso: HASHVATAR_CATALOG.torso.map(({ id }) => id),
-    arms: HASHVATAR_CATALOG.arms.map(({ id }) => id),
-    headShell: HASHVATAR_CATALOG['head-shell'].map(({ id }) => id),
-    antennae: HASHVATAR_CATALOG.antennae.map(({ id }) => id),
-    hairstyle: HASHVATAR_CATALOG.hairstyle.map(({ id }) => id),
-    robotEyes: HASHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
-    nose: HASHVATAR_CATALOG.nose.map(({ id }) => id),
-    mouth: HASHVATAR_CATALOG.mouth.map(({ id }) => id),
-    ears: HASHVATAR_CATALOG.ears.map(({ id }) => id),
+    legs: MESHVATAR_CATALOG.legs.map(({ id }) => id),
+    torso: MESHVATAR_CATALOG.torso.map(({ id }) => id),
+    arms: MESHVATAR_CATALOG.arms.map(({ id }) => id),
+    headShell: MESHVATAR_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: MESHVATAR_CATALOG.antennae.map(({ id }) => id),
+    hairstyle: MESHVATAR_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: MESHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: MESHVATAR_CATALOG.nose.map(({ id }) => id),
+    mouth: MESHVATAR_CATALOG.mouth.map(({ id }) => id),
+    ears: MESHVATAR_CATALOG.ears.map(({ id }) => id),
   },
-  palettes: [...HASHVATAR_PALETTE_IDS],
+  palettes: [...MESHVATAR_PALETTE_IDS],
 };
 
 interface InitialSelection {
@@ -47,7 +47,7 @@ interface InitialSelection {
 function readInitialSelection(): InitialSelection {
   const hash = new URLSearchParams(window.location.search).get('hash') ?? SAMPLE_HASH;
   try {
-    const selection = selectHashvatar(hash.trim(), SELECTION_CATALOG);
+    const selection = selectMeshvatar(hash.trim(), SELECTION_CATALOG);
     return { hash: hash.toLowerCase(), recipe: { ...selection, hash: hash.toLowerCase() }, error: '' };
   } catch (error) {
     return { hash, recipe: null, error: errorMessage(error) };
@@ -57,7 +57,7 @@ function readInitialSelection(): InitialSelection {
 function getChoiceLabel(slot: DisplaySlot, recipe: AvatarRecipe | null): string {
   if (!recipe || slot.fixed) return slot.fixed ? 'Shared' : '—';
   const choiceId = recipe.components[slot.selectionKey];
-  const option = HASHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+  const option = MESHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
   return option ? `${option.name} · ${option.id}` : '—';
 }
 
@@ -88,7 +88,7 @@ export default function App() {
   function buildFromHash(hash: string): boolean {
     try {
       const normalizedHash = hash.trim().toLowerCase();
-      const selection = selectHashvatar(normalizedHash, SELECTION_CATALOG);
+      const selection = selectMeshvatar(normalizedHash, SELECTION_CATALOG);
       const nextRecipe = { ...selection, hash: normalizedHash };
       setRecipe(nextRecipe);
       setCurrentHash(normalizedHash);
@@ -170,9 +170,9 @@ export default function App() {
   return (
     <div className="page">
       <header className="topbar">
-        <a className="brand" href="./" aria-label="Hashvatar home">
+        <a className="brand" href="./" aria-label="Meshvatar home">
           <span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>
-          <span>HASHVATAR</span>
+          <span>MESHVATAR</span>
         </a>
         <span className="edition">COMPONENT STUDY <b>001</b></span>
       </header>
@@ -180,9 +180,9 @@ export default function App() {
       <main>
         <section className="intro" aria-labelledby="page-title">
           <div>
-            <p className="eyebrow"><span /> Hashvatar · build 01</p>
+            <p className="eyebrow"><span /> Meshvatar · build 01</p>
             <h1 id="page-title">A little robot,<br /><em>piece by piece.</em></h1>
-            <p className="lede">Choose any of {MODEL_CHOICE_COUNT} component models and eight palettes. A SHA-256 digest picks a complete Hashvatar locally in your browser.</p>
+            <p className="lede">Choose any of {MODEL_CHOICE_COUNT} component models and eight palettes. A SHA-256 digest picks a complete Meshvatar locally in your browser.</p>
           </div>
           <div className="intro-note">
             <span className="note-index">01 / 10</span>
@@ -190,7 +190,7 @@ export default function App() {
           </div>
         </section>
 
-        <nav className="view-tabs" role="tablist" aria-label="Hashvatar views">
+        <nav className="view-tabs" role="tablist" aria-label="Meshvatar views">
           <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => setActiveTab('avatar')}>Avatar</button>
           <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>{MODEL_CHOICE_COUNT}</span></button>
           <button id="icons-tab" role="tab" aria-selected={activeTab === 'icons'} aria-controls="icons-panel" className={activeTab === 'icons' ? 'is-active' : ''} onClick={() => setActiveTab('icons')}>Avatar icons</button>
@@ -198,7 +198,7 @@ export default function App() {
           <button id="gallery-tab" role="tab" aria-selected={activeTab === 'gallery'} aria-controls="gallery-panel" className={activeTab === 'gallery' ? 'is-active' : ''} onClick={() => { setGalleryOpened(true); setActiveTab('gallery'); }}>Random avatars <span>100</span></button>
         </nav>
 
-        {activeTab === 'avatar' && <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Hashvatar avatar prototype">
+        {activeTab === 'avatar' && <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Meshvatar avatar prototype">
           <div className="stage-wrap">
             <div className="stage-topline">
               <span className="stage-label"><span className="live-dot" /> LIVE MODEL</span>
@@ -225,7 +225,7 @@ export default function App() {
             <div className="inspector-heading">
               <div>
                 <p className="eyebrow">BUILT FROM YOUR HASH</p>
-                <h2>Hashvatar</h2>
+                <h2>Meshvatar</h2>
               </div>
               <div className="avatar-hash-copy">
                 <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
@@ -329,7 +329,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer><span>HASHVATAR / HASHVATAR</span><span>AN INTERACTIVE 3D COMPONENT PROTOTYPE</span></footer>
+      <footer><span>MESHVATAR / MESHVATAR</span><span>AN INTERACTIVE 3D COMPONENT PROTOTYPE</span></footer>
     </div>
   );
 }

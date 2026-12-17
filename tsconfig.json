@@ -15,6 +15,6 @@
     "exactOptionalPropertyTypes": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "packages/hashvatar/index.ts"],
-  "exclude": ["node_modules", "dist", "packages/hashvatar/dist"]
+  "include": ["src", "vite.config.ts", "packages/meshvatar/index.ts"],
+  "exclude": ["node_modules", "dist", "packages/meshvatar/dist"]
 }

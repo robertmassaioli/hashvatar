@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import AvatarIconCanvas from './AvatarIconCanvas';
 import { cameraPresets } from './poses/index';
-import type { HashvatarSelection } from '../packages/hashvatar/index';
+import type { MeshvatarSelection } from '../packages/meshvatar/index';
 import type { AnimationMode } from './ui-types';
 
 const ICON_SIZES = [32, 48, 64, 96];
@@ -12,7 +12,7 @@ const SHAPES = [
 const CAMERA_VIEWS = Object.values(cameraPresets).filter((preset) => preset.id !== 'close-up');
 
 interface AvatarIconStudyProps {
-  recipe: HashvatarSelection | null;
+  recipe: MeshvatarSelection | null;
   paletteId: string;
 }
 
