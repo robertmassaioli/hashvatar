@@ -14,17 +14,17 @@ const labels: Readonly<Record<CatalogSlotId, readonly string[]>> = {
   ears: ['Clamp receivers', 'Fins', 'Satellite dishes', 'Sensor stalks', 'Speaker pods', 'Comms horns', 'Flared plates', 'Piston receivers', 'Bellows', 'Pendulums', 'Kite frames'],
 };
 
-export const POCKET_PAL_CATALOG: Readonly<Record<CatalogSlotId, readonly CatalogMetadataOption[]>> = Object.freeze(
+export const HASHVATAR_CATALOG: Readonly<Record<CatalogSlotId, readonly CatalogMetadataOption[]>> = Object.freeze(
   Object.fromEntries(Object.entries(labels).map(([slot, names]) => [slot, Object.freeze(names.map((name, index) => ({
     id: `${slot}-${String(index + 1).padStart(2, '0')}`,
     name,
   })))])) as Record<CatalogSlotId, readonly CatalogMetadataOption[]>,
 );
 
-export const POCKET_PAL_PALETTE_IDS = Object.freeze(Array.from({ length: 8 }, (_, index) => `palette-${String(index + 1).padStart(2, '0')}`));
+export const HASHVATAR_PALETTE_IDS = Object.freeze(Array.from({ length: 8 }, (_, index) => `palette-${String(index + 1).padStart(2, '0')}`));
 
-export function auditPocketPalCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
-  const counts = Object.fromEntries(Object.entries(POCKET_PAL_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
-  const recipes = Object.values(POCKET_PAL_CATALOG).reduce((total, items) => total * items.length, POCKET_PAL_PALETTE_IDS.length);
-  return { counts: { ...counts, palette: POCKET_PAL_PALETTE_IDS.length }, recipes };
+export function auditHashvatarCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
+  const counts = Object.fromEntries(Object.entries(HASHVATAR_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
+  const recipes = Object.values(HASHVATAR_CATALOG).reduce((total, items) => total * items.length, HASHVATAR_PALETTE_IDS.length);
+  return { counts: { ...counts, palette: HASHVATAR_PALETTE_IDS.length }, recipes };
 }

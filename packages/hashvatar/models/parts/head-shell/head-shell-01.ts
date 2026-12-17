@@ -1,5 +1,5 @@
 import asset from '../../generated/head-shell-01.js';
 import { createComponentFromAsset } from '../../runtime.js';
-import type { PocketPalMaterials } from '../../types.js';
+import type { HashvatarMaterials } from '../../types.js';
 
-export const create = (materials: PocketPalMaterials) => createComponentFromAsset(asset, materials, 'head-shell-01', 0);
+export const create = (materials: HashvatarMaterials) => createComponentFromAsset(asset, materials, 'head-shell-01', 0);

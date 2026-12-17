@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import type { ComponentGroup, MaterialSlot, PocketPalMaterials } from './types.js';
+import type { ComponentGroup, MaterialSlot, HashvatarMaterials } from './types.js';
 
 /** Parse a prebuilt per-ID geometry payload and bind the caller's palette materials. */
-export function createComponentFromAsset(asset: object, materials: PocketPalMaterials, componentId: string, variantIndex: number): ComponentGroup {
+export function createComponentFromAsset(asset: object, materials: HashvatarMaterials, componentId: string, variantIndex: number): ComponentGroup {
   const group = new THREE.ObjectLoader().parse(asset) as ComponentGroup;
   group.userData.componentId = componentId;
   group.userData.variantIndex = variantIndex;

@@ -14,7 +14,7 @@ None currently identified. Q1 and Q2 recommendations are accepted. Q3's staged s
 
 **Status:** Implemented
 **Date:** 2026-12-16  
-**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Pocket Pal component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
+**Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Hashvatar component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
 
 Hashvatar is currently authored in JavaScript and JSX. The standalone `@hashvatar/hashvatar` package exports a dependency-free JavaScript selector, while the demo, component catalog, Three.js geometry factories, and pose catalog live in the application source. The package does not currently ship TypeScript declarations, so TypeScript consumers do not receive a first-party API contract.
 
@@ -64,7 +64,7 @@ Catalog arrays should expose readonly IDs and literal slot keys. Use tuple-lengt
 
 ### Model and assembly types
 
-- Define a shared `PocketPalMaterials` type with the eight named material slots used by the geometry factories.
+- Define a shared `HashvatarMaterials` type with the eight named material slots used by the geometry factories.
 - Type each component factory as accepting those materials and returning a `THREE.Group` with typed `userData` for the component ID, variant index, root anchor, and named sockets.
 - Represent socket profile IDs and parent/child roles as literal types so incompatible interfaces are visible during assembly.
 - Give each component slot a corresponding identifier type where useful, while keeping IDs open to new catalog entries during prepublication development.

@@ -6,7 +6,7 @@ keeps the reusable hash-selection library separate from its browser demo:
 - [`packages/hashvatar`](./packages/hashvatar/) is a dependency-free TypeScript
   library that maps a SHA-256 digest to component and palette IDs. Its build
   publishes ESM JavaScript and generated TypeScript declarations.
-- The repository root is a React and Vite demo app that builds the selected Pocket Pal
+- The repository root is a React and Vite demo app that builds the selected Hashvatar
   from 119 component choices and eight color palettes. The catalog has
   401,790,034,800 possible component-and-palette recipes.
 

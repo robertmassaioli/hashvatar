@@ -78,7 +78,7 @@ const legs = models.legs(materials);
 scene.add(legs);
 ```
 
-The loader accepts only bundled Pocket Pal IDs and rejects unknown IDs. It uses literal dynamic imports for each component ID; repeated imports are served from the ESM module cache. Shared design modules are fetched only when their selected component modules are requested. The metadata catalog at `POCKET_PAL_MODEL_CATALOG` can be imported to inspect IDs without importing Three.js model geometry. The model entry exports `ModelSlotId`, `HashvatarModelFactory`, `LoadedHashvatarModels`, `ComponentGroup`, and `PocketPalMaterials` types.
+The loader accepts only bundled Hashvatar IDs and rejects unknown IDs. It uses literal dynamic imports for each component ID; repeated imports are served from the ESM module cache. Shared design modules are fetched only when their selected component modules are requested. The metadata catalog at `HASHVATAR_MODEL_CATALOG` can be imported to inspect IDs without importing Three.js model geometry. The model entry exports `ModelSlotId`, `HashvatarModelFactory`, `LoadedHashvatarModels`, `ComponentGroup`, and `HashvatarMaterials` types.
 
 `createHashvatarAvatar` returns `{ group: THREE.Group, dispose(): void }`. Its disposal method releases per-instance geometries and palette materials while retaining module-level shared geometries for later avatar instances.
 

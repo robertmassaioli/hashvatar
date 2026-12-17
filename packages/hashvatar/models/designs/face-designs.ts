@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentGroup, ComponentSocket, MaterialSlot, PocketPalMaterials, SocketRole, Vec2, Vec3 } from './types.js';
+import type { ComponentGroup, ComponentSocket, MaterialSlot, HashvatarMaterials, SocketRole, Vec2, Vec3 } from './types.js';
 
 export type FaceDesignSlot = 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 
@@ -95,7 +95,7 @@ function faceRoot(slotId: FaceDesignSlot, anchor: Vec3, socketName: string): Com
 
 // Keep a shared, narrow capsule-shaped eye band so each eye design reads as a
 // face detail instead of a second square face shell.
-function makeEyes(materials: PocketPalMaterials, index: number): ComponentGroup {
+function makeEyes(materials: HashvatarMaterials, index: number): ComponentGroup {
   const root = faceRoot('robot-eyes', [0, 0.875, 0.125], 'head.eyes');
   box(root, 'Rounded charcoal eye band', materials.charcoal, [0.184, 0.058, 0.030], [0, 0, 0.001], 0.024);
   box(root, 'Smoked-glass eye band', materials.glass, [0.168, 0.046, 0.020], [0, 0, 0.009], 0.020);
@@ -242,7 +242,7 @@ function makeEyes(materials: PocketPalMaterials, index: number): ComponentGroup 
   return root;
 }
 
-function makeHair(materials: PocketPalMaterials, index: number): ComponentGroup {
+function makeHair(materials: HashvatarMaterials, index: number): ComponentGroup {
   const root = faceRoot('hairstyle', [0, 0.985, 0], 'head.hair');
   const dark = materials.charcoal;
   const teal = materials.teal;
@@ -429,7 +429,7 @@ function makeHair(materials: PocketPalMaterials, index: number): ComponentGroup 
   return root;
 }
 
-function makeNose(materials: PocketPalMaterials, index: number): ComponentGroup {
+function makeNose(materials: HashvatarMaterials, index: number): ComponentGroup {
   const root = faceRoot('nose', [0, 0.835, 0.135], 'head.nose');
   switch (index) {
     case 0: { // a carry-handle sensor with a clear opening
@@ -537,7 +537,7 @@ function makeNose(materials: PocketPalMaterials, index: number): ComponentGroup 
   return root;
 }
 
-function makeMouth(materials: PocketPalMaterials, index: number): ComponentGroup {
+function makeMouth(materials: HashvatarMaterials, index: number): ComponentGroup {
   const root = faceRoot('mouth', [0, 0.785, 0.125], 'head.mouth');
   switch (index) {
     case 0: { // sculpted two-piece moustache above a small mouth slit
@@ -678,7 +678,7 @@ function makeMouth(materials: PocketPalMaterials, index: number): ComponentGroup
   return root;
 }
 
-function makeEars(materials: PocketPalMaterials, index: number): ComponentGroup {
+function makeEars(materials: HashvatarMaterials, index: number): ComponentGroup {
   const root = component('ears', [0,0.855,0], {
     'head.ear.left': mount('child',[EAR_X,0,0]),
     'head.ear.right': mount('child',[-EAR_X,0,0]),
@@ -733,7 +733,7 @@ function makeEars(materials: PocketPalMaterials, index: number): ComponentGroup 
   return root;
 }
 
-type FaceFactory = (materials: PocketPalMaterials, index: number) => ComponentGroup;
+type FaceFactory = (materials: HashvatarMaterials, index: number) => ComponentGroup;
 const factories: Record<FaceDesignSlot, readonly [number, FaceFactory]> = {
   hairstyle: [15, makeHair],
   'robot-eyes': [11, makeEyes],
@@ -743,7 +743,7 @@ const factories: Record<FaceDesignSlot, readonly [number, FaceFactory]> = {
 };
 
 /** Create a face component with its canonical root datum and socket metadata. */
-export function createFaceDesign(slotId: FaceDesignSlot, materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
+export function createFaceDesign(slotId: FaceDesignSlot, materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
   const definition = factories[slotId];
   if (!definition) throw new RangeError(`Unknown face design slot: ${slotId}`);
   const [count, factory] = definition;

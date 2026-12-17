@@ -4,7 +4,7 @@ import { createFaceDesign } from './face-designs';
 import { createHeadShellDesign } from './head-shell-designs';
 import { createAntennaDesign, createEarDesign } from './antenna-ear-designs';
 import type * as THREE from 'three';
-import type { ComponentGroup, MaterialSlot, PocketPalMaterials } from './types';
+import type { ComponentGroup, MaterialSlot, HashvatarMaterials } from './types';
 
 export type CatalogSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 
@@ -12,12 +12,12 @@ export interface CatalogOption {
   id: string;
   slotId: CatalogSlotId;
   name: string;
-  interfaceVersion: 'pocket-pal-v1';
+  interfaceVersion: 'hashvatar-v1';
   variantIndex: number;
-  create(materials: PocketPalMaterials): ComponentGroup;
+  create(materials: HashvatarMaterials): ComponentGroup;
 }
 
-export type PocketPalCatalog = Readonly<Record<CatalogSlotId, readonly CatalogOption[]>>;
+export type HashvatarCatalog = Readonly<Record<CatalogSlotId, readonly CatalogOption[]>>;
 
 const paletteSpecs = [
   { id: 'palette-01', name: 'Foundry', colors: ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'] },
@@ -32,12 +32,12 @@ const paletteSpecs = [
 
 const paletteKeys: readonly MaterialSlot[] = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'];
 
-export const POCKET_PAL_PALETTE_IDS = Object.freeze(paletteSpecs.map(({ id }) => id));
+export const HASHVATAR_PALETTE_IDS = Object.freeze(paletteSpecs.map(({ id }) => id));
 
 /** Build one shared material-slot map for a palette; slots are reused by every part. */
-export function createPaletteMaterials(baseMaterials: PocketPalMaterials, paletteId: string): PocketPalMaterials {
+export function createPaletteMaterials(baseMaterials: HashvatarMaterials, paletteId: string): HashvatarMaterials {
   const spec = paletteSpecs.find(item => item.id === paletteId);
-  if (!spec) throw new Error(`Unknown Pocket Pal palette: ${paletteId}`);
+  if (!spec) throw new Error(`Unknown Hashvatar palette: ${paletteId}`);
   return Object.fromEntries(paletteKeys.map((key, index) => {
     const source = baseMaterials[key];
     if (!source) throw new Error(`Missing base material slot: ${key}`);
@@ -46,12 +46,12 @@ export function createPaletteMaterials(baseMaterials: PocketPalMaterials, palett
     if (key === 'cyan') material.emissive?.set(spec.colors[index]!);
     material.name = `${spec.name} · ${key}`;
     return [key, material];
-  })) as PocketPalMaterials;
+  })) as HashvatarMaterials;
 }
 
 interface VariationDefinition {
   count: number;
-  create(materials: PocketPalMaterials, index: number): ComponentGroup;
+  create(materials: HashvatarMaterials, index: number): ComponentGroup;
 }
 
 const variationCatalog = {
@@ -87,9 +87,9 @@ const generatedCatalog = Object.fromEntries(
       id: `${slotId}-${String(index + 1).padStart(2, '0')}`,
       slotId,
       name: labels[slotId][index],
-      interfaceVersion: 'pocket-pal-v1' as const,
+      interfaceVersion: 'hashvatar-v1' as const,
       variantIndex: index,
-      create(materials: PocketPalMaterials): ComponentGroup {
+      create(materials: HashvatarMaterials): ComponentGroup {
         const group = definition.create(materials, index);
         group.userData.componentId = `${slotId}-${String(index + 1).padStart(2, '0')}`;
         group.userData.variantIndex = index;
@@ -99,16 +99,16 @@ const generatedCatalog = Object.fromEntries(
   ]),
 );
 
-export const POCKET_PAL_CATALOG: PocketPalCatalog = Object.freeze(generatedCatalog) as PocketPalCatalog;
+export const HASHVATAR_CATALOG: HashvatarCatalog = Object.freeze(generatedCatalog) as HashvatarCatalog;
 
-export function getPocketPalComponent(slotId: CatalogSlotId, componentId: string): CatalogOption {
-  const option = POCKET_PAL_CATALOG[slotId]?.find(item => item.id === componentId);
-  if (!option) throw new Error(`Unknown Pocket Pal component: ${slotId}/${componentId}`);
+export function getHashvatarComponent(slotId: CatalogSlotId, componentId: string): CatalogOption {
+  const option = HASHVATAR_CATALOG[slotId]?.find(item => item.id === componentId);
+  if (!option) throw new Error(`Unknown Hashvatar component: ${slotId}/${componentId}`);
   return option;
 }
 
-export function auditPocketPalCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
-  const counts = Object.fromEntries(Object.entries(POCKET_PAL_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
-  const recipes = Object.values(POCKET_PAL_CATALOG).reduce((total, items) => total * items.length, paletteSpecs.length);
+export function auditHashvatarCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
+  const counts = Object.fromEntries(Object.entries(HASHVATAR_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;
+  const recipes = Object.values(HASHVATAR_CATALOG).reduce((total, items) => total * items.length, paletteSpecs.length);
   return { counts: { ...counts, palette: paletteSpecs.length }, recipes };
 }

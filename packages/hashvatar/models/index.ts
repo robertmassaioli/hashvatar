@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import type { HashvatarSelection } from '../index.js';
-import type { ComponentGroup, PocketPalMaterials } from './types.js';
+import type { ComponentGroup, HashvatarMaterials } from './types.js';
 import { disposeComponentGeometry } from './runtime.js';
-import { POCKET_PAL_PALETTE_IDS } from './catalog.js';
+import { HASHVATAR_PALETTE_IDS } from './catalog.js';
 import { loadHashvatarModels } from './loaders.js';
 
-export { POCKET_PAL_MODEL_CATALOG, POCKET_PAL_PALETTE_IDS } from './catalog.js';
+export { HASHVATAR_MODEL_CATALOG, HASHVATAR_PALETTE_IDS } from './catalog.js';
 export { loadHashvatarModels } from './loaders.js';
 export type { HashvatarModelFactory, LoadedHashvatarModels, ModelSlotId } from './loaders.js';
-export type { ComponentGroup, PocketPalMaterials } from './types.js';
+export type { ComponentGroup, HashvatarMaterials } from './types.js';
 
 const palettes = [
   ['#f36e18', '#2faaa1', '#f0dfbf', '#292c2c', '#c89b52', '#172b31', '#6eece2', '#aebbb6'],
@@ -23,8 +23,8 @@ const palettes = [
 
 const MATERIAL_SLOTS = ['orange', 'teal', 'cream', 'charcoal', 'brass', 'glass', 'cyan', 'silver'] as const;
 
-export function createPaletteMaterials(baseMaterials: PocketPalMaterials, paletteId: string): PocketPalMaterials {
-  const paletteIndex = POCKET_PAL_PALETTE_IDS.indexOf(paletteId);
+export function createPaletteMaterials(baseMaterials: HashvatarMaterials, paletteId: string): HashvatarMaterials {
+  const paletteIndex = HASHVATAR_PALETTE_IDS.indexOf(paletteId);
   if (paletteIndex < 0) throw new RangeError(`Unknown bundled Hashvatar palette: ${paletteId}`);
   const colors = palettes[paletteIndex]!;
   return Object.fromEntries(MATERIAL_SLOTS.map((slot, index) => {
@@ -34,7 +34,7 @@ export function createPaletteMaterials(baseMaterials: PocketPalMaterials, palett
     if (slot === 'cyan') material.emissive.set(color);
     material.name = `${paletteId} · ${slot}`;
     return [slot, material];
-  })) as PocketPalMaterials;
+  })) as HashvatarMaterials;
 }
 
 export interface HashvatarAvatarInstance {
@@ -55,7 +55,7 @@ export async function createHashvatarAvatar(selection: HashvatarSelection): Prom
   const baseMaterials = Object.fromEntries(MATERIAL_SLOTS.map((slot) => [slot, new THREE.MeshStandardMaterial({
     color: '#ffffff', roughness: 0.3, metalness: 0.2,
     ...(slot === 'cyan' ? { emissive: '#ffffff', emissiveIntensity: 0.42 } : {}),
-  })])) as PocketPalMaterials;
+  })])) as HashvatarMaterials;
   const materials = createPaletteMaterials(baseMaterials, selection.palette);
   for (const material of Object.values(baseMaterials)) material.dispose();
   const group = new THREE.Group();

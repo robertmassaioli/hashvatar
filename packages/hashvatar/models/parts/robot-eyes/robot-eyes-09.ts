@@ -1,5 +1,5 @@
 import asset from '../../generated/robot-eyes-09.js';
 import { createComponentFromAsset } from '../../runtime.js';
-import type { PocketPalMaterials } from '../../types.js';
+import type { HashvatarMaterials } from '../../types.js';
 
-export const create = (materials: PocketPalMaterials) => createComponentFromAsset(asset, materials, 'robot-eyes-09', 8);
+export const create = (materials: HashvatarMaterials) => createComponentFromAsset(asset, materials, 'robot-eyes-09', 8);

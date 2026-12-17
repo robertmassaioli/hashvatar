@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 
 export type Vec3 = readonly [number, number, number];
 export type MaterialSlot = 'orange' | 'teal' | 'cream' | 'charcoal' | 'brass' | 'glass' | 'cyan' | 'silver';
-export type PocketPalMaterials = Readonly<Record<MaterialSlot, THREE.MeshStandardMaterial>>;
+export type HashvatarMaterials = Readonly<Record<MaterialSlot, THREE.MeshStandardMaterial>>;
 
 export type SocketRole = 'parent' | 'child';
 export type SocketProfileId = 'joint-large-v1' | 'joint-medium-v1' | 'joint-small-v1' | 'face-mount-v1';

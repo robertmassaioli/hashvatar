@@ -46,7 +46,7 @@ The avatar is full-bodied. Its legs, torso, and arms are selected independently.
 
 ### Component library
 
-Use the Pocket Pal direction from [visual direction 14](../notes/001-avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. Start with the following component counts; they are a starting target, not a ceiling (Q5):
+Use the Hashvatar direction from [visual direction 14](../notes/001-avatar-style-directions.html) as the first art direction: rounded collectible robot forms, glossy enamel, smoked-glass face details, and bright accent colors. This resolves Q1 for the POC; it does not rule out exploring other styles later. Start with the following component counts; they are a starting target, not a ceiling (Q5):
 
 | Component group | Current POC choices |
 | --- | ---: |
@@ -144,7 +144,7 @@ The proof of concept is ready when:
 
 ## Decisions recorded
 
-- **Q1 — Pocket Pal style:** The POC follows style 14 in the [visual direction study](../notes/001-avatar-style-directions.html). This is the chosen first art direction; other styles can be explored separately.
+- **Q1 — Hashvatar style:** The POC follows style 14 in the [visual direction study](../notes/001-avatar-style-directions.html). This is the chosen first art direction; other styles can be explored separately.
 - **Q2 — Hash input:** The canonical input is a 64-character hexadecimal SHA-256 digest, case-normalized. A UUID is not substituted for the digest. A caller with a UUID can hash its canonical text; a UUID-native input mode may be revisited if needed. UUIDs are 128-bit identifiers with version/variant structure as specified by [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562.html).
 - **Q3 — Paired selections:** Start with matched left/right sets for arms, legs, robot-eye designs, and ear designs. Revisit this choice before the full catalog if intentional asymmetry would add value; do not extend this rule automatically to other or future groups.
 - **Q4 — Compatibility and dimensions:** Superseded by [Proposal 002](./002-component-interfaces.md), which defines shared attachment interfaces, common component dimensions, allowed size ranges, and the proposed exception policy.

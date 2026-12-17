@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { FormEvent, CSSProperties } from 'react';
 import { selectHashvatar } from '@hashvatar/hashvatar';
-import { POCKET_PAL_CATALOG, POCKET_PAL_PALETTE_IDS, auditPocketPalCatalog } from './models/model-metadata';
+import { HASHVATAR_CATALOG, HASHVATAR_PALETTE_IDS, auditHashvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
 import { cameraPresets, poses } from './poses/index';
@@ -15,7 +15,7 @@ const PoseStudy = lazy(() => import('./PoseStudy'));
 const RandomAvatarGallery = lazy(() => import('./RandomAvatarGallery'));
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
-const CATALOG_STATS = auditPocketPalCatalog();
+const CATALOG_STATS = auditHashvatarCatalog();
 const MODEL_CHOICE_COUNT = Object.entries(CATALOG_STATS.counts)
   .filter(([slot]) => slot !== 'palette')
   .reduce((total, [, count]) => total + count, 0);
@@ -24,18 +24,18 @@ const RECIPE_COUNT_SHORT = `${(RECIPE_COUNT / 1_000_000_000).toFixed(1)}B`;
 const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
 const SELECTION_CATALOG = {
   slots: {
-    legs: POCKET_PAL_CATALOG.legs.map(({ id }) => id),
-    torso: POCKET_PAL_CATALOG.torso.map(({ id }) => id),
-    arms: POCKET_PAL_CATALOG.arms.map(({ id }) => id),
-    headShell: POCKET_PAL_CATALOG['head-shell'].map(({ id }) => id),
-    antennae: POCKET_PAL_CATALOG.antennae.map(({ id }) => id),
-    hairstyle: POCKET_PAL_CATALOG.hairstyle.map(({ id }) => id),
-    robotEyes: POCKET_PAL_CATALOG['robot-eyes'].map(({ id }) => id),
-    nose: POCKET_PAL_CATALOG.nose.map(({ id }) => id),
-    mouth: POCKET_PAL_CATALOG.mouth.map(({ id }) => id),
-    ears: POCKET_PAL_CATALOG.ears.map(({ id }) => id),
+    legs: HASHVATAR_CATALOG.legs.map(({ id }) => id),
+    torso: HASHVATAR_CATALOG.torso.map(({ id }) => id),
+    arms: HASHVATAR_CATALOG.arms.map(({ id }) => id),
+    headShell: HASHVATAR_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: HASHVATAR_CATALOG.antennae.map(({ id }) => id),
+    hairstyle: HASHVATAR_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: HASHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: HASHVATAR_CATALOG.nose.map(({ id }) => id),
+    mouth: HASHVATAR_CATALOG.mouth.map(({ id }) => id),
+    ears: HASHVATAR_CATALOG.ears.map(({ id }) => id),
   },
-  palettes: [...POCKET_PAL_PALETTE_IDS],
+  palettes: [...HASHVATAR_PALETTE_IDS],
 };
 
 interface InitialSelection {
@@ -57,7 +57,7 @@ function readInitialSelection(): InitialSelection {
 function getChoiceLabel(slot: DisplaySlot, recipe: AvatarRecipe | null): string {
   if (!recipe || slot.fixed) return slot.fixed ? 'Shared' : '—';
   const choiceId = recipe.components[slot.selectionKey];
-  const option = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
+  const option = HASHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === choiceId);
   return option ? `${option.name} · ${option.id}` : '—';
 }
 
@@ -156,9 +156,9 @@ export default function App() {
       <main>
         <section className="intro" aria-labelledby="page-title">
           <div>
-            <p className="eyebrow"><span /> Pocket Pal · build 01</p>
+            <p className="eyebrow"><span /> Hashvatar · build 01</p>
             <h1 id="page-title">A little robot,<br /><em>piece by piece.</em></h1>
-            <p className="lede">Choose any of {MODEL_CHOICE_COUNT} component models and eight palettes. A SHA-256 digest picks a complete Pocket Pal locally in your browser.</p>
+            <p className="lede">Choose any of {MODEL_CHOICE_COUNT} component models and eight palettes. A SHA-256 digest picks a complete Hashvatar locally in your browser.</p>
           </div>
           <div className="intro-note">
             <span className="note-index">01 / 10</span>
@@ -174,7 +174,7 @@ export default function App() {
           <button id="gallery-tab" role="tab" aria-selected={activeTab === 'gallery'} aria-controls="gallery-panel" className={activeTab === 'gallery' ? 'is-active' : ''} onClick={() => { setGalleryOpened(true); setActiveTab('gallery'); }}>Random avatars <span>100</span></button>
         </nav>
 
-        {activeTab === 'avatar' && <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Pocket Pal avatar prototype">
+        {activeTab === 'avatar' && <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Hashvatar avatar prototype">
           <div className="stage-wrap">
             <div className="stage-topline">
               <span className="stage-label"><span className="live-dot" /> LIVE MODEL</span>
@@ -201,7 +201,7 @@ export default function App() {
             <div className="inspector-heading">
               <div>
                 <p className="eyebrow">BUILT FROM YOUR HASH</p>
-                <h2>Pocket Pal</h2>
+                <h2>Hashvatar</h2>
               </div>
               <span className="avatar-id" id="avatar-id">{currentHash ? `${currentHash.slice(0, 12)}…` : '—'}</span>
             </div>
@@ -293,7 +293,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer><span>HASHVATAR / POCKET PAL</span><span>AN INTERACTIVE 3D COMPONENT PROTOTYPE</span></footer>
+      <footer><span>HASHVATAR / HASHVATAR</span><span>AN INTERACTIVE 3D COMPONENT PROTOTYPE</span></footer>
     </div>
   );
 }

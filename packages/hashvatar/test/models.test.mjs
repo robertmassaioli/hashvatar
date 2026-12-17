@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import {
   createHashvatarAvatar,
   loadHashvatarModels,
-  POCKET_PAL_MODEL_CATALOG,
-  POCKET_PAL_PALETTE_IDS,
+  HASHVATAR_MODEL_CATALOG,
+  HASHVATAR_PALETTE_IDS,
 } from '../dist/models/index.js';
 
 const selection = {
@@ -25,9 +25,9 @@ const selection = {
 };
 
 test('model metadata covers the bundled component IDs without loading model factories', () => {
-  assert.equal(Object.values(POCKET_PAL_MODEL_CATALOG).reduce((sum, models) => sum + models.length, 0), 119);
-  assert.equal(POCKET_PAL_PALETTE_IDS.length, 8);
-  assert.deepEqual(POCKET_PAL_MODEL_CATALOG.legs[0], 'legs-01');
+  assert.equal(Object.values(HASHVATAR_MODEL_CATALOG).reduce((sum, models) => sum + models.length, 0), 119);
+  assert.equal(HASHVATAR_PALETTE_IDS.length, 8);
+  assert.deepEqual(HASHVATAR_MODEL_CATALOG.legs[0], 'legs-01');
 });
 
 test('selection-aware model loader returns exactly one factory for each selected slot', async () => {
@@ -50,7 +50,7 @@ test('every catalog ID has a working lazy import target', async () => {
     antennae: 'antennae', hairstyle: 'hairstyle', 'robot-eyes': 'robotEyes',
     nose: 'nose', mouth: 'mouth', ears: 'ears',
   };
-  for (const [slot, ids] of Object.entries(POCKET_PAL_MODEL_CATALOG)) {
+  for (const [slot, ids] of Object.entries(HASHVATAR_MODEL_CATALOG)) {
     const selectionKey = selectionKeys[slot];
     for (const id of ids) {
       const loaded = await loadHashvatarModels({

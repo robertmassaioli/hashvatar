@@ -1,8 +1,8 @@
 import type { HashvatarSelection } from '../index.js';
-import type { ComponentGroup, PocketPalMaterials } from './types.js';
+import type { ComponentGroup, HashvatarMaterials } from './types.js';
 
 export type ModelSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
-export type HashvatarModelFactory = (materials: PocketPalMaterials) => ComponentGroup;
+export type HashvatarModelFactory = (materials: HashvatarMaterials) => ComponentGroup;
 export type LoadedHashvatarModels = Readonly<Record<ModelSlotId, HashvatarModelFactory>>;
 type Loader = () => Promise<{ create: HashvatarModelFactory }>;
 
@@ -143,7 +143,7 @@ export async function loadHashvatarModels(selection: HashvatarSelection): Promis
     if (!load) throw new RangeError(`Unknown bundled Hashvatar model ID: ${id}`);
     const variantIndex = Number(id.slice(id.lastIndexOf('-') + 1)) - 1;
     const module = await load();
-    return [slot, Object.assign((materials: PocketPalMaterials) => {
+    return [slot, Object.assign((materials: HashvatarMaterials) => {
       const group = module.create(materials);
       group.userData.componentId = id;
       group.userData.variantIndex = variantIndex;

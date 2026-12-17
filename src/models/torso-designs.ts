@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentGroup, PocketPalMaterials, Vec2, Vec3 } from './types';
+import type { ComponentGroup, HashvatarMaterials, Vec2, Vec3 } from './types';
 
 const rootAnchor: Vec3 = [0, 0.405, 0];
 const sockets = {
@@ -96,7 +96,7 @@ function extrudePlate(parent: THREE.Object3D, material: THREE.Material, shape: T
   return mesh(parent, geometry, material, [0, 0, back + bevel]);
 }
 
-function makeBase(group: THREE.Group, materials: PocketPalMaterials): void {
+function makeBase(group: THREE.Group, materials: HashvatarMaterials): void {
   // A narrow structural waist leaves the hip balls readable on every silhouette.
   roundedCase(group, materials.charcoal, [0, 0.020, 0], [0.190, 0.068, 0.145], 0.030, 0.008);
   roundedCase(group, materials.silver, [0, 0.026, 0.006], [0.166, 0.047, 0.148], 0.026, 0.006);
@@ -113,7 +113,7 @@ function makeBase(group: THREE.Group, materials: PocketPalMaterials): void {
   ball(group, materials.charcoal, [0, 0.330, 0], [0.016, 0.016, 0.016]);
 }
 
-function designBulwark(g: THREE.Group, m: PocketPalMaterials): void {
+function designBulwark(g: THREE.Group, m: HashvatarMaterials): void {
   roundedCase(g, m.teal, [0, 0.166, 0], [0.344, 0.244, 0.226], 0.075, 0.015);
   roundedCase(g, m.orange, [0, 0.273, 0.012], [0.286, 0.067, 0.218], 0.035, 0.010);
   frontPanel(g, m.charcoal, 0, 0.171, 0.119, 0.207, 0.112, 0.018, 0.040);
@@ -126,7 +126,7 @@ function designBulwark(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.cream, [0, 0.055, 0.006], [0.254, 0.043, 0.155], 0.022, 0.007);
 }
 
-function designCourier(g: THREE.Group, m: PocketPalMaterials): void {
+function designCourier(g: THREE.Group, m: HashvatarMaterials): void {
   // Slim vertical core with two oversized side canisters and a rear courier rack.
   roundedCase(g, m.cream, [0, 0.170, 0], [0.188, 0.282, 0.177], 0.084, 0.012);
   roundedCase(g, m.orange, [0, 0.210, 0.014], [0.150, 0.145, 0.178], 0.063, 0.012);
@@ -143,7 +143,7 @@ function designCourier(g: THREE.Group, m: PocketPalMaterials): void {
   for (const y of [0.116, 0.147, 0.178, 0.209, 0.240]) rib(g, m.charcoal, 0, y, -0.143, 0.127, 0.008, 0.004);
 }
 
-function designReactor(g: THREE.Group, m: PocketPalMaterials): void {
+function designReactor(g: THREE.Group, m: HashvatarMaterials): void {
   // Rounded capsule body, with a large concentric reactor lens as the focal point.
   ball(g, m.teal, [0, 0.165, 0], [0.166, 0.145, 0.119]);
   ball(g, m.orange, [0, 0.266, 0], [0.129, 0.050, 0.093]);
@@ -162,7 +162,7 @@ function designReactor(g: THREE.Group, m: PocketPalMaterials): void {
   for (const x of [-0.127, 0.127]) ball(g, m.orange, [x, 0.261, 0], [0.042, 0.048, 0.080]);
 }
 
-function designSplitArmor(g: THREE.Group, m: PocketPalMaterials): void {
+function designSplitArmor(g: THREE.Group, m: HashvatarMaterials): void {
   castPlate(g, m.charcoal, [
     [-0.057, 0.050], [0.050, 0.048], [0.073, 0.117], [0.034, 0.232],
     [0.030, 0.304], [-0.034, 0.303], [-0.066, 0.234], [-0.079, 0.120],
@@ -193,7 +193,7 @@ function designSplitArmor(g: THREE.Group, m: PocketPalMaterials): void {
   }
 }
 
-function designPackframe(g: THREE.Group, m: PocketPalMaterials): void {
+function designPackframe(g: THREE.Group, m: HashvatarMaterials): void {
   // Deep rear pack dominates the three-quarter silhouette; front gets two cargo drawers.
   roundedCase(g, m.charcoal, [0, 0.183, -0.064], [0.246, 0.230, 0.146], 0.034, 0.008);
   roundedCase(g, m.teal, [0, 0.194, -0.108], [0.222, 0.184, 0.062], 0.026, 0.006);
@@ -209,7 +209,7 @@ function designPackframe(g: THREE.Group, m: PocketPalMaterials): void {
   for (const x of [-0.115, 0.115]) cylinderY(g, m.brass, [x, 0.145, -0.019], 0.018, 0.115, 12);
 }
 
-function designOpenFrame(g: THREE.Group, m: PocketPalMaterials): void {
+function designOpenFrame(g: THREE.Group, m: HashvatarMaterials): void {
   const outline: Vec2[] = [
     [-0.078, 0.045], [0.078, 0.045], [0.113, 0.095], [0.160, 0.206], [0.141, 0.269],
     [0.061, 0.304], [-0.061, 0.304], [-0.141, 0.269], [-0.160, 0.206], [-0.113, 0.095],
@@ -238,7 +238,7 @@ function designOpenFrame(g: THREE.Group, m: PocketPalMaterials): void {
   }
 }
 
-function designShield(g: THREE.Group, m: PocketPalMaterials): void {
+function designShield(g: THREE.Group, m: HashvatarMaterials): void {
   // A tapered, badge-like shield with diagonal racing stripes and a low belt.
   roundedCase(g, m.charcoal, [0, 0.182, -0.031], [0.128, 0.180, 0.176], 0.028, 0.008);
   for (const x of [-0.036, 0, 0.036]) rib(g, m.silver, x, 0.186, -0.126, 0.008, 0.110, 0.006);
@@ -262,7 +262,7 @@ function designShield(g: THREE.Group, m: PocketPalMaterials): void {
   for (const x of [-0.135, 0.135]) ball(g, m.brass, [x, 0.287, 0.025], [0.013, 0.013, 0.013]);
 }
 
-function designTwinModule(g: THREE.Group, m: PocketPalMaterials): void {
+function designTwinModule(g: THREE.Group, m: HashvatarMaterials): void {
   // Offset side pods and a compact bridge create a lopsided, instrumented silhouette.
   roundedCase(g, m.charcoal, [0, 0.168, -0.005], [0.236, 0.228, 0.166], 0.028, 0.008);
   roundedCase(g, m.cream, [-0.088, 0.165, 0.025], [0.134, 0.234, 0.203], 0.054, 0.010);
@@ -278,7 +278,7 @@ function designTwinModule(g: THREE.Group, m: PocketPalMaterials): void {
   roundedCase(g, m.silver, [0, 0.060, 0.005], [0.250, 0.038, 0.150], 0.014, 0.006);
 }
 
-function designBellows(g: THREE.Group, m: PocketPalMaterials): void {
+function designBellows(g: THREE.Group, m: HashvatarMaterials): void {
   const coreProfile = [
     [0, 0.038], [0.073, 0.038], [0.108, 0.061], [0.108, 0.090], [0.097, 0.133],
     [0.084, 0.175], [0.070, 0.221], [0.061, 0.249], [0, 0.249],
@@ -305,7 +305,7 @@ function designBellows(g: THREE.Group, m: PocketPalMaterials): void {
   }
 }
 
-function designCrossbrace(g: THREE.Group, m: PocketPalMaterials): void {
+function designCrossbrace(g: THREE.Group, m: HashvatarMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.177, -0.079], [0.116, 0.259, 0.124], 0.027, 0.007);
   for (const x of [-0.029, 0, 0.029]) {
     rib(g, m.silver, x, 0.177, -0.143, 0.008, 0.145, 0.006);
@@ -328,7 +328,7 @@ function designCrossbrace(g: THREE.Group, m: PocketPalMaterials): void {
   rib(g, m.cyan, 0, 0.176, 0.147, 0.047, 0.010, 0.006);
 }
 
-function designGyroscope(g: THREE.Group, m: PocketPalMaterials): void {
+function designGyroscope(g: THREE.Group, m: HashvatarMaterials): void {
   castPlate(g, m.charcoal, [
     [-0.154, 0.268], [-0.145, 0.289], [-0.050, 0.309], [0.050, 0.309],
     [0.145, 0.289], [0.154, 0.268], [0.096, 0.256], [-0.096, 0.256],
@@ -365,7 +365,7 @@ function designGyroscope(g: THREE.Group, m: PocketPalMaterials): void {
   }
 }
 
-function designMantle(g: THREE.Group, m: PocketPalMaterials): void {
+function designMantle(g: THREE.Group, m: HashvatarMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.117, -0.006], [0.117, 0.147, 0.124], 0.025, 0.008);
   frontPanel(g, m.teal, 0, 0.113, 0.058, 0.055, 0.100, 0.017, 0.016);
   for (const x of [-0.040, 0.040]) {
@@ -402,7 +402,7 @@ function designMantle(g: THREE.Group, m: PocketPalMaterials): void {
   }
 }
 
-function designKeel(g: THREE.Group, m: PocketPalMaterials): void {
+function designKeel(g: THREE.Group, m: HashvatarMaterials): void {
   // Build the low hull in plan, with a flat stern and a prow that projects forward.
   const hull = new THREE.Group();
   hull.position.y = 0.148;
@@ -441,7 +441,7 @@ function designKeel(g: THREE.Group, m: PocketPalMaterials): void {
   frontPanel(g, m.cyan, 0, 0.279, 0.048, 0.040, 0.008, 0.004, 0.003);
 }
 
-function designConduit(g: THREE.Group, m: PocketPalMaterials): void {
+function designConduit(g: THREE.Group, m: HashvatarMaterials): void {
   roundedCase(g, m.charcoal, [0, 0.291, -0.046], [0.110, 0.037, 0.181], 0.016, 0.007);
   for (const side of [-1, 1]) {
     const brace = cylinderY(g, m.silver, [side * 0.092, 0.287, 0], 0.010, 0.135);
@@ -492,13 +492,13 @@ const designs = [
   designConduit,
 ];
 
-/** Create a Pocket Pal torso silhouette. */
-export function createTorsoDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
+/** Create a Hashvatar torso silhouette. */
+export function createTorsoDesign(materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex >= designs.length) {
     throw new RangeError(`Torso variant index must be an integer from 0 to ${designs.length - 1}`);
   }
   const group = new THREE.Group();
-  group.name = `Pocket Pal torso ${String(variantIndex + 1).padStart(2, '0')}`;
+  group.name = `Hashvatar torso ${String(variantIndex + 1).padStart(2, '0')}`;
   group.userData = {
     slotId: 'torso',
     rootAnchor: [...rootAnchor],

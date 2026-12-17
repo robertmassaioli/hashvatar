@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentGroup, ComponentSocket, PocketPalMaterials, SocketRole, Vec2, Vec3 } from './types';
+import type { ComponentGroup, ComponentSocket, HashvatarMaterials, SocketRole, Vec2, Vec3 } from './types';
 
 const FACE_MOUNT_PROFILE = 'face-mount-v1';
 const EAR_MOUNT_X = 0.150;
@@ -74,7 +74,7 @@ function turnedGeometry(profile: readonly Vec2[]): THREE.LatheGeometry {
   );
 }
 
-export function createHeadBase(materials: PocketPalMaterials): ComponentGroup {
+export function createHeadBase(materials: HashvatarMaterials): ComponentGroup {
   // The root is the neck seat. Cosmetic mounts are measured from that seat.
   const head = createComponent('head-base', [0, 0.735, 0], {
     'head.neck': { position: [0, 0, 0], profile: 'joint-small-v1', role: 'child' },
@@ -112,7 +112,7 @@ export function createHeadBase(materials: PocketPalMaterials): ComponentGroup {
   return head;
 }
 
-export function createHairstyle(materials: PocketPalMaterials): ComponentGroup {
+export function createHairstyle(materials: HashvatarMaterials): ComponentGroup {
   const hairstyle = createComponent('hairstyle', [0, 0.985, 0], {
     'head.hair': faceMount('child'),
   });
@@ -128,7 +128,7 @@ export function createHairstyle(materials: PocketPalMaterials): ComponentGroup {
   return hairstyle;
 }
 
-export function createRobotEyes(materials: PocketPalMaterials): ComponentGroup {
+export function createRobotEyes(materials: HashvatarMaterials): ComponentGroup {
   const eyes = createComponent('robot-eyes', [0, 0.875, 0.125], {
     'head.eyes': faceMount('child'),
   });
@@ -163,7 +163,7 @@ export function createRobotEyes(materials: PocketPalMaterials): ComponentGroup {
   return eyes;
 }
 
-export function createNose(materials: PocketPalMaterials): ComponentGroup {
+export function createNose(materials: HashvatarMaterials): ComponentGroup {
   const nose = createComponent('nose', [0, 0.835, 0.135], {
     'head.nose': faceMount('child'),
   });
@@ -181,7 +181,7 @@ export function createNose(materials: PocketPalMaterials): ComponentGroup {
   return nose;
 }
 
-export function createMouth(materials: PocketPalMaterials): ComponentGroup {
+export function createMouth(materials: HashvatarMaterials): ComponentGroup {
   const mouth = createComponent('mouth', [0, 0.785, 0.125], {
     'head.mouth': faceMount('child'),
   });
@@ -202,7 +202,7 @@ export function createMouth(materials: PocketPalMaterials): ComponentGroup {
   return mouth;
 }
 
-export function createEars(materials: PocketPalMaterials): ComponentGroup {
+export function createEars(materials: HashvatarMaterials): ComponentGroup {
   const ears = createComponent('ears', [0, 0.855, 0], {
     'head.ear.left': faceMount('child', [EAR_MOUNT_X, 0, 0]),
     'head.ear.right': faceMount('child', [-EAR_MOUNT_X, 0, 0]),

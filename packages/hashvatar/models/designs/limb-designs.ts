@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { ComponentGroup, PocketPalMaterials, SocketProfile, Vec2, Vec3 } from './types.js';
+import type { ComponentGroup, HashvatarMaterials, SocketProfile, Vec2, Vec3 } from './types.js';
 
 const shoulder = { id: 'joint-medium-v1' as const, opening: 0.043, depth: 0.015 };
 const hip = { id: 'joint-large-v1' as const, opening: 0.052, depth: 0.018 };
@@ -7,7 +7,7 @@ const sphere = new THREE.SphereGeometry(1, 12, 8);
 
 function root(slotId: string, anchor: Vec3): ComponentGroup {
   const group = new THREE.Group();
-  group.name = `Pocket Pal ${slotId}`;
+  group.name = `Hashvatar ${slotId}`;
   group.userData = { slotId, rootAnchor: anchor, sockets: {} };
   return group as ComponentGroup;
 }
@@ -104,14 +104,14 @@ function rod(parent: THREE.Object3D, material: THREE.Material, radius: number, s
   return mesh;
 }
 
-function receiver(parent: THREE.Object3D, materials: PocketPalMaterials, profile: SocketProfile & { opening: number; depth: number }, side: number): void {
+function receiver(parent: THREE.Object3D, materials: HashvatarMaterials, profile: SocketProfile & { opening: number; depth: number }, side: number): void {
   const x = 0;
   cyl(parent, materials.charcoal, profile.opening * 0.54, 0.020, [x, 0, 0], 12, 'x');
   cyl(parent, materials.silver, profile.opening * 0.46, 0.004, [side * 0.010, 0, 0], 12, 'x');
   ring(parent, materials.charcoal, profile.opening * 0.44, 0.003, [side * 0.013, 0, 0]);
 }
 
-function armShell(parent: THREE.Object3D, materials: PocketPalMaterials | THREE.Material, side: number, kind: Vec3, y: number): THREE.Mesh {
+function armShell(parent: THREE.Object3D, materials: HashvatarMaterials | THREE.Material, side: number, kind: Vec3, y: number): THREE.Mesh {
   const [w, h, d] = kind;
   const shellMaterial = materials instanceof THREE.Material ? materials : materials.orange;
   const accentMaterial = materials instanceof THREE.Material ? materials : materials.teal;
@@ -121,7 +121,7 @@ function armShell(parent: THREE.Object3D, materials: PocketPalMaterials | THREE.
   return shell;
 }
 
-function addHand(parent: THREE.Object3D, materials: PocketPalMaterials, side: number, style: string, y = -0.261): void {
+function addHand(parent: THREE.Object3D, materials: HashvatarMaterials, side: number, style: string, y = -0.261): void {
   const cx = side * 0.012;
   if (style === 'pincer') {
     cyl(parent, materials.charcoal, 0.028, 0.020, [cx, y + 0.015, 0.008]);
@@ -141,7 +141,7 @@ function addHand(parent: THREE.Object3D, materials: PocketPalMaterials, side: nu
   }
 }
 
-function beaconLantern(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function beaconLantern(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const boom = outline(THREE.Shape, [
     [0.018, -0.015], [0.024, 0.008], [0.060, 0.004], [0.096, -0.034],
     [0.102, -0.075], [0.074, -0.084], [0.065, -0.049], [0.044, -0.035], [0.023, -0.034],
@@ -177,7 +177,7 @@ function beaconLantern(parent: THREE.Object3D, materials: PocketPalMaterials, si
   ring(parent, materials.brass, 0.041, 0.004, [x, -0.248, z], 'y');
 }
 
-function sweeperBrush(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function sweeperBrush(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const x = side * 0.080;
   const neck = outline(THREE.Shape, [
     [-0.034, -0.024], [-0.070, -0.042], [-0.079, -0.097], [-0.058, -0.128],
@@ -206,7 +206,7 @@ function sweeperBrush(parent: THREE.Object3D, materials: PocketPalMaterials, sid
   }
 }
 
-function cargoBasket(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function cargoBasket(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const x = side * 0.088;
   const hanger = outline(THREE.Shape, [
     [0.004, -0.008], [0.027, 0.007], [0.071, -0.013], [0.106, -0.051],
@@ -245,7 +245,7 @@ function cargoBasket(parent: THREE.Object3D, materials: PocketPalMaterials, side
   box(parent, materials.teal, [0.046, 0.019, 0.008], [x, -0.186, 0.103], 0.003);
 }
 
-function rescueJaws(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function rescueJaws(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const yoke = extrudeProfile(parent, materials.teal, outline(THREE.Shape, [
     [0.006, -0.014], [0.032, -0.014], [0.064, -0.060], [0.056, -0.101],
     [0.074, -0.149], [0.061, -0.182], [0.028, -0.183], [0.014, -0.142],
@@ -281,7 +281,7 @@ function rescueJaws(parent: THREE.Object3D, materials: PocketPalMaterials, side:
   box(parent, materials.charcoal, [0.019, 0.004, 0.004], [side * 0.049, -0.174, 0.093]);
 }
 
-function shieldedPaddle(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function shieldedPaddle(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const x = side * 0.061;
   box(parent, materials.charcoal, [0.047, 0.037, 0.045], [side * 0.020, -0.019, 0], 0.008);
   const carrier = extrudeProfile(parent, materials.charcoal, outline(THREE.Shape, [
@@ -321,7 +321,7 @@ function shieldedPaddle(parent: THREE.Object3D, materials: PocketPalMaterials, s
   }
 }
 
-function gimbalScanner(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function gimbalScanner(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const frame = outline(THREE.Shape, [
     [-0.004, -0.007], [0.017, -0.005], [0.048, -0.038], [0.060, -0.098],
     [0.104, -0.136], [0.124, -0.178], [0.125, -0.231], [0.092, -0.271],
@@ -355,7 +355,7 @@ function gimbalScanner(parent: THREE.Object3D, materials: PocketPalMaterials, si
   cyl(parent, materials.brass, 0.006, 0.006, [x, -0.226, 0.085], 10, 'z');
 }
 
-function vacuumBell(parent: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function vacuumBell(parent: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const hosePath = new THREE.CatmullRomCurve3(([
     [0.006, -0.006, 0], [0.025, -0.026, -0.012], [0.046, -0.053, -0.034],
     [0.065, -0.082, -0.040], [0.074, -0.121, -0.023],
@@ -389,7 +389,7 @@ function vacuumBell(parent: THREE.Object3D, materials: PocketPalMaterials, side:
   cuff.scale.y = 1.42;
 }
 
-function armVariant(parent: THREE.Object3D, materials: PocketPalMaterials, side: number, index: number): void {
+function armVariant(parent: THREE.Object3D, materials: HashvatarMaterials, side: number, index: number): void {
   receiver(parent, materials, shoulder, side);
   switch (index) {
     case 0:
@@ -451,7 +451,7 @@ function armVariant(parent: THREE.Object3D, materials: PocketPalMaterials, side:
   box(parent, materials.silver, [0.023, 0.076, 0.006], [0, -0.149, -0.114], 0.002);
 }
 
-export function createArmDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
+export function createArmDesign(materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Arm variantIndex must be 0–10');
   const group = root('arms', [0, 0.685, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]] as const) {
@@ -465,12 +465,12 @@ export function createArmDesign(materials: PocketPalMaterials, variantIndex: num
   return group;
 }
 
-function foot(parent: THREE.Object3D, materials: PocketPalMaterials, width: number, length: number, y: number): void {
+function foot(parent: THREE.Object3D, materials: HashvatarMaterials, width: number, length: number, y: number): void {
   box(parent, materials.charcoal, [width + 0.010, 0.020, length + 0.010], [0, y - 0.010, 0.028], 0.008);
   box(parent, materials.cream, [width, 0.030, length], [0, y + 0.009, 0.028], 0.010);
 }
 
-function magnetWalker(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function magnetWalker(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const housing = outline(THREE.Shape, [
     [-0.027, -0.029], [0.023, -0.029], [0.054, -0.060], [0.056, -0.109],
     [0.021, -0.166], [-0.003, -0.233], [-0.015, -0.322], [-0.003, -0.350],
@@ -503,7 +503,7 @@ function magnetWalker(leg: THREE.Object3D, materials: PocketPalMaterials, side: 
   }
 }
 
-function tripodTalons(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function tripodTalons(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   turnedProfile(leg, materials.orange, [
     [0, -0.159], [0.022, -0.159], [0.046, -0.126], [0.047, -0.103],
     [0.037, -0.062], [0.020, -0.013], [0, -0.013],
@@ -542,7 +542,7 @@ function tripodTalons(leg: THREE.Object3D, materials: PocketPalMaterials, side: 
   }
 }
 
-function crankstep(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function crankstep(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   const link = outline(THREE.Shape, [
     [-0.039, -0.029], [0.008, -0.027], [0.024, -0.064], [0.048, -0.141],
     [0.036, -0.178], [-0.005, -0.188], [-0.046, -0.160], [-0.063, -0.097],
@@ -590,7 +590,7 @@ function crankstep(leg: THREE.Object3D, materials: PocketPalMaterials, side: num
   }
 }
 
-function harborBoot(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function harborBoot(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   cyl(leg, materials.charcoal, 0.028, 0.107, [0, -0.056, -0.006], 12);
   turnedProfile(leg, materials.teal, [
     [0.027, -0.304], [0.039, -0.290], [0.040, -0.248], [0.034, -0.190],
@@ -626,7 +626,7 @@ function harborBoot(leg: THREE.Object3D, materials: PocketPalMaterials, side: nu
   }
 }
 
-function stabilizer(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function stabilizer(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   cyl(leg, materials.charcoal, 0.027, 0.098, [0, -0.052, 0], 12);
   const frame = outline(THREE.Shape, [
     [-0.017, -0.088], [0.014, -0.075], [0.030, -0.109], [0.059, -0.316],
@@ -653,7 +653,7 @@ function stabilizer(leg: THREE.Object3D, materials: PocketPalMaterials, side: nu
   }
 }
 
-function digitigrade(leg: THREE.Object3D, materials: PocketPalMaterials): void {
+function digitigrade(leg: THREE.Object3D, materials: HashvatarMaterials): void {
   box(leg, materials.cream, [0.074, 0.104, 0.087], [0, -0.067, -0.008], 0.012);
   rod(leg, materials.charcoal, 0.017, [0, -0.110, 0], [0, -0.163, 0]);
   cyl(leg, materials.charcoal, 0.027, 0.018, [0, -0.135, 0], 10);
@@ -672,7 +672,7 @@ function digitigrade(leg: THREE.Object3D, materials: PocketPalMaterials): void {
   box(leg, materials.charcoal, [0.105, 0.018, 0.178], [0, -0.396, 0.047], 0.006);
 }
 
-function flexureRunner(leg: THREE.Object3D, materials: PocketPalMaterials): void {
+function flexureRunner(leg: THREE.Object3D, materials: HashvatarMaterials): void {
   turnedProfile(leg, materials.teal, [
     [0, -0.136], [0.029, -0.136], [0.035, -0.122], [0.038, -0.076],
     [0.025, -0.035], [0.019, -0.014], [0, -0.014],
@@ -708,7 +708,7 @@ function flexureRunner(leg: THREE.Object3D, materials: PocketPalMaterials): void
   }
 }
 
-function tandemRollers(leg: THREE.Object3D, materials: PocketPalMaterials, side: number): void {
+function tandemRollers(leg: THREE.Object3D, materials: HashvatarMaterials, side: number): void {
   turnedProfile(leg, materials.cream, [
     [0, -0.169], [0.025, -0.169], [0.039, -0.149], [0.042, -0.094],
     [0.034, -0.055], [0.024, -0.017], [0, -0.017],
@@ -744,7 +744,7 @@ function tandemRollers(leg: THREE.Object3D, materials: PocketPalMaterials, side:
   }
 }
 
-function legVariant(leg: THREE.Object3D, materials: PocketPalMaterials, side: number, index: number): void {
+function legVariant(leg: THREE.Object3D, materials: HashvatarMaterials, side: number, index: number): void {
   receiver(leg, materials, hip, side);
   switch (index) {
     case 0:
@@ -806,7 +806,7 @@ function legVariant(leg: THREE.Object3D, materials: PocketPalMaterials, side: nu
   }
 }
 
-export function createLegDesign(materials: PocketPalMaterials, variantIndex: number): ComponentGroup {
+export function createLegDesign(materials: HashvatarMaterials, variantIndex: number): ComponentGroup {
   if (!Number.isInteger(variantIndex) || variantIndex < 0 || variantIndex > 10) throw new RangeError('Leg variantIndex must be 0–10');
   const group = root('legs', [0, 0.405, 0]);
   for (const [sideName, side] of [['left', 1], ['right', -1]] as const) {

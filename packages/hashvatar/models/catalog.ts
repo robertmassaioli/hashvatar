@@ -14,11 +14,11 @@ const counts: Readonly<Record<ModelSlotId, number>> = Object.freeze({
 });
 
 /** Lightweight model ID metadata. Importing this manifest does not load Three.js or model geometry. */
-export const POCKET_PAL_MODEL_CATALOG: Readonly<Record<ModelSlotId, readonly string[]>> = Object.freeze(
+export const HASHVATAR_MODEL_CATALOG: Readonly<Record<ModelSlotId, readonly string[]>> = Object.freeze(
   Object.fromEntries(Object.entries(counts).map(([slot, count]) => [
     slot,
     Object.freeze(Array.from({ length: count }, (_, index) => `${slot}-${String(index + 1).padStart(2, '0')}`)),
   ])) as Record<ModelSlotId, readonly string[]>,
 );
 
-export const POCKET_PAL_PALETTE_IDS = Object.freeze(Array.from({ length: 8 }, (_, index) => `palette-${String(index + 1).padStart(2, '0')}`));
+export const HASHVATAR_PALETTE_IDS = Object.freeze(Array.from({ length: 8 }, (_, index) => `palette-${String(index + 1).padStart(2, '0')}`));

@@ -6,7 +6,7 @@ import { createPaletteMaterials, disposeHashvatarGroup, loadHashvatarModels } fr
 import { cameraPresets } from './poses/index';
 import type { CameraPreset } from './poses/index';
 import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
-import type { ComponentGroup, PocketPalMaterials } from './models/types';
+import type { ComponentGroup, HashvatarMaterials } from './models/types';
 import type { CatalogSlotId } from './models/model-metadata';
 import { errorMessage } from './models/types';
 
@@ -30,13 +30,13 @@ interface AvatarRuntime {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   renderer: THREE.WebGLRenderer;
-  baseMaterials: PocketPalMaterials;
+  baseMaterials: HashvatarMaterials;
   avatar: THREE.Group | null;
-  paletteMaterials: PocketPalMaterials | null;
+  paletteMaterials: HashvatarMaterials | null;
   render(): void;
 }
 
-function createBaseMaterials(): PocketPalMaterials {
+function createBaseMaterials(): HashvatarMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -269,7 +269,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
       callbacksRef.current.onLoading?.(true);
       const paletteMaterials = createPaletteMaterials(currentRuntime.baseMaterials, currentPaletteId);
       const nextAvatar = new THREE.Group();
-      nextAvatar.name = `Pocket Pal · ${currentRecipe.hash.slice(0, 8)}`;
+      nextAvatar.name = `Hashvatar · ${currentRecipe.hash.slice(0, 8)}`;
       const parts = new Map<DisplaySlotId, ComponentGroup>();
 
       try {
@@ -357,10 +357,10 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
 
   return (
     <div ref={stageRef} className="stage">
-      <canvas id="avatar-canvas" ref={canvasRef} aria-label="Interactive 3D Pocket Pal robot avatar" />
+      <canvas id="avatar-canvas" ref={canvasRef} aria-label="Interactive 3D Hashvatar robot avatar" />
       <div className={`loading${ready ? ' is-hidden' : ''}`} aria-hidden={ready}>
         <span className="loader" />
-        <span>Building your Pocket Pal</span>
+        <span>Building your Hashvatar</span>
       </div>
     </div>
   );

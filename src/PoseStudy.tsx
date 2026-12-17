@@ -14,14 +14,14 @@ export default function PoseStudy({ recipe, paletteId }: PoseStudyProps) {
     <div className="pose-study">
       <header className="pose-study-heading">
         <div>
-          <p className="eyebrow"><span /> POCKET PAL POSES</p>
+          <p className="eyebrow"><span /> HASHVATAR POSES</p>
           <h2>One avatar, four personalities.</h2>
           <p>Compare every pose using the current hash, components, and palette as each avatar orbits.</p>
         </div>
         <span className="pose-study-hash">{recipe ? `${recipe.hash.slice(0, 12)}…` : 'Enter a valid hash to preview poses'}</span>
       </header>
 
-      <div className="pose-card-grid" aria-label="Previews of every Pocket Pal pose">
+      <div className="pose-card-grid" aria-label="Previews of every Hashvatar pose">
         {Object.values(poses).map((pose) => (
           <article className="pose-card" key={pose.id}>
             <AvatarIconCanvas

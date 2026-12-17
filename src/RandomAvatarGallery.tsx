@@ -1,31 +1,31 @@
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { selectHashvatar } from '../packages/hashvatar/index';
-import { POCKET_PAL_CATALOG, POCKET_PAL_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
+import { HASHVATAR_CATALOG, HASHVATAR_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
 import type { HashvatarSelection } from '../packages/hashvatar/index';
-import type { PocketPalMaterials } from './models/types';
+import type { HashvatarMaterials } from './models/types';
 import { errorMessage } from './models/types';
 
 const AVATAR_COUNT = 100;
 const THUMBNAIL_SIZE = 176;
 const SELECTION_CATALOG = {
   slots: {
-    legs: POCKET_PAL_CATALOG.legs.map(({ id }) => id),
-    torso: POCKET_PAL_CATALOG.torso.map(({ id }) => id),
-    arms: POCKET_PAL_CATALOG.arms.map(({ id }) => id),
-    headShell: POCKET_PAL_CATALOG['head-shell'].map(({ id }) => id),
-    antennae: POCKET_PAL_CATALOG.antennae.map(({ id }) => id),
-    hairstyle: POCKET_PAL_CATALOG.hairstyle.map(({ id }) => id),
-    robotEyes: POCKET_PAL_CATALOG['robot-eyes'].map(({ id }) => id),
-    nose: POCKET_PAL_CATALOG.nose.map(({ id }) => id),
-    mouth: POCKET_PAL_CATALOG.mouth.map(({ id }) => id),
-    ears: POCKET_PAL_CATALOG.ears.map(({ id }) => id),
+    legs: HASHVATAR_CATALOG.legs.map(({ id }) => id),
+    torso: HASHVATAR_CATALOG.torso.map(({ id }) => id),
+    arms: HASHVATAR_CATALOG.arms.map(({ id }) => id),
+    headShell: HASHVATAR_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: HASHVATAR_CATALOG.antennae.map(({ id }) => id),
+    hairstyle: HASHVATAR_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: HASHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: HASHVATAR_CATALOG.nose.map(({ id }) => id),
+    mouth: HASHVATAR_CATALOG.mouth.map(({ id }) => id),
+    ears: HASHVATAR_CATALOG.ears.map(({ id }) => id),
   },
-  palettes: [...POCKET_PAL_PALETTE_IDS],
+  palettes: [...HASHVATAR_PALETTE_IDS],
 };
 
-function makeBaseMaterials(): PocketPalMaterials {
+function makeBaseMaterials(): HashvatarMaterials {
   return {
     orange: new THREE.MeshStandardMaterial({ color: '#f36e18', metalness: 0.19, roughness: 0.25 }),
     teal: new THREE.MeshStandardMaterial({ color: '#2faaa1', metalness: 0.22, roughness: 0.24 }),
@@ -46,11 +46,11 @@ async function makeRandomHashes(): Promise<string[]> {
   return digests.map((digest) => Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(''));
 }
 
-function makeAvatar(recipe: HashvatarSelection, materials: PocketPalMaterials): THREE.Group {
+function makeAvatar(recipe: HashvatarSelection, materials: HashvatarMaterials): THREE.Group {
   const avatar = new THREE.Group();
   for (const slot of DISPLAY_SLOTS) {
     const componentId = recipe.components[slot.selectionKey];
-    const component = POCKET_PAL_CATALOG[slot.catalogSlot].find(({ id }) => id === componentId);
+    const component = HASHVATAR_CATALOG[slot.catalogSlot].find(({ id }) => id === componentId);
     if (!component) throw new Error(`Missing component ${slot.catalogSlot}/${componentId}.`);
     const part = component.create(materials);
     part.position.fromArray(part.userData.rootAnchor ?? [0, 0, 0]);

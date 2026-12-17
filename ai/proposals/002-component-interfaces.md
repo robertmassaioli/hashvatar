@@ -1,4 +1,4 @@
-# Proposal 002: Pocket Pal component interfaces and dimensions
+# Proposal 002: Hashvatar component interfaces and dimensions
 
 ## Open questions
 
@@ -10,11 +10,11 @@
 
 **Options:**
 
-- **A — One-meter Pocket Pal:** Set the sole-plane-to-head-top height to 1.000 m and use meters throughout source assets, glTF, and the manifest. This matches the toy-scale direction and makes measurements concrete, but commits the POC to a one-meter character.
-- **B — Human-scale avatar:** Set the same landmarks to 1.800 m and use meters throughout. This suits a realistic android direction but makes Pocket Pal feel less like a collectible toy.
+- **A — One-meter Hashvatar:** Set the sole-plane-to-head-top height to 1.000 m and use meters throughout source assets, glTF, and the manifest. This matches the toy-scale direction and makes measurements concrete, but commits the POC to a one-meter character.
+- **B — Human-scale avatar:** Set the same landmarks to 1.800 m and use meters throughout. This suits a realistic android direction but makes Hashvatar feel less like a collectible toy.
 - **C — Unitless normalized height:** Set height to 1.0 abstract units and allow a renderer-level scale factor. This is flexible but leaves physical dimensions and screenshot framing dependent on an extra scale choice.
 
-**Recommendation: A — One-meter Pocket Pal.** It matches the selected Pocket Pal direction and gives artists and tools an unambiguous real unit. The geometry remains scaleable later if a different product context needs another display size.
+**Recommendation: A — One-meter Hashvatar.** It matches the selected Hashvatar direction and gives artists and tools an unambiguous real unit. The geometry remains scaleable later if a different product context needs another display size.
 
 ### Q2. Should joints be articulated or fixed for this POC?
 
@@ -54,7 +54,7 @@
 - **A — Fixed slot envelopes:** Every option fits its group's documented bounds. This makes every choice freely combinable and easy to count, but constrains unusual silhouettes.
 - **B — Explicit compatibility exceptions:** Allow assets to exceed the common bounds and list incompatible pairings in the manifest. This permits more variety but reduces the number of freely combinable recipes and complicates selection.
 
-**Recommendation: A — Fixed slot envelopes for the POC.** The project's million-combination target is easiest to audit when every option in a slot can attach to the shared interfaces. Revisit exceptions only if the Pocket Pal study proves a compelling silhouette cannot fit; an approved exception must version the interface and its compatibility rules.
+**Recommendation: A — Fixed slot envelopes for the POC.** The project's million-combination target is easiest to audit when every option in a slot can attach to the shared interfaces. Revisit exceptions only if the Hashvatar study proves a compelling silhouette cannot fit; an approved exception must version the interface and its compatibility rules.
 
 ### Q5. Should facial features attach through common named datums or custom per-design transforms?
 
@@ -88,7 +88,7 @@
 **Date:** 2026-12-14  
 **Related proposal:** [Proposal 001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md)
 
-This proposal turns the Pocket Pal direction into a dimensional target for the first static avatar catalog. The user has selected Pocket Pal as the visual reference and Proposal 001 Q1 now records that choice. Other styles can be explored later without changing the POC direction.
+This proposal turns the Hashvatar direction into a dimensional target for the first static avatar catalog. The user has selected Hashvatar as the visual reference and Proposal 001 Q1 now records that choice. Other styles can be explored later without changing the POC direction.
 
 This document proposes interface conventions and initial dimensions for the 1 m POC. The values are design targets to approve before production modeling, not claims that the current concept images are dimensionally accurate. The gallery contains raster concept studies; it is not a source of socket geometry.
 
@@ -216,7 +216,7 @@ Example metadata shape (illustrative):
 {
   "componentId": "torso-01",
   "slotId": "torso",
-  "interfaceVersion": "pocket-pal-v1",
+  "interfaceVersion": "hashvatar-v1",
   "unit": "meter",
   "asset": "torso-01.glb",
   "bounds": { "min": [-0.205, -0.030, -0.150], "max": [0.205, 0.350, 0.170] },
@@ -248,20 +248,20 @@ The selected child receiver is therefore seated exactly on its parent joint fram
 - Face fit: every hairstyle, eye/faceplate, nose, mouth, and ear option is checked on the same head base and within the full avatar envelope.
 - Assembly: a representative recipe is checked from front, side, and three-quarter views; inspect the maximum/minimum envelope combinations as well as a seeded sample.
 
-The existing Pocket Pal PNG studies help judge visual style only. Modeling assets should be authored or measured against this document's coordinates and submitted with orthographic front/side views or an equivalent dimensioned report.
+The existing Hashvatar PNG studies help judge visual style only. Modeling assets should be authored or measured against this document's coordinates and submitted with orthographic front/side views or an equivalent dimensioned report.
 
 ## Milestones
 
 1. Resolve Q1–Q6 and record the accepted interface version.
 2. Make a dimensioned head base, torso, one leg pair, and one arm pair using the proposed datums and profiles.
 3. Assemble the four representative assets with all face attachments and inspect joints from front, side, and three-quarter views.
-4. Adjust shared dimensions once if needed, then freeze `pocket-pal-v1`; do not tune individual variants to compensate for a drifting interface.
+4. Adjust shared dimensions once if needed, then freeze `hashvatar-v1`; do not tune individual variants to compensate for a drifting interface.
 5. Add the remaining options and automatically validate IDs, units, bounds, socket presence, transforms, profiles, and all pairwise contacts before counting recipes toward the million target.
 
 ## Risks and mitigations
 
 - **The proposed 1 m silhouette does not match later art direction.** Confirm the canonical scale and landmarks on the representative set before full production; changing the shared scale later requires a new interface version.
-- **Fixed envelopes constrain distinctive components.** Review the 27 Pocket Pal concept studies against the bounds first, then change shared limits once rather than allowing individual exceptions.
+- **Fixed envelopes constrain distinctive components.** Review the 27 Hashvatar concept studies against the bounds first, then change shared limits once rather than allowing individual exceptions.
 - **Raster studies are mistaken for dimensioned source assets.** Label them as visual references and require actual mesh bounds and socket nodes for catalog acceptance.
 - **Ball-cover intersections look like clipping.** Treat the visible joint cover and receiver collar as a shared visual system; review every connected slot pairing and document intentional overlaps.
 - **A later renderer or animation layer interprets transforms differently.** Keep socket frames in the versioned asset format and use the same frame-composition rule in the renderer adapter.
