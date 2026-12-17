@@ -1,7 +1,18 @@
 {
   "name": "@hashvatar/hashvatar",
   "version": "0.1.0",
+  "description": "Deterministic hash-to-avatar selection and modular Three.js Hashvatar models.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robertmassaioli/hashvatar.git",
+    "directory": "packages/hashvatar"
+  },
+  "homepage": "https://github.com/robertmassaioli/hashvatar/tree/main/packages/hashvatar#readme",
+  "bugs": {
+    "url": "https://github.com/robertmassaioli/hashvatar/issues"
+  },
+  "keywords": ["hashvatar", "avatar", "three.js", "procedural", "3d", "typescript"],
   "scripts": {
     "build": "node scripts/sync-design-sources.mjs && tsc -p tsconfig.assets.json && node scripts/generate-model-assets.mjs && node scripts/clean-build.mjs && tsc -p tsconfig.build.json",
     "prepack": "npm run build"
@@ -25,5 +36,8 @@
   "peerDependenciesMeta": {
     "three": { "optional": true }
   },
-  "files": ["dist", "API.md"]
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": ["dist", "API.md", "README.md"]
 }
