@@ -179,19 +179,22 @@ const array = values => `  <array>\n${values.map(string).join('\n')}\n  </array>
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n  <key>Label</key>\n${string(label)}\n  <key>ProgramArguments</key>\n${array(command)}\n  <key>WorkingDirectory</key>\n${string(workdir)}\n  <key>StandardOutPath</key>\n${string(logPath)}\n  <key>StandardErrorPath</key>\n${string(logPath)}\n  <key>EnvironmentVariables</key>\n  <dict>\n    <key>PATH</key>\n${string(path)}\n  </dict>\n  <key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>\n</dict></plist>\n`;
 fs.writeFileSync(plistPath, xml, { mode: 0o600 });
 NODE
-    launchctl bootstrap "$launch_domain" "$plist"
-    for attempt in {1..30}; do
-      pid="$(launchctl print "$launch_domain/$label" 2>/dev/null | awk '/^[[:space:]]*pid = / {print $3; exit}')"
-      if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
-        printf '%s\n' "$pid" > "$pid_file"
-        printf 'Started %s (launchd PID %s; log: %s).\n' "$name" "$pid" "$log_file"
-        return 0
-      fi
-      sleep 0.1
-    done
-    printf 'Failed to start %s. Recent log output:\n' "$name" >&2
-    tail -n 60 "$log_file" >&2 || true
-    return 1
+    if launchctl bootstrap "$launch_domain" "$plist"; then
+      for attempt in {1..30}; do
+        pid="$(launchctl print "$launch_domain/$label" 2>/dev/null | awk '/^[[:space:]]*pid = / {print $3; exit}')"
+        if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+          printf '%s\n' "$pid" > "$pid_file"
+          printf 'Started %s (launchd PID %s; log: %s).\n' "$name" "$pid" "$log_file"
+          return 0
+        fi
+        sleep 0.1
+      done
+      printf 'Failed to start %s. Recent log output:\n' "$name" >&2
+      tail -n 60 "$log_file" >&2 || true
+      return 1
+    fi
+    printf 'launchd could not manage %s here; using a background process instead.\n' "$name"
+    rm -f "$plist"
   fi
   (
     cd "$workdir"
@@ -213,9 +216,20 @@ NODE
 }
 
 wait_for_http() {
-  local url="$1" label="$2" attempt code
+  local url="$1" label="$2" attempt code hostname public_ip
   for attempt in {1..60}; do
     code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 3 "$url" 2>/dev/null || true)"
+    # A newly created rmdev.uk record may already resolve publicly while the
+    # machine's configured DNS resolver still caches NXDOMAIN. Verify the
+    # HTTPS route through Cloudflare's public DNS in that case.
+    if [[ "$code" != "200" && "$url" == https://* ]] && command -v dig >/dev/null 2>&1; then
+      hostname="${url#https://}"
+      hostname="${hostname%%/*}"
+      public_ip="$(dig @1.1.1.1 +short A "$hostname" | awk '/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ { print; exit }')"
+      if [[ -n "$public_ip" ]]; then
+        code="$(curl --resolve "$hostname:443:$public_ip" -sS -o /dev/null -w '%{http_code}' --max-time 3 "$url" 2>/dev/null || true)"
+      fi
+    fi
     if [[ "$code" == 200 ]]; then return 0; fi
     sleep 1
   done
