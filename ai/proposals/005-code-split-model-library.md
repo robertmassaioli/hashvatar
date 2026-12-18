@@ -6,7 +6,7 @@ None currently identified. Q1–Q4 have been resolved as recorded below.
 
 ## Decisions recorded
 
-- **Q1 — A accepted: one package with a `./models` subpath.** Keep the selector at `@meshvatar/meshvatar` and expose model metadata and async loading at `@meshvatar/meshvatar/models`. Three.js is an optional peer dependency used only by the model subpath.
+- **Q1 — A accepted: one package with a `./models` subpath.** Keep the selector at `meshvatar` and expose model metadata and async loading at `meshvatar/models`. Three.js is an optional peer dependency used only by the model subpath.
 - **Q2 — B accepted: one lazy module per component ID.** Load only the selected part modules and shared helpers, leaving other component variants unfetched.
 - **Q3 — A accepted, with a convenience helper as well.** Keep `loadMeshvatarModels(selection)` as the lower-level API returning selected factories. Also provide `createMeshvatarAvatar(selection)` for consumers who want a simple integration: it loads the selected factories, creates palette materials, assembles the avatar group, and returns a `MeshvatarAvatarInstance`. Both APIs use the same per-ID dynamic imports.
 - **Q4 — A accepted: load bundled IDs only.** Validate selections against the bundled manifest and report unknown IDs clearly. Keep the pure selector generic so consumers can build custom loaders separately.
@@ -74,11 +74,11 @@ The current Meshvatar selection includes ten independently chosen component IDs:
 Keep the pure selector at the package root and add a dedicated model entry point:
 
 ```text
-@meshvatar/meshvatar
+meshvatar
   selectMeshvatar()
   parseSha256Hex()
 
-@meshvatar/meshvatar/models
+meshvatar/models
   MESHVATAR_MODEL_CATALOG   # IDs, slot counts, and lightweight metadata only
   loadMeshvatarModels()      # asynchronous, selection-aware imports
   createMeshvatarAvatar()    # asynchronous convenience assembly helper

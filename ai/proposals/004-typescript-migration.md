@@ -16,7 +16,7 @@ None currently identified. Q1 and Q2 recommendations are accepted. Q3's staged s
 **Date:** 2026-12-16  
 **Related proposals:** [001: Modular deterministic 3D avatars](./001-modular-3d-avatars.md); [002: Meshvatar component interfaces and dimensions](./002-component-interfaces.md); [003: Robot poses and camera views](./003-pose-catalog.md)
 
-Meshvatar is currently authored in JavaScript and JSX. The standalone `@meshvatar/meshvatar` package exports a dependency-free JavaScript selector, while the demo, component catalog, Three.js geometry factories, and pose catalog live in the application source. The package does not currently ship TypeScript declarations, so TypeScript consumers do not receive a first-party API contract.
+Meshvatar is currently authored in JavaScript and JSX. The standalone `meshvatar` package exports a dependency-free JavaScript selector, while the demo, component catalog, Three.js geometry factories, and pose catalog live in the application source. The package does not currently ship TypeScript declarations, so TypeScript consumers do not receive a first-party API contract.
 
 This proposal converts all maintained JavaScript and JSX source to TypeScript and TSX. It preserves current runtime behavior, hash-to-component selections, IDs, dimensions, rendered geometry, and user-facing flows. The work is a language and contract migration; it is not a redesign of the catalog, generator, or viewer.
 
@@ -24,7 +24,7 @@ This proposal converts all maintained JavaScript and JSX source to TypeScript an
 
 - Convert all maintained `.js` and `.jsx` application and package source to `.ts` and `.tsx`.
 - Type the public hash selection API, component recipes, catalog entries, palette IDs, pose data, attachment sockets, and renderer boundaries.
-- Ship generated TypeScript declarations from `@meshvatar/meshvatar` alongside its ESM JavaScript.
+- Ship generated TypeScript declarations from `meshvatar` alongside its ESM JavaScript.
 - Make the app build fail on type errors, and make the library's published type surface verifiable by a consumer.
 - Preserve the current hash mapping and the rendered result for every existing component and palette.
 - Keep runtime dependencies and browser behavior unchanged; TypeScript remains a development/build tool.

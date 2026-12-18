@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import type { ForwardedRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createPaletteMaterials, disposeMeshvatarGroup, loadMeshvatarModels } from '@meshvatar/meshvatar/models';
+import { createPaletteMaterials, disposeMeshvatarGroup, loadMeshvatarModels } from 'meshvatar/models';
 import { cameraPresets } from './poses/index';
 import type { CameraPreset } from './poses/index';
 import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';

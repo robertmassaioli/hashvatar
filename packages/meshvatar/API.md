@@ -1,6 +1,6 @@
 # Meshvatar selection API
 
-`@meshvatar/meshvatar` selects component IDs from a SHA-256 digest without browser APIs, DOM access, Three.js, or runtime dependencies. The package is implemented in TypeScript and publishes ESM JavaScript plus generated declarations.
+`meshvatar` selects component IDs from a SHA-256 digest without browser APIs, DOM access, Three.js, or runtime dependencies. The package is implemented in TypeScript and publishes ESM JavaScript plus generated declarations.
 
 ## TypeScript
 
@@ -9,7 +9,7 @@ import {
   parseSha256Hex,
   selectMeshvatar,
   type MeshvatarCatalog,
-} from '@meshvatar/meshvatar';
+} from 'meshvatar';
 
 const ids = (prefix: string, count: number): string[] =>
   Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`);
@@ -51,12 +51,12 @@ npm install three
 The root entry does not import Three.js or model code. Import built-in models explicitly:
 
 ```ts
-import { selectMeshvatar } from '@meshvatar/meshvatar';
+import { selectMeshvatar } from 'meshvatar';
 import {
   createMeshvatarAvatar,
   loadMeshvatarModels,
   type MeshvatarAvatarInstance,
-} from '@meshvatar/meshvatar/models';
+} from 'meshvatar/models';
 
 const selection = selectMeshvatar(hash, catalog);
 
@@ -70,7 +70,7 @@ avatar.dispose();
 For custom materials, anchors, or scene composition, use the lower-level loader:
 
 ```ts
-import { loadMeshvatarModels } from '@meshvatar/meshvatar/models';
+import { loadMeshvatarModels } from 'meshvatar/models';
 
 const models = await loadMeshvatarModels(selection);
 const materials = makeMaterials(selection.palette);

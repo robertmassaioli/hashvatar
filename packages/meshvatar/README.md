@@ -1,4 +1,4 @@
-# @meshvatar/meshvatar
+# meshvatar
 
 Build deterministic, modular Meshvatar robots from a SHA-256 digest. The package
 provides a lightweight selection API and an optional Three.js model entry point
@@ -7,7 +7,7 @@ that dynamically loads only the selected component models.
 ## Install
 
 ```sh
-npm install @meshvatar/meshvatar
+npm install meshvatar
 ```
 
 For 3D model rendering, install Three.js too:
@@ -21,7 +21,7 @@ npm install three
 The root entry has no runtime dependencies and does not import Three.js:
 
 ```ts
-import { selectMeshvatar } from '@meshvatar/meshvatar';
+import { selectMeshvatar } from 'meshvatar';
 
 const ids = (prefix: string, count: number) =>
   Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`);
@@ -59,8 +59,8 @@ factories use literal dynamic imports, so bundlers can split model code and
 fetch only the selected components:
 
 ```ts
-import { selectMeshvatar } from '@meshvatar/meshvatar';
-import { createMeshvatarAvatar } from '@meshvatar/meshvatar/models';
+import { selectMeshvatar } from 'meshvatar';
+import { createMeshvatarAvatar } from 'meshvatar/models';
 
 const selection = selectMeshvatar(hash, catalog);
 const avatar = await createMeshvatarAvatar(selection);

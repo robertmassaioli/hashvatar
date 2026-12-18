@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { selectMeshvatar } from '@meshvatar/meshvatar';
+import { selectMeshvatar } from 'meshvatar';
 import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, auditMeshvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';

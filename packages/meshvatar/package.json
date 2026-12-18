@@ -1,5 +1,5 @@
 {
-  "name": "@meshvatar/meshvatar",
+  "name": "meshvatar",
   "version": "0.1.0",
   "license": "MIT",
   "description": "Deterministic hash-to-avatar selection and modular Three.js Meshvatar models.",
