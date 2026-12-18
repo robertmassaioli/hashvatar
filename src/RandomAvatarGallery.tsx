@@ -4,6 +4,7 @@ import { selectMeshvatar } from '../packages/meshvatar/index';
 import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
 import type { MeshvatarSelection } from '../packages/meshvatar/index';
+import type { MeshvatarWorldId } from 'meshvatar/worlds';
 import type { MeshvatarMaterials } from './models/types';
 import { errorMessage } from './models/types';
 
@@ -136,9 +137,10 @@ async function renderAvatars(hashes: readonly string[], onProgress: (count: numb
 
 interface RandomAvatarGalleryProps {
   onSelect: (hash: string) => void;
+  worldId: MeshvatarWorldId;
 }
 
-export default function RandomAvatarGallery({ onSelect }: RandomAvatarGalleryProps) {
+export default function RandomAvatarGallery({ onSelect, worldId }: RandomAvatarGalleryProps) {
   const [avatars, setAvatars] = useState<AvatarPreview[]>([]);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
@@ -196,7 +198,7 @@ export default function RandomAvatarGallery({ onSelect }: RandomAvatarGalleryPro
         {avatars.map(({ hash, preview }, index) => (
           <a
             className="random-avatar-card"
-            href={`?hash=${hash}`}
+            href={`?hash=${hash}&world=${worldId}`}
             key={hash}
             title={`Open avatar ${hash}`}
             aria-label={`Open avatar ${index + 1}, hash ${hash}`}

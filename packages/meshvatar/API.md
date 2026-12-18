@@ -113,3 +113,40 @@ Using fixture labels `legs-01` through `legs-11`, `torso-01` through `torso-14`,
   palette: 'palette-03',
 }
 ```
+
+## Worldbox environments
+
+The `meshvatar/worlds` entry exports `MESHVATAR_WORLD_IDS`,
+`isMeshvatarWorldId()`, and `loadMeshvatarWorld()`. The loader dynamically imports
+only the requested environment:
+
+```ts
+import { loadMeshvatarWorld, type MeshvatarWorldId } from 'meshvatar/worlds';
+
+const worldId: MeshvatarWorldId = 'tidal-observatory';
+const world = await loadMeshvatarWorld(worldId, {
+  colorScheme: 'system',
+  onColorSchemeChange: () => renderer.render(scene, camera),
+});
+scene.background = world.background;
+scene.add(world.group);
+
+// Explicitly switch the active environment palette when needed.
+world.setColorScheme('dark');
+
+scene.remove(world.group);
+world.dispose();
+```
+
+The five bundled IDs are `daylight-studio`, `service-bay`, `orbital-dusk`,
+`salt-flats`, and `tidal-observatory`. The default color scheme is `system`:
+in browsers it follows `prefers-color-scheme` and updates the returned
+background and environment materials live. It defaults to light when loaded
+outside a browser. Explicit `light` or `dark` values remain fixed until
+`setColorScheme()` is called.
+
+`MeshvatarWorldEnvironment` owns only its group geometry, materials, lights,
+and system-preference listener. Add the group to your own scene and assign its
+background color there. Remove the group before calling `dispose()`; the method
+does not dispose the caller's scene, renderer, or avatar. Custom worlds remain
+the caller's responsibility using the low-level Three.js scene API.

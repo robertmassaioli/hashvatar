@@ -1,6 +1,6 @@
 {
   "name": "meshvatar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Deterministic hash-to-avatar selection and modular Three.js Meshvatar models.",
   "type": "module",
@@ -13,7 +13,14 @@
   "bugs": {
     "url": "https://github.com/robertmassaioli/meshvatar/issues"
   },
-  "keywords": ["meshvatar", "avatar", "three.js", "procedural", "3d", "typescript"],
+  "keywords": [
+    "meshvatar",
+    "avatar",
+    "three.js",
+    "procedural",
+    "3d",
+    "typescript"
+  ],
   "scripts": {
     "build": "node scripts/sync-design-sources.mjs && tsc -p tsconfig.assets.json && node scripts/generate-model-assets.mjs && node scripts/clean-build.mjs && tsc -p tsconfig.build.json",
     "prepack": "npm run build"
@@ -29,16 +36,27 @@
       "types": "./dist/models/index.d.ts",
       "import": "./dist/models/index.js",
       "default": "./dist/models/index.js"
+    },
+    "./worlds": {
+      "types": "./dist/worlds/index.d.ts",
+      "import": "./dist/worlds/index.js",
+      "default": "./dist/worlds/index.js"
     }
   },
   "peerDependencies": {
     "three": ">=0.187.0"
   },
   "peerDependenciesMeta": {
-    "three": { "optional": true }
+    "three": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"
   },
-  "files": ["dist", "API.md", "README.md"]
+  "files": [
+    "dist",
+    "API.md",
+    "README.md"
+  ]
 }

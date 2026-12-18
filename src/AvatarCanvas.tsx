@@ -3,6 +3,8 @@ import type { ForwardedRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createPaletteMaterials, disposeMeshvatarGroup, loadMeshvatarModels } from 'meshvatar/models';
+import { loadMeshvatarWorld } from 'meshvatar/worlds';
+import type { MeshvatarWorldEnvironment, MeshvatarWorldId } from 'meshvatar/worlds';
 import { cameraPresets } from './poses/index';
 import type { CameraPreset } from './poses/index';
 import type { AvatarRecipe, CameraView, DisplaySlot, DisplaySlotId, VisibilityMap } from './ui-types';
@@ -14,9 +16,12 @@ interface AvatarCanvasProps {
   recipe: AvatarRecipe | null;
   paletteId: string;
   cameraView: CameraView;
+  worldId: MeshvatarWorldId;
   visibility: VisibilityMap;
   onReady?: () => void;
   onLoading?: (loading: boolean) => void;
+  onWorldLoading?: (loading: boolean) => void;
+  onWorldFallback?: () => void;
   onError?: (message: string) => void;
   onInterfacesValid?: (count: number) => void;
 }
@@ -33,6 +38,7 @@ interface AvatarRuntime {
   baseMaterials: MeshvatarMaterials;
   avatar: THREE.Group | null;
   paletteMaterials: MeshvatarMaterials | null;
+  worldEnvironment: MeshvatarWorldEnvironment | null;
   render(): void;
 }
 
@@ -116,9 +122,12 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
   recipe,
   paletteId,
   cameraView,
+  worldId,
   visibility,
   onReady,
   onLoading,
+  onWorldLoading,
+  onWorldFallback,
   onError,
   onInterfacesValid,
 }: AvatarCanvasProps, ref: ForwardedRef<AvatarCanvasHandle>) {
@@ -126,8 +135,8 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
   const stageRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<AvatarRuntime | null>(null);
   const [ready, setReady] = useState(false);
-  const callbacksRef = useRef({ onReady, onLoading, onError, onInterfacesValid });
-  callbacksRef.current = { onReady, onLoading, onError, onInterfacesValid };
+  const callbacksRef = useRef({ onReady, onLoading, onWorldLoading, onWorldFallback, onError, onInterfacesValid });
+  callbacksRef.current = { onReady, onLoading, onWorldLoading, onWorldFallback, onError, onInterfacesValid };
 
   useImperativeHandle(ref, () => ({
     saveScreenshot(hash) {
@@ -151,17 +160,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
     const stage = stageRef.current;
     if (!canvas || !stage) return undefined;
     const scene = new THREE.Scene();
-    const darkTheme = window.matchMedia('(prefers-color-scheme: dark)');
-    const sceneBackground = new THREE.Color();
-    const floorMaterial = new THREE.MeshStandardMaterial({ color: '#e8eee8', roughness: 0.9, metalness: 0 });
-    const updateSceneTheme = () => {
-      const background = darkTheme.matches ? '#151d1c' : '#e8eee8';
-      sceneBackground.set(background);
-      floorMaterial.color.set(darkTheme.matches ? '#202b29' : '#e8eee8');
-      stage.dataset.theme = darkTheme.matches ? 'dark' : 'light';
-    };
-    scene.background = sceneBackground;
-    updateSceneTheme();
+    scene.background = new THREE.Color('#e9eee6');
     const baseMaterials = createBaseMaterials();
 
     const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 30);
@@ -185,35 +184,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
     controls.minPolarAngle = 0.18;
     controls.maxPolarAngle = Math.PI * 0.88;
 
-    scene.add(new THREE.HemisphereLight('#fff8ed', '#657b7a', 2.0));
-    const keyLight = new THREE.DirectionalLight('#fff1d7', 3.2);
-    keyLight.position.set(-2.4, 3.4, 3.0);
-    scene.add(keyLight);
-    const fillLight = new THREE.DirectionalLight('#b9e6e1', 1.5);
-    fillLight.position.set(2.6, 1.9, 1.1);
-    scene.add(fillLight);
-    const rimLight = new THREE.DirectionalLight('#ffad67', 2.1);
-    rimLight.position.set(0.5, 2.9, -2.5);
-    scene.add(rimLight);
-
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 8),
-      floorMaterial,
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.008;
-    scene.add(floor);
-
-    const contactShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.23, 40),
-      new THREE.MeshBasicMaterial({ color: '#344846', transparent: true, opacity: 0.12, depthWrite: false }),
-    );
-    contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.scale.set(1.8, 0.67, 1);
-    contactShadow.position.set(0, -0.005, 0.015);
-    scene.add(contactShadow);
-
-    const runtime = {
+    const runtime: AvatarRuntime = {
       scene,
       camera,
       controls,
@@ -221,6 +192,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
       baseMaterials,
       avatar: null,
       paletteMaterials: null,
+      worldEnvironment: null,
       render() { renderer.render(scene, camera); },
     };
     runtimeRef.current = runtime;
@@ -247,30 +219,78 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
     });
     resizeObserver.observe(stage);
     controls.addEventListener('change', runtime.render);
-    darkTheme.addEventListener('change', updateSceneTheme);
-    darkTheme.addEventListener('change', runtime.render);
     applyCameraPreset('three-quarter');
     setReady(true);
     callbacksRef.current.onReady?.();
 
     return () => {
       resizeObserver.disconnect();
-      darkTheme.removeEventListener('change', updateSceneTheme);
-      darkTheme.removeEventListener('change', runtime.render);
       controls.removeEventListener('change', runtime.render);
       controls.dispose();
+      if (runtime.worldEnvironment) {
+        scene.remove(runtime.worldEnvironment.group);
+        runtime.worldEnvironment.dispose();
+      }
       disposeAvatar(runtime.avatar);
       for (const material of Object.values(runtime.paletteMaterials ?? {}) as THREE.MeshStandardMaterial[]) material.dispose();
-      scene.remove(floor, contactShadow);
-      floor.geometry.dispose();
-      floor.material.dispose();
-      contactShadow.geometry.dispose();
-      contactShadow.material.dispose();
       for (const material of Object.values(runtime.baseMaterials)) material.dispose();
       renderer.dispose();
       runtimeRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return undefined;
+    const activeRuntime = runtime;
+    let cancelled = false;
+    callbacksRef.current.onWorldLoading?.(true);
+
+    async function loadWorld(): Promise<void> {
+      let environment: MeshvatarWorldEnvironment;
+      try {
+        environment = await loadMeshvatarWorld(worldId, { colorScheme: 'system', onColorSchemeChange: activeRuntime.render });
+      } catch (error) {
+        if (cancelled) return;
+        if (worldId === 'daylight-studio') {
+          callbacksRef.current.onError?.(`Could not load Daylight Studio: ${errorMessage(error)}`);
+          callbacksRef.current.onWorldLoading?.(false);
+          return;
+        }
+        try {
+          environment = await loadMeshvatarWorld('daylight-studio', { colorScheme: 'system', onColorSchemeChange: activeRuntime.render });
+        } catch (fallbackError) {
+          if (cancelled) return;
+          callbacksRef.current.onError?.(`Could not load the selected worldbox or Daylight Studio: ${errorMessage(fallbackError)}`);
+          callbacksRef.current.onWorldLoading?.(false);
+          return;
+        }
+        if (cancelled) {
+          environment.dispose();
+          return;
+        }
+        callbacksRef.current.onWorldFallback?.();
+      }
+
+      if (cancelled) {
+        environment.dispose();
+        return;
+      }
+      const previous = activeRuntime.worldEnvironment;
+      if (previous) {
+        activeRuntime.scene.remove(previous.group);
+        previous.dispose();
+      }
+      activeRuntime.worldEnvironment = environment;
+      activeRuntime.scene.background = environment.background;
+      activeRuntime.scene.add(environment.group);
+      activeRuntime.render();
+      callbacksRef.current.onWorldLoading?.(false);
+    }
+
+    void loadWorld();
+    return () => { cancelled = true; };
+  }, [worldId]);
 
   useEffect(() => {
     const runtime = runtimeRef.current;

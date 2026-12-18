@@ -12,5 +12,5 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true
   },
-  "include": ["index.ts", "models/index.ts", "models/loaders.ts", "models/catalog.ts", "models/runtime.ts", "models/types.ts", "models/parts/**/*.ts", "models/generated/**/*.ts"]
+  "include": ["index.ts", "models/index.ts", "models/loaders.ts", "models/catalog.ts", "models/runtime.ts", "models/types.ts", "models/parts/**/*.ts", "models/generated/**/*.ts", "worlds/**/*.ts"]
 }

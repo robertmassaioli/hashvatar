@@ -1,6 +1,8 @@
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { selectMeshvatar } from 'meshvatar';
+import { isMeshvatarWorldId } from 'meshvatar/worlds';
+import type { MeshvatarWorldId } from 'meshvatar/worlds';
 import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, auditMeshvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
@@ -21,6 +23,13 @@ const MODEL_CHOICE_COUNT = Object.entries(CATALOG_STATS.counts)
   .reduce((total, [, count]) => total + count, 0);
 const RECIPE_COUNT = CATALOG_STATS.recipes;
 const RECIPE_COUNT_SHORT = `${(RECIPE_COUNT / 1_000_000_000).toFixed(1)}B`;
+const WORLD_LABELS: Record<MeshvatarWorldId, string> = {
+  'daylight-studio': 'Daylight Studio',
+  'service-bay': 'Service Bay',
+  'orbital-dusk': 'Orbital Dusk',
+  'salt-flats': 'Salt Flats',
+  'tidal-observatory': 'Tidal Observatory',
+};
 const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
 const SELECTION_CATALOG = {
   slots: {
@@ -54,6 +63,11 @@ function readInitialSelection(): InitialSelection {
   }
 }
 
+function readInitialWorld(): MeshvatarWorldId {
+  const value = new URLSearchParams(window.location.search).get('world');
+  return value && isMeshvatarWorldId(value) ? value : 'daylight-studio';
+}
+
 function getChoiceLabel(slot: DisplaySlot, recipe: AvatarRecipe | null): string {
   if (!recipe || slot.fixed) return slot.fixed ? 'Shared' : '—';
   const choiceId = recipe.components[slot.selectionKey];
@@ -63,6 +77,7 @@ function getChoiceLabel(slot: DisplaySlot, recipe: AvatarRecipe | null): string 
 
 export default function App() {
   const [initial] = useState(readInitialSelection);
+  const [initialWorld] = useState(readInitialWorld);
   const [hashInput, setHashInput] = useState(initial.hash);
   const [recipe, setRecipe] = useState<AvatarRecipe | null>(initial.recipe);
   const [currentHash, setCurrentHash] = useState(initial.recipe?.hash ?? '');
@@ -70,6 +85,8 @@ export default function App() {
   const [statusIsError, setStatusIsError] = useState(Boolean(initial.error));
   const [paletteId, setPaletteId] = useState(initial.recipe?.palette ?? '');
   const [cameraView, setCameraView] = useState('three-quarter');
+  const [worldId, setWorldId] = useState(initialWorld);
+  const [loadingWorld, setLoadingWorld] = useState(false);
   const [interfacesAligned, setInterfacesAligned] = useState(0);
   const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -106,6 +123,22 @@ export default function App() {
       setStatusIsError(true);
       return false;
     }
+  }
+
+  function selectWorld(id: MeshvatarWorldId): void {
+    setWorldId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.set('world', id);
+    window.history.replaceState({}, '', url);
+  }
+
+  function handleWorldFallback(): void {
+    setWorldId('daylight-studio');
+    const url = new URL(window.location.href);
+    url.searchParams.set('world', 'daylight-studio');
+    window.history.replaceState({}, '', url);
+    setStatus('The selected worldbox could not load. Daylight Studio is being used instead.');
+    setStatusIsError(true);
   }
 
   function handleHashInputChange(value: string): void {
@@ -209,8 +242,11 @@ export default function App() {
               recipe={recipe}
               paletteId={paletteId}
               cameraView={cameraView}
+              worldId={worldId}
               visibility={visibility}
               onLoading={setLoadingAvatar}
+              onWorldLoading={setLoadingWorld}
+              onWorldFallback={handleWorldFallback}
               onInterfacesValid={handleInterfacesValid}
               onError={handleSceneError}
             />
@@ -279,6 +315,16 @@ export default function App() {
                 ))}
               </select>
             </div>
+            <div className="camera-preset world-preset">
+              <label htmlFor="world-preset">WORLDBOX</label>
+              <select id="world-preset" aria-label="Avatar worldbox background" value={worldId} onChange={(event) => {
+                const nextId = event.target.value;
+                if (isMeshvatarWorldId(nextId)) selectWorld(nextId);
+              }}>
+                {Object.entries(WORLD_LABELS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </div>
+            <p className="world-status" aria-live="polite">{loadingWorld ? 'Loading worldbox…' : `Worldbox: ${WORLD_LABELS[worldId]}`}</p>
             <div className="part-list-heading">
               <span>PARTS</span><span>SHOW / HIDE</span>
             </div>
@@ -318,7 +364,7 @@ export default function App() {
         {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><Suspense fallback={<p className="random-gallery-status">Loading avatar icon previews…</p>}><AvatarIconStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
         {activeTab === 'poses' && <section id="poses-panel" role="tabpanel" aria-labelledby="poses-tab"><Suspense fallback={<p className="random-gallery-status">Loading pose previews…</p>}><PoseStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
         <section id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" hidden={activeTab !== 'gallery'}>
-          {galleryOpened && <Suspense fallback={<p className="random-gallery-status">Loading avatar gallery…</p>}><RandomAvatarGallery onSelect={handleGallerySelect} /></Suspense>}
+          {galleryOpened && <Suspense fallback={<p className="random-gallery-status">Loading avatar gallery…</p>}><RandomAvatarGallery onSelect={handleGallerySelect} worldId={worldId} /></Suspense>}
         </section>
 
         <section className="build-notes" aria-label="Build notes">

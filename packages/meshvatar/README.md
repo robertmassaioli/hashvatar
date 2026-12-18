@@ -1,8 +1,9 @@
 # meshvatar
 
 Build deterministic, modular Meshvatar robots from a SHA-256 digest. The package
-provides a lightweight selection API and an optional Three.js model entry point
-that dynamically loads only the selected component models.
+provides a lightweight selection API, an optional Three.js model entry point
+that dynamically loads selected components, and a `./worlds` subpath for
+independently loaded display environments.
 
 ## Install
 
@@ -73,6 +74,30 @@ avatar.dispose();
 
 See [API.md](./API.md) for complete catalog requirements, exported types,
 lower-level model loading, palette materials, and disposal details.
+
+## Load a worldbox
+
+The `meshvatar/worlds` subpath contains five procedural Three.js environments.
+It loads only the selected worldbox and follows the browser's light/dark
+preference by default:
+
+```ts
+import { loadMeshvatarWorld } from 'meshvatar/worlds';
+
+const world = await loadMeshvatarWorld('orbital-dusk');
+scene.background = world.background;
+scene.add(world.group);
+
+// Remove it from the scene before releasing its resources.
+scene.remove(world.group);
+world.dispose();
+```
+
+Pass `{ colorScheme: 'light' }` or `{ colorScheme: 'dark' }` to choose a fixed
+appearance. A worldbox is independent of the avatar hash and can be switched
+without rebuilding the avatar. When using a renderer that only draws on demand,
+pass `onColorSchemeChange: () => renderer.render(scene, camera)` so system theme
+changes redraw the scene.
 
 ## License
 
