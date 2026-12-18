@@ -3,6 +3,9 @@
 Meshvatar is a client-side project for deterministic, modular 3D avatars. It
 keeps the reusable hash-selection library separate from its browser demo:
 
+- [Open the live demo](https://robertmassaioli.github.io/meshvatar/), deployed
+  to GitHub Pages from the `main` branch.
+
 - [`packages/meshvatar`](./packages/meshvatar/) is a dependency-free TypeScript
   library that maps a SHA-256 digest to component and palette IDs. Its build
   publishes ESM JavaScript and generated TypeScript declarations.
