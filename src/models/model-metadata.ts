@@ -1,3 +1,5 @@
+import type { MeshvatarCatalog } from 'meshvatar';
+
 export type CatalogSlotId = 'legs' | 'torso' | 'arms' | 'head-shell' | 'antennae' | 'hairstyle' | 'robot-eyes' | 'nose' | 'mouth' | 'ears';
 export interface CatalogMetadataOption { id: string; name: string }
 
@@ -22,6 +24,22 @@ export const MESHVATAR_CATALOG: Readonly<Record<CatalogSlotId, readonly CatalogM
 );
 
 export const MESHVATAR_PALETTE_IDS = Object.freeze(Array.from({ length: 8 }, (_, index) => `palette-${String(index + 1).padStart(2, '0')}`));
+
+export const MESHVATAR_SELECTION_CATALOG = {
+  slots: {
+    legs: MESHVATAR_CATALOG.legs.map(({ id }) => id),
+    torso: MESHVATAR_CATALOG.torso.map(({ id }) => id),
+    arms: MESHVATAR_CATALOG.arms.map(({ id }) => id),
+    headShell: MESHVATAR_CATALOG['head-shell'].map(({ id }) => id),
+    antennae: MESHVATAR_CATALOG.antennae.map(({ id }) => id),
+    hairstyle: MESHVATAR_CATALOG.hairstyle.map(({ id }) => id),
+    robotEyes: MESHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
+    nose: MESHVATAR_CATALOG.nose.map(({ id }) => id),
+    mouth: MESHVATAR_CATALOG.mouth.map(({ id }) => id),
+    ears: MESHVATAR_CATALOG.ears.map(({ id }) => id),
+  },
+  palettes: [...MESHVATAR_PALETTE_IDS],
+} satisfies MeshvatarCatalog;
 
 export function auditMeshvatarCatalog(): { counts: Record<CatalogSlotId | 'palette', number>; recipes: number } {
   const counts = Object.fromEntries(Object.entries(MESHVATAR_CATALOG).map(([slot, items]) => [slot, items.length])) as Record<CatalogSlotId, number>;

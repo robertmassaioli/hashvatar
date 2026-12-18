@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { selectMeshvatar } from 'meshvatar';
 import { isMeshvatarWorldId } from 'meshvatar/worlds';
 import type { MeshvatarWorldId } from 'meshvatar/worlds';
-import { MESHVATAR_CATALOG, MESHVATAR_PALETTE_IDS, auditMeshvatarCatalog } from './models/model-metadata';
+import { MESHVATAR_CATALOG, MESHVATAR_SELECTION_CATALOG, auditMeshvatarCatalog } from './models/model-metadata';
 import { AvatarCanvas, DISPLAY_SLOTS } from './AvatarCanvas';
 import type { AvatarCanvasHandle } from './AvatarCanvas';
 import { cameraPresets, poses } from './poses/index';
@@ -15,6 +15,7 @@ const ComponentCatalog = lazy(() => import('./ComponentCatalog'));
 const AvatarIconStudy = lazy(() => import('./AvatarIconStudy'));
 const PoseStudy = lazy(() => import('./PoseStudy'));
 const RandomAvatarGallery = lazy(() => import('./RandomAvatarGallery'));
+const IntegrationGuide = lazy(() => import('./IntegrationGuide'));
 
 const SAMPLE_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const CATALOG_STATS = auditMeshvatarCatalog();
@@ -31,21 +32,11 @@ const WORLD_LABELS: Record<MeshvatarWorldId, string> = {
   'tidal-observatory': 'Tidal Observatory',
 };
 const PALETTE_COLORS = ['#ed781f', '#319e96', '#ef771d', '#319e96', '#283639', '#ed781f', '#319e96', '#283639', '#319e96', '#319e96'];
-const SELECTION_CATALOG = {
-  slots: {
-    legs: MESHVATAR_CATALOG.legs.map(({ id }) => id),
-    torso: MESHVATAR_CATALOG.torso.map(({ id }) => id),
-    arms: MESHVATAR_CATALOG.arms.map(({ id }) => id),
-    headShell: MESHVATAR_CATALOG['head-shell'].map(({ id }) => id),
-    antennae: MESHVATAR_CATALOG.antennae.map(({ id }) => id),
-    hairstyle: MESHVATAR_CATALOG.hairstyle.map(({ id }) => id),
-    robotEyes: MESHVATAR_CATALOG['robot-eyes'].map(({ id }) => id),
-    nose: MESHVATAR_CATALOG.nose.map(({ id }) => id),
-    mouth: MESHVATAR_CATALOG.mouth.map(({ id }) => id),
-    ears: MESHVATAR_CATALOG.ears.map(({ id }) => id),
-  },
-  palettes: [...MESHVATAR_PALETTE_IDS],
-};
+type AppTab = 'avatar' | 'parts' | 'icons' | 'poses' | 'gallery' | 'guide';
+
+function readInitialTab(): AppTab {
+  return new URLSearchParams(window.location.search).get('page') === 'integration' ? 'guide' : 'avatar';
+}
 
 interface InitialSelection {
   hash: string;
@@ -56,7 +47,7 @@ interface InitialSelection {
 function readInitialSelection(): InitialSelection {
   const hash = new URLSearchParams(window.location.search).get('hash') ?? SAMPLE_HASH;
   try {
-    const selection = selectMeshvatar(hash.trim(), SELECTION_CATALOG);
+    const selection = selectMeshvatar(hash.trim(), MESHVATAR_SELECTION_CATALOG);
     return { hash: hash.toLowerCase(), recipe: { ...selection, hash: hash.toLowerCase() }, error: '' };
   } catch (error) {
     return { hash, recipe: null, error: errorMessage(error) };
@@ -91,7 +82,7 @@ export default function App() {
   const [loadingAvatar, setLoadingAvatar] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [hashCopied, setHashCopied] = useState(false);
-  const [activeTab, setActiveTab] = useState<'avatar' | 'parts' | 'icons' | 'poses' | 'gallery'>('avatar');
+  const [activeTab, setActiveTab] = useState<AppTab>(readInitialTab);
   const [galleryOpened, setGalleryOpened] = useState(false);
   const [visibility, setVisibility] = useState<VisibilityMap>(() => Object.fromEntries(DISPLAY_SLOTS.map(({ id }) => [id, true])) as VisibilityMap);
   const canvasRef = useRef<AvatarCanvasHandle | null>(null);
@@ -102,10 +93,19 @@ export default function App() {
     setStatusIsError(true);
   }, []);
 
+  function activateTab(tab: AppTab): void {
+    setActiveTab(tab);
+    if (tab === 'gallery') setGalleryOpened(true);
+    const url = new URL(window.location.href);
+    if (tab === 'guide') url.searchParams.set('page', 'integration');
+    else url.searchParams.delete('page');
+    window.history.replaceState({}, '', url);
+  }
+
   function buildFromHash(hash: string): boolean {
     try {
       const normalizedHash = hash.trim().toLowerCase();
-      const selection = selectMeshvatar(normalizedHash, SELECTION_CATALOG);
+      const selection = selectMeshvatar(normalizedHash, MESHVATAR_SELECTION_CATALOG);
       const nextRecipe = { ...selection, hash: normalizedHash };
       setRecipe(nextRecipe);
       setCurrentHash(normalizedHash);
@@ -157,7 +157,13 @@ export default function App() {
 
   function handleGallerySelect(hash: string): void {
     if (!buildFromHash(hash)) return;
-    setActiveTab('avatar');
+    activateTab('avatar');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleGuideSelect(hash: string): void {
+    if (!buildFromHash(hash)) return;
+    activateTab('avatar');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -224,11 +230,12 @@ export default function App() {
         </section>
 
         <nav className="view-tabs" role="tablist" aria-label="Meshvatar views">
-          <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => setActiveTab('avatar')}>Avatar</button>
-          <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => setActiveTab('parts')}>Parts catalog <span>{MODEL_CHOICE_COUNT}</span></button>
-          <button id="icons-tab" role="tab" aria-selected={activeTab === 'icons'} aria-controls="icons-panel" className={activeTab === 'icons' ? 'is-active' : ''} onClick={() => setActiveTab('icons')}>Avatar icons</button>
-          <button id="poses-tab" role="tab" aria-selected={activeTab === 'poses'} aria-controls="poses-panel" className={activeTab === 'poses' ? 'is-active' : ''} onClick={() => setActiveTab('poses')}>Poses <span>{Object.keys(poses).length}</span></button>
-          <button id="gallery-tab" role="tab" aria-selected={activeTab === 'gallery'} aria-controls="gallery-panel" className={activeTab === 'gallery' ? 'is-active' : ''} onClick={() => { setGalleryOpened(true); setActiveTab('gallery'); }}>Random avatars <span>100</span></button>
+          <button id="avatar-tab" role="tab" aria-selected={activeTab === 'avatar'} aria-controls="avatar-panel" className={activeTab === 'avatar' ? 'is-active' : ''} onClick={() => activateTab('avatar')}>Avatar</button>
+          <button id="parts-tab" role="tab" aria-selected={activeTab === 'parts'} aria-controls="parts-panel" className={activeTab === 'parts' ? 'is-active' : ''} onClick={() => activateTab('parts')}>Parts catalog <span>{MODEL_CHOICE_COUNT}</span></button>
+          <button id="icons-tab" role="tab" aria-selected={activeTab === 'icons'} aria-controls="icons-panel" className={activeTab === 'icons' ? 'is-active' : ''} onClick={() => activateTab('icons')}>Avatar icons</button>
+          <button id="poses-tab" role="tab" aria-selected={activeTab === 'poses'} aria-controls="poses-panel" className={activeTab === 'poses' ? 'is-active' : ''} onClick={() => activateTab('poses')}>Poses <span>{Object.keys(poses).length}</span></button>
+          <button id="gallery-tab" role="tab" aria-selected={activeTab === 'gallery'} aria-controls="gallery-panel" className={activeTab === 'gallery' ? 'is-active' : ''} onClick={() => activateTab('gallery')}>Random avatars <span>100</span></button>
+          <button id="integration-tab" role="tab" aria-selected={activeTab === 'guide'} aria-controls="integration-panel" className={activeTab === 'guide' ? 'is-active' : ''} onClick={() => activateTab('guide')}>Integration guide</button>
         </nav>
 
         {activeTab === 'avatar' && <section id="avatar-panel" role="tabpanel" aria-labelledby="avatar-tab" className="prototype" aria-label="Interactive Meshvatar avatar prototype">
@@ -366,6 +373,7 @@ export default function App() {
         <section id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" hidden={activeTab !== 'gallery'}>
           {galleryOpened && <Suspense fallback={<p className="random-gallery-status">Loading avatar gallery…</p>}><RandomAvatarGallery onSelect={handleGallerySelect} worldId={worldId} /></Suspense>}
         </section>
+        {activeTab === 'guide' && <section id="integration-panel" role="tabpanel" aria-labelledby="integration-tab"><Suspense fallback={<p className="random-gallery-status">Loading integration guide…</p>}><IntegrationGuide hash={currentHash} onSelectHash={handleGuideSelect} /></Suspense></section>}
 
         <section className="build-notes" aria-label="Build notes">
           <div><span className="build-number">01</span><span>{MODEL_CHOICE_COUNT} COMPONENT OPTIONS</span></div>
