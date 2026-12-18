@@ -151,7 +151,17 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
     const stage = stageRef.current;
     if (!canvas || !stage) return undefined;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#e8eee8');
+    const darkTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const sceneBackground = new THREE.Color();
+    const floorMaterial = new THREE.MeshStandardMaterial({ color: '#e8eee8', roughness: 0.9, metalness: 0 });
+    const updateSceneTheme = () => {
+      const background = darkTheme.matches ? '#151d1c' : '#e8eee8';
+      sceneBackground.set(background);
+      floorMaterial.color.set(darkTheme.matches ? '#202b29' : '#e8eee8');
+      stage.dataset.theme = darkTheme.matches ? 'dark' : 'light';
+    };
+    scene.background = sceneBackground;
+    updateSceneTheme();
     const baseMaterials = createBaseMaterials();
 
     const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 30);
@@ -188,7 +198,7 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(8, 8),
-      new THREE.MeshStandardMaterial({ color: '#e8eee8', roughness: 0.9, metalness: 0 }),
+      floorMaterial,
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.008;
@@ -237,12 +247,16 @@ export const AvatarCanvas = forwardRef<AvatarCanvasHandle, AvatarCanvasProps>(fu
     });
     resizeObserver.observe(stage);
     controls.addEventListener('change', runtime.render);
+    darkTheme.addEventListener('change', updateSceneTheme);
+    darkTheme.addEventListener('change', runtime.render);
     applyCameraPreset('three-quarter');
     setReady(true);
     callbacksRef.current.onReady?.();
 
     return () => {
       resizeObserver.disconnect();
+      darkTheme.removeEventListener('change', updateSceneTheme);
+      darkTheme.removeEventListener('change', runtime.render);
       controls.removeEventListener('change', runtime.render);
       controls.dispose();
       disposeAvatar(runtime.avatar);

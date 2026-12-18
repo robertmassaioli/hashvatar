@@ -83,7 +83,7 @@ async function renderAvatars(hashes: readonly string[], onProgress: (count: numb
   renderer.toneMappingExposure = 1.13;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#e8eee8');
+  scene.background = new THREE.Color(window.matchMedia('(prefers-color-scheme: dark)').matches ? '#202b28' : '#e8eee8');
   scene.add(new THREE.HemisphereLight('#fff8ed', '#657b7a', 2.0));
   const key = new THREE.DirectionalLight('#fff1d7', 3.2);
   key.position.set(-2.4, 3.4, 3.0);
