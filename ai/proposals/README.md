@@ -7,3 +7,4 @@ Store focused proposals for changes that need a design or decision before implem
 - [Proposal 003: Robot poses and camera views](./003-pose-catalog.md) — declarative semantic poses, camera presets, and their relationship to static component assets.
 - [Proposal 004: Migrate Meshvatar to TypeScript](./004-typescript-migration.md) — convert maintained source, type the public API, and ship generated declarations.
 - [Proposal 005: Package models with on-demand code splitting](./005-code-split-model-library.md) — publish the model library while loading only the components selected at runtime.
+- [Proposal 006: Selectable Meshvatar worldbox backgrounds](./006-worldbox-background-selection.md) — add five lazy-loaded Three.js environments with independent avatar configuration.
