@@ -755,6 +755,10 @@ function legVariant(leg: THREE.Object3D, materials: MeshvatarMaterials, side: nu
       cyl(leg, materials.charcoal, 0.030, 0.020, [0, -0.156, 0], 10);
       box(leg, materials.charcoal, [0.128, 0.156, 0.216], [0, -0.275, 0.026], 0.025);
       box(leg, materials.teal, [0.102, 0.115, 0.190], [0, -0.273, 0.030], 0.020);
+      // Bridge the knee axle to the tread housing so the lower assembly reads
+      // as one connected leg instead of a floating crawler block.
+      box(leg, materials.silver, [0.056, 0.052, 0.110], [0, -0.181, 0.010], 0.010);
+      box(leg, materials.cream, [0.036, 0.020, 0.008], [0, -0.181, 0.069], 0.003);
       for (const y of [-0.327, -0.301, -0.275, -0.249, -0.223]) box(leg, materials.cream, [0.109, 0.009, 0.014], [0, y, 0.128], 0.003);
       foot(leg, materials, 0.128, 0.226, -0.385);
       break;
