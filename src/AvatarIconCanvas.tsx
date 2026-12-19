@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { loadMeshvatarWorld } from 'meshvatar/worlds';
+import type { MeshvatarWorldEnvironment, MeshvatarWorldId } from 'meshvatar/worlds';
 import { MESHVATAR_CATALOG, createPaletteMaterials } from './models/component-catalog';
 import { DISPLAY_SLOTS } from './AvatarCanvas';
 import { cameraPresets } from './poses/index';
@@ -155,9 +157,10 @@ interface AvatarIconCanvasProps {
   animationMode: AnimationMode;
   animationStart: number;
   poseId?: string;
+  worldId?: MeshvatarWorldId;
 }
 
-export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart, poseId }: AvatarIconCanvasProps) {
+export default function AvatarIconCanvas({ recipe, paletteId, shape, size, cameraView, animationMode, animationStart, poseId, worldId = 'daylight-studio' }: AvatarIconCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -181,16 +184,19 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     renderer.toneMappingExposure = 1.13;
     renderer.setClearColor(0x000000, 0);
 
-    scene.add(new THREE.HemisphereLight('#fff8ed', '#657b7a', 2.1));
+    const iconLights = new THREE.Group();
+    iconLights.name = 'Meshvatar icon fallback lights';
+    iconLights.add(new THREE.HemisphereLight('#fff8ed', '#657b7a', 2.1));
     const key = new THREE.DirectionalLight('#fff1d7', 3.1);
     key.position.set(-2.4, 3.4, 3.0);
-    scene.add(key);
+    iconLights.add(key);
     const fill = new THREE.DirectionalLight('#b9e6e1', 1.3);
     fill.position.set(2.6, 1.9, 1.1);
-    scene.add(fill);
+    iconLights.add(fill);
     const rim = new THREE.DirectionalLight('#ffad67', 1.7);
     rim.position.set(0.5, 2.9, -2.5);
-    scene.add(rim);
+    iconLights.add(rim);
+    scene.add(iconLights);
 
     const baseMaterials = createBaseMaterials();
     const materials = createPaletteMaterials(baseMaterials, paletteId);
@@ -204,6 +210,7 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     let boundsSize: THREE.Vector3;
     let extent: number;
     let cameraDirection: THREE.Vector3;
+    let worldEnvironment: MeshvatarWorldEnvironment | null = null;
     try {
       avatar = createAvatar(recipe, materials, poseId ? poses[poseId] : undefined);
       scene.add(avatar);
@@ -282,16 +289,49 @@ export default function AvatarIconCanvas({ recipe, paletteId, shape, size, camer
     const shouldAnimate = animationMode !== 'still' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     resize.observe(host);
+    async function loadWorld(): Promise<void> {
+      let environment: MeshvatarWorldEnvironment;
+      try {
+        environment = await loadMeshvatarWorld(worldId, {
+          colorScheme: 'system',
+          onColorSchemeChange: draw,
+        });
+      } catch {
+        if (stopped || worldId === 'daylight-studio') return;
+        try {
+          environment = await loadMeshvatarWorld('daylight-studio', {
+            colorScheme: 'system',
+            onColorSchemeChange: draw,
+          });
+        } catch {
+          return;
+        }
+      }
+      if (stopped) {
+        environment.dispose();
+        return;
+      }
+      worldEnvironment = environment;
+      scene.background = environment.background;
+      scene.remove(iconLights);
+      scene.add(environment.group);
+      draw();
+    }
+    void loadWorld();
     draw();
     return () => {
       stopped = true;
       cancelAnimationFrame(frame);
       resize.disconnect();
+      if (worldEnvironment) {
+        scene.remove(worldEnvironment.group);
+        worldEnvironment.dispose();
+      }
       disposeAvatar(avatar);
       Object.values(materials).forEach((material) => material.dispose());
       renderer.dispose();
     };
-  }, [recipe, paletteId, cameraView, animationMode, animationStart, poseId]);
+  }, [recipe, paletteId, cameraView, animationMode, animationStart, poseId, worldId]);
 
   return (
     <div ref={hostRef} className={`live-avatar-icon live-avatar-icon-${shape}`} style={{ '--live-icon-size': `${size}px` } as CSSProperties}>

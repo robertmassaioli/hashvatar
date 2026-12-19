@@ -368,7 +368,7 @@ export default function App() {
           </aside>
         </section>}
         {activeTab === 'parts' && <section id="parts-panel" role="tabpanel" aria-labelledby="parts-tab"><Suspense fallback={<p className="random-gallery-status">Loading component previews…</p>}><ComponentCatalog /></Suspense></section>}
-        {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><Suspense fallback={<p className="random-gallery-status">Loading avatar icon previews…</p>}><AvatarIconStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
+        {activeTab === 'icons' && <section id="icons-panel" role="tabpanel" aria-labelledby="icons-tab"><Suspense fallback={<p className="random-gallery-status">Loading avatar icon previews…</p>}><AvatarIconStudy recipe={recipe} paletteId={paletteId} worldId={worldId} onWorldChange={selectWorld} /></Suspense></section>}
         {activeTab === 'poses' && <section id="poses-panel" role="tabpanel" aria-labelledby="poses-tab"><Suspense fallback={<p className="random-gallery-status">Loading pose previews…</p>}><PoseStudy recipe={recipe} paletteId={paletteId} /></Suspense></section>}
         <section id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" hidden={activeTab !== 'gallery'}>
           {galleryOpened && <Suspense fallback={<p className="random-gallery-status">Loading avatar gallery…</p>}><RandomAvatarGallery onSelect={handleGallerySelect} worldId={worldId} /></Suspense>}
