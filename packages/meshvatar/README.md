@@ -24,34 +24,15 @@ The root entry has no runtime dependencies and does not import Three.js:
 ```ts
 import { selectMeshvatar } from 'meshvatar';
 
-const ids = (prefix: string, count: number) =>
-  Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`);
-
-const catalog = {
-  slots: {
-    legs: ids('legs', 11),
-    torso: ids('torso', 14),
-    arms: ids('arms', 11),
-    headShell: ids('head-shell', 15),
-    antennae: ids('antennae', 11),
-    hairstyle: ids('hairstyle', 15),
-    robotEyes: ids('robot-eyes', 11),
-    nose: ids('nose', 9),
-    mouth: ids('mouth', 11),
-    ears: ids('ears', 11),
-  },
-  palettes: ids('palette', 8),
-};
-
-const avatar = selectMeshvatar(
-  'ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5',
-  catalog,
-);
+const avatar = selectMeshvatar('ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5');
 console.log(avatar.components, avatar.palette);
 ```
 
-The same digest and catalog always produce the same IDs. Use `parseSha256Hex`
-when you want a validated, lowercase `Sha256Hex` value before selection.
+The root entry exports `MESHVATAR_DEFAULT_CATALOG`, which contains the bundled
+component and palette IDs. `selectMeshvatar(hash)` uses it by default; pass a
+custom catalog as the second argument to use your own IDs or ordering. The same
+digest and catalog always produce the same IDs. Use `parseSha256Hex` when you
+want a validated, lowercase `Sha256Hex` value before selection.
 
 ## Load a 3D avatar
 
@@ -63,7 +44,7 @@ fetch only the selected components:
 import { selectMeshvatar } from 'meshvatar';
 import { createMeshvatarAvatar } from 'meshvatar/models';
 
-const selection = selectMeshvatar(hash, catalog);
+const selection = selectMeshvatar(hash);
 const avatar = await createMeshvatarAvatar(selection);
 scene.add(avatar.group);
 

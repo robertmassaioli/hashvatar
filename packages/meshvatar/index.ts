@@ -20,6 +20,27 @@ export type MeshvatarCatalog = {
   palettes: readonly string[];
 };
 
+function idsFor(prefix: string, count: number): readonly string[] {
+  return Object.freeze(Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`));
+}
+
+/** Default bundled component and palette IDs. This lightweight manifest does not import Three.js or geometry. */
+export const MESHVATAR_DEFAULT_CATALOG: MeshvatarCatalog = Object.freeze({
+  slots: Object.freeze({
+    legs: idsFor('legs', MESHVATAR_SLOT_COUNTS.legs),
+    torso: idsFor('torso', MESHVATAR_SLOT_COUNTS.torso),
+    arms: idsFor('arms', MESHVATAR_SLOT_COUNTS.arms),
+    headShell: idsFor('head-shell', MESHVATAR_SLOT_COUNTS.headShell),
+    antennae: idsFor('antennae', MESHVATAR_SLOT_COUNTS.antennae),
+    hairstyle: idsFor('hairstyle', MESHVATAR_SLOT_COUNTS.hairstyle),
+    robotEyes: idsFor('robot-eyes', MESHVATAR_SLOT_COUNTS.robotEyes),
+    nose: idsFor('nose', MESHVATAR_SLOT_COUNTS.nose),
+    mouth: idsFor('mouth', MESHVATAR_SLOT_COUNTS.mouth),
+    ears: idsFor('ears', MESHVATAR_SLOT_COUNTS.ears),
+  }),
+  palettes: idsFor('palette', 8),
+});
+
 export type MeshvatarComponents = { [Slot in MeshvatarSlot]: string };
 
 export interface MeshvatarSelection {
@@ -44,7 +65,7 @@ export function parseSha256Hex(value: string): Sha256Hex {
  * Deterministically select component IDs from a SHA-256 hex digest.
  * This module has no browser APIs, DOM access, Three.js, or runtime dependencies.
  */
-export function selectMeshvatar(sha256Hex: string, catalog: MeshvatarCatalog): MeshvatarSelection {
+export function selectMeshvatar(sha256Hex: string, catalog: MeshvatarCatalog = MESHVATAR_DEFAULT_CATALOG): MeshvatarSelection {
   const canonicalHash = parseSha256Hex(sha256Hex);
   validateCatalog(catalog);
   const components = {} as MeshvatarComponents;

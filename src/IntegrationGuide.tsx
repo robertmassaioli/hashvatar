@@ -1,9 +1,6 @@
 import { useMemo, useState } from 'react';
 import { selectMeshvatar } from 'meshvatar';
-import { MESHVATAR_MODEL_CATALOG, MESHVATAR_PALETTE_IDS } from 'meshvatar/models';
-import type { MeshvatarCatalog } from 'meshvatar';
 import AvatarIconCanvas from './AvatarIconCanvas';
-import { MESHVATAR_SELECTION_CATALOG } from './models/model-metadata';
 
 const FALLBACK_HASH = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const SAMPLE_HASHES = [
@@ -12,31 +9,11 @@ const SAMPLE_HASHES = [
 ];
 
 const SETUP_CODE = `import * as THREE from 'three';
-import { selectMeshvatar, type MeshvatarCatalog } from 'meshvatar';
-import {
-  createMeshvatarAvatar,
-  MESHVATAR_MODEL_CATALOG,
-  MESHVATAR_PALETTE_IDS,
-} from 'meshvatar/models';
-
-const catalog = {
-  slots: {
-    legs: MESHVATAR_MODEL_CATALOG.legs,
-    torso: MESHVATAR_MODEL_CATALOG.torso,
-    arms: MESHVATAR_MODEL_CATALOG.arms,
-    headShell: MESHVATAR_MODEL_CATALOG['head-shell'],
-    antennae: MESHVATAR_MODEL_CATALOG.antennae,
-    hairstyle: MESHVATAR_MODEL_CATALOG.hairstyle,
-    robotEyes: MESHVATAR_MODEL_CATALOG['robot-eyes'],
-    nose: MESHVATAR_MODEL_CATALOG.nose,
-    mouth: MESHVATAR_MODEL_CATALOG.mouth,
-    ears: MESHVATAR_MODEL_CATALOG.ears,
-  },
-  palettes: MESHVATAR_PALETTE_IDS,
-} satisfies MeshvatarCatalog;
+import { selectMeshvatar } from 'meshvatar';
+import { createMeshvatarAvatar } from 'meshvatar/models';
 
 async function mountMeshvatar(scene: THREE.Scene, hash: string) {
-  const selection = selectMeshvatar(hash, catalog);
+  const selection = selectMeshvatar(hash);
   const avatar = await createMeshvatarAvatar(selection);
   scene.add(avatar.group);
   return () => {
@@ -57,7 +34,7 @@ export default function IntegrationGuide({ hash, onSelectHash }: IntegrationGuid
     const uniqueSamples = samples.filter((sample, index) => samples.findIndex(({ hash: otherHash }) => otherHash === sample.hash) === index);
     return uniqueSamples.map((sample) => ({
       ...sample,
-      recipe: selectMeshvatar(sample.hash, MESHVATAR_SELECTION_CATALOG),
+      recipe: selectMeshvatar(sample.hash),
     }));
   }, [hash]);
 

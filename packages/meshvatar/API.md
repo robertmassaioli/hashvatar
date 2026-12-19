@@ -6,35 +6,21 @@
 
 ```ts
 import {
+  MESHVATAR_DEFAULT_CATALOG,
   parseSha256Hex,
   selectMeshvatar,
-  type MeshvatarCatalog,
 } from 'meshvatar';
 
-const ids = (prefix: string, count: number): string[] =>
-  Array.from({ length: count }, (_, index) => `${prefix}-${String(index + 1).padStart(2, '0')}`);
-
-const catalog: MeshvatarCatalog = {
-  slots: {
-    legs: ids('legs', 11),
-    torso: ids('torso', 14),
-    arms: ids('arms', 11),
-    headShell: ids('head-shell', 15),
-    antennae: ids('antennae', 11),
-    hairstyle: ids('hairstyle', 15),
-    robotEyes: ids('robot-eyes', 11),
-    nose: ids('nose', 9),
-    mouth: ids('mouth', 11),
-    ears: ids('ears', 11),
-  },
-  palettes: ids('palette', 8),
-};
-
 const digest = parseSha256Hex('ac798d0faa3c383e0515e0130c94e010c592b552ab40f638041f1553fb66d2c5');
-const selection = selectMeshvatar(digest, catalog);
+const selection = selectMeshvatar(digest, MESHVATAR_DEFAULT_CATALOG);
 // selection: MeshvatarSelection
 // selection.components.legs and selection.palette are strings from catalog.
 ```
+
+`MESHVATAR_DEFAULT_CATALOG` contains the bundled component and palette IDs. For
+the common case, `selectMeshvatar(digest)` uses it automatically. Pass a custom
+`MeshvatarCatalog` as the second argument when you want to control IDs or their
+ordering.
 
 `parseSha256Hex(value: string): Sha256Hex` validates exactly 64 hexadecimal characters, accepts either case, and returns a branded, lowercase value. `selectMeshvatar` accepts a string for JavaScript compatibility and performs the same validation itself.
 
@@ -58,7 +44,7 @@ import {
   type MeshvatarAvatarInstance,
 } from 'meshvatar/models';
 
-const selection = selectMeshvatar(hash, catalog);
+const selection = selectMeshvatar(hash);
 
 // Simple integration: library loads the selected models and assembles one group.
 const avatar: MeshvatarAvatarInstance = await createMeshvatarAvatar(selection);
@@ -84,7 +70,7 @@ The loader accepts only bundled Meshvatar IDs and rejects unknown IDs. It uses l
 
 ## Input and catalog
 
-The catalog must provide ID arrays with these exact lengths: `legs` 11, `torso` 14, `arms` 11, `headShell` 15, `antennae` 11, `hairstyle` 15, `robotEyes` 11, `nose` 9, `mouth` 11, `ears` 11, and `palettes` 8. Each ID must be a unique, non-empty string within its array. The catalog owns the IDs; this package defines no component or palette asset IDs. Head shell, antennae, and face details are independently selectable.
+The default catalog provides these exact lengths: `legs` 11, `torso` 14, `arms` 11, `headShell` 15, `antennae` 11, `hairstyle` 15, `robotEyes` 11, `nose` 9, `mouth` 11, and `palettes` 8. Supply a custom catalog to define your own IDs; every array must contain unique, non-empty strings and match the required slot length. Head shell, antennae, and face details are independently selectable.
 
 Invalid digest type throws `TypeError`; a string that is not exactly 64 hexadecimal characters throws `RangeError`. Missing, incorrectly sized, or malformed catalog arrays throw `TypeError` with the relevant field in the message.
 
